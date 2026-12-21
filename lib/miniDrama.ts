@@ -37,6 +37,46 @@ interface Shot {
   line?: string;
   /** hold on the face after the line, so the answer lands */
   hold?: boolean;
+  /** the hand or body move that carries this shot into the next one */
+  out?: { name: string; move: string };
+  /** how this shot opens out of the previous shot's move */
+  into?: string;
+}
+
+/**
+ * In-camera transitions with hands and body: the move fills the lens at the end of one shot and the
+ * next shot opens by pulling back out of it, so the cut is hidden inside the motion.
+ */
+const TRANSITIONS: { name: string; out: (lead: string, male: boolean) => string; into: string | ((male: boolean) => string) }[] = [
+  { name: "Hand wipe", out: (lead) => `${lead} raises one palm straight at the lens until the hand fills the whole frame`, into: "Opens on that palm pulling away from the lens" },
+  { name: "Body wipe", out: (lead) => `the camera whips into ${lead}'s shoulder until the fabric fills the whole frame`, into: "Opens by pulling back out of the fabric, a new angle" },
+  {
+    name: "Hair whip",
+    out: (lead, male) => (male ? `${lead} spins and the jacket swings across the lens, filling the frame` : `${lead} spins fast and the hair whips across the lens, filling the frame`),
+    into: (male) => `Opens as the ${male ? "jacket" : "hair"} clears the lens mid-turn, landing on the look`,
+  },
+  { name: "Finger point", out: (lead) => `${lead} points straight at the lens and the camera rushes in toward the fingertip`, into: "Opens on the fingertip pulling back from the lens" },
+  {
+    name: "Heel step",
+    out: (lead, male) => `low camera on the floor: ${lead} steps toward it until the ${male ? "boot" : "shoe"} sole fills the whole frame`,
+    into: "Opens as the foot lifts away from the low lens",
+  },
+  { name: "Lens tap", out: (lead) => `${lead} taps the lens with one fingertip and the camera pushes into one eye until it fills the frame`, into: "Opens pulling back out of the eye" },
+];
+
+/** Add the transitions between an episode's shots: a different mix in every episode. */
+function withTransitions(n: number, shots: Shot[], lead: string, male: boolean): Shot[] {
+  // Three cuts per episode: episodes 1 and 2 use all six moves between them, episode 3 starts over.
+  const at = (i: number) => TRANSITIONS[((n - 1) * 3 + i) % TRANSITIONS.length];
+  return shots.map((shot, i) => {
+    const prev = i > 0 ? at(i - 1) : undefined;
+    const next = i < shots.length - 1 ? at(i) : undefined;
+    return {
+      ...shot,
+      into: prev ? (typeof prev.into === "function" ? prev.into(male) : prev.into) : undefined,
+      out: next ? { name: next.name, move: next.out(lead, male) } : undefined,
+    };
+  });
 }
 
 /**
@@ -65,6 +105,10 @@ function coverFor(place: string, male: boolean) {
 }
 
 function shotsFor(n: number, s: ReturnType<typeof dramaSource>, lead: string, partner: string | undefined, male: boolean): Shot[] {
+  return withTransitions(n, baseShots(n, s, lead, partner, male), lead, male);
+}
+
+function baseShots(n: number, s: ReturnType<typeof dramaSource>, lead: string, partner: string | undefined, male: boolean): Shot[] {
   const pos = male ? "his" : "her";
   const f = (i: number) => s.frames[Math.min(i, s.frames.length - 1)];
   const lines = s.flirts.length ? s.flirts : ["You came.", "Don't look at me like that.", "Stay a little longer."];
@@ -94,13 +138,13 @@ function shotsFor(n: number, s: ReturnType<typeof dramaSource>, lead: string, pa
       { at: "0–7s", moment: "Pick-up", kind: "Opens exactly where Episode 1 cut to black, medium-wide", action: `The lights come back up: ${f(2)}.` },
       { at: "7–15s", moment: "4 · The confidant", kind: "Two-shot or over-the-shoulder", action: partner ? `${lead} and ${confidant}, heads close, low voices.` : `${lead} leans in close to the person filming, voice low, like telling a secret.`, line: s.decision ? `Fine. ${s.decision}.` : lines[0], hold: true },
       { at: "15–23s", moment: "5 · The plan in motion", kind: "Tracking shot", action: `${f(3)}. No words needed: it is all in the look.` },
-      { at: "23–30s", moment: "Cliffhanger", kind: "Hold on the reaction", action: `${f(4)}. ${lead} reads it, a slow smile, and the screen cuts to black.` },
+      { at: "23–30s", moment: "Cliffhanger", kind: "Hold on the reaction", action: `${f(4)}. ${lead} reads it, a slow smile, then covers the lens with ${pos} palm and the screen cuts to black.` },
     ];
   return [
     { at: "0–7s", moment: "Pick-up", kind: "Opens exactly where Episode 2 ended, close-up", action: `${f(4)}. ${lead} looks up. A beat of silence.` },
     { at: "7–16s", moment: "6 · The offer, in character", kind: "Across-the-room two-shot", action: `${lead} says it straight to the other person in the story, not to the camera.`, line: lines[2 % lines.length], hold: true },
-    { at: "16–24s", moment: "7 · The payoff", kind: "Slow push-in on the other person, then back to the lead", action: `The person who doubted ${lead} finally notices. The opening moment comes back, reversed: ${f(0).toLowerCase()}, but this time ${lead} is the one smiling.` },
-    { at: "24–30s", moment: "Close", kind: "Gentle pull-back, end on a clean steady frame", action: `${s.cliffhanger} ${lead} gives the lens one last look.` },
+    { at: "16–24s", moment: "7 · The payoff", kind: "Slow push-in on the other person, then back to the lead", action: `The person who doubted ${lead} finally notices. The opening moment comes back, reversed: ${f(0).charAt(0).toLowerCase() + f(0).slice(1)}, but this time ${lead} is the one smiling.` },
+    { at: "24–30s", moment: "Close", kind: "Gentle pull-back, end on a clean steady frame", action: `${s.cliffhanger} ${lead} gives the lens one last look and a small wave, then the fingertips slide down the lens and the screen fades to black.` },
   ];
 }
 
@@ -140,10 +184,10 @@ export function episodePrompt(arc: ArcBits, cast: Model[], n: number, seconds = 
     `SETTING: ${s.place}.`,
     `LOOK: ${t.photoStyle}. ${t.style.camera}; ${t.style.lens}. Lighting: ${light}. Skin: ${t.style.finish}.`,
     "",
-    "SHOTS (cuts between shots are fine; one continuous story):",
+    "SHOTS (one continuous story; every cut is hidden inside a hand or body move that fills the lens, then the next shot pulls back out of it):",
     ...shots.map(
       (shot) =>
-        `${scale(shot.at)} [${shot.moment}] — ${shot.kind}: ${shot.action}${shot.line ? ` ${name} says: "${spoken(shot.line)}"` : ""}${shot.hold ? " Then hold one second of silence on the face before the next shot." : ""}`,
+        `${scale(shot.at)} [${shot.moment}] — ${shot.into ? `${shot.into}. ` : ""}${shot.kind}: ${shot.action}${shot.line ? ` ${name} says: "${spoken(shot.line)}"` : ""}${shot.hold ? " Then hold one second of silence on the face." : ""}${shot.out ? ` TRANSITION OUT (${shot.out.name}, last half-second): ${shot.out.move}; cut inside the motion.` : ""}`,
     ),
     "",
     `AUDIO: ${name}'s voice is ${t.timbre}, natural and close to the mic. Real ambient sound of the place. A soft, tense score underneath, no lyrics. Lip-sync the spoken lines.`,
@@ -221,6 +265,10 @@ export interface PlannedShot {
   records: string;
   light: string;
   line?: string;
+  /** the hand or body transition out of this shot, e.g. "Hand wipe" */
+  outName?: string;
+  outMove?: string;
+  into?: string;
 }
 
 type Planned = { shots: PlannedShot[]; face: string; wardrobe: string; place: string; name: string; male: boolean };
@@ -244,6 +292,9 @@ function plan(arc: ArcBits, cast: Model[], n: number): Planned {
       camera: shot.kind,
       records: shot.action,
       light: shotLight(i, s.place),
+      outName: shot.out?.name,
+      outMove: shot.out?.move,
+      into: shot.into,
       line: shot.line ? spoken(shot.line) : undefined,
     })),
   };
@@ -268,7 +319,9 @@ export function shotList(arc: ArcBits, cast: Model[], n: number): string {
         `SHOT ${s.n} · ${s.at} · ${s.moment}`,
         `  Camera: ${s.camera}.`,
         `  The camera records: ${s.records}`,
+        s.into ? `  Opens: ${s.into}.` : "",
         `  Light: ${s.light}.`,
+        s.outName ? `  Transition out · ${s.outName}: ${s.outMove}.` : "",
         s.line ? `  Line: "${s.line}"` : "",
       ]
         .filter(Boolean)

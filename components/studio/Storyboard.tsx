@@ -181,6 +181,11 @@ export function Storyboard({
               </p>
               <p className="text-[11px] leading-4 text-[#C8C8D0]">{shot.records}</p>
               {shot.line ? <p className="text-[11px] italic leading-4 text-white">“{shot.line}”</p> : null}
+              {shot.outName ? (
+                <p className="rounded bg-[#1C2208] px-1.5 py-1 text-[10px] leading-4 text-[#D4FF39]">
+                  ↘ {shot.outName}: {shot.outMove}
+                </p>
+              ) : null}
             </div>
           );
         })}
