@@ -22,11 +22,18 @@ import {
   VOICES,
 } from "@/lib/catalog";
 import { emptyDraft } from "@/lib/seed";
+import { STORY_TEMPLATES, getStoryTemplate } from "@/lib/storyTemplates";
 import type { Model } from "@/lib/types";
 import { ChevronBar } from "./ChevronBar";
 import { Chip, SectionBlock, TextArea, TextInput, VoltButton } from "./ui";
 
 type Draft = ReturnType<typeof emptyDraft>;
+
+/** The starter story picked in step 4, created when the model is saved. */
+export interface StarterPick {
+  templateId: string;
+  partnerId?: string;
+}
 
 const ANIME_PORTRAITS: Record<string, string> = {
   "saylor-rowan": "models/anime/saylor.jpg",
@@ -89,6 +96,7 @@ function draftFromModel(model: Model | null): Draft {
 
 export function ModelStudio({
   model,
+  models,
   step,
   onStep,
   onSave,
@@ -96,17 +104,30 @@ export function ModelStudio({
   promptPanel,
 }: {
   model: Model | null;
+  /** The whole roster, to pick a partner for a two-person starter story. */
+  models: Model[];
   step: number;
   onStep: (step: number) => void;
-  onSave: (draft: Draft, id?: string) => Promise<void>;
+  /** Resolves to the title of a starter story it created, if any. */
+  onSave: (draft: Draft, id?: string, starter?: StarterPick) => Promise<string | void>;
   toast: (message: string) => void;
   promptPanel: ReactNode;
 }) {
   const [draft, setDraft] = useState<Draft>(draftFromModel(model));
+  const [starterId, setStarterId] = useState("");
+  const [partnerId, setPartnerId] = useState("");
+  const starter = getStoryTemplate(starterId);
+  const partners = models.filter((other) => other.id !== model?.id);
 
   useEffect(() => {
     setDraft(draftFromModel(model));
   }, [model]);
+
+  // A different model was opened: its starter pick starts empty.
+  useEffect(() => {
+    setStarterId("");
+    setPartnerId("");
+  }, [model?.id]);
 
   function patch(partial: Partial<Draft>) {
     setDraft((current) => ({ ...current, ...partial }));
@@ -391,6 +412,36 @@ export function ModelStudio({
           <SectionBlock title="Story hook">
             <TextArea rows={3} value={draft.bio} onChange={(event) => patch({ bio: event.target.value })} />
           </SectionBlock>
+          <SectionBlock title="Starter story · created when you save the model">
+            <div className="flex flex-wrap gap-2">
+              <Chip label="None" active={!starter} onClick={() => setStarterId("")} />
+              {STORY_TEMPLATES.map((template) => (
+                <Chip key={template.id} label={template.title} active={starterId === template.id} onClick={() => setStarterId(template.id)} />
+              ))}
+            </div>
+            {starter ? (
+              <div className="mt-3 space-y-3">
+                <p className="text-sm leading-6 text-[#C8C8D0]">{starter.summary}</p>
+                <p className="text-sm text-[#9A9AA3]">
+                  {draft.name.trim() || "This model"}: {starter.leadRole}
+                </p>
+                {starter.duo ? (
+                  <div>
+                    <p className="mb-2 text-sm text-[#9A9AA3]">Partner model: {starter.partnerRole}</p>
+                    {partners.length ? (
+                      <div className="flex flex-wrap gap-2">
+                        {partners.map((other) => (
+                          <Chip key={other.id} label={other.name} active={partnerId === other.id} onClick={() => setPartnerId(other.id)} />
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-[#FF8A8A]">Add a second model to the roster first.</p>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </SectionBlock>
           <SectionBlock title="Portrait upload">
             <input
               type="file"
@@ -426,8 +477,17 @@ export function ModelStudio({
               onStep(4);
               return;
             }
-            await onSave({ ...draft, age: clampAge(draft.age) }, model?.id);
-            toast("Model saved");
+            if (starter?.duo && !partnerId) {
+              toast("Pick a partner model for the starter story");
+              onStep(4);
+              return;
+            }
+            const created = await onSave(
+              { ...draft, age: clampAge(draft.age) },
+              model?.id,
+              starter ? { templateId: starter.id, partnerId: partnerId || undefined } : undefined,
+            );
+            toast(created ? `Model saved · story “${created}” created` : "Model saved");
           }}
         >
           Save model

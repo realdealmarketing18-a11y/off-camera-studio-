@@ -7,6 +7,7 @@ if (process.env.NEXT_PUBLIC_PHONE_BUILD === "1") installClientApi();
 import { Aperture, Menu, Settings, Sparkles, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { buildCharacterCard } from "@/lib/prompts";
+import { getStoryTemplate, hasStoryFromTemplate } from "@/lib/storyTemplates";
 import type { Campaign, GpuSettings, Model, StoryArc } from "@/lib/types";
 import { LiveProfile } from "./LiveProfile";
 import { BrandLockup } from "./Logo";
@@ -284,27 +285,45 @@ export function StudioApp() {
               {ready && tab === "studio" ? (
                 <ModelStudio
                   model={selected}
+                  models={models}
                   step={step}
                   onStep={setStep}
                   toast={showToast}
                   promptPanel={promptPanel}
-                  onSave={async (draft, id) => {
+                  onSave={async (draft, id, starter) => {
+                    let saved: Model;
                     if (id) {
-                      await fetch(`/api/models/${id}`, {
+                      const response = await fetch(`/api/models/${id}`, {
                         method: "PATCH",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(draft),
                       });
+                      saved = (await response.json()).model;
                     } else {
                       const response = await fetch("/api/models", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify(draft),
                       });
-                      const data = await response.json();
-                      setSelectedModelId(data.model.id);
+                      saved = (await response.json()).model;
+                      setSelectedModelId(saved.id);
+                    }
+                    // The starter story is made in the same save, from the saved model and its partner.
+                    let created: string | undefined;
+                    const template = starter ? getStoryTemplate(starter.templateId) : undefined;
+                    if (template && saved && !hasStoryFromTemplate(stories, template, saved.id)) {
+                      const partner = models.find((other) => other.id === starter?.partnerId);
+                      if (!template.duo || partner) {
+                        const response = await fetch("/api/stories", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify(template.build(saved, partner)),
+                        });
+                        if (response.ok) created = template.title;
+                      }
                     }
                     await refresh();
+                    return created;
                   }}
                 />
               ) : null}

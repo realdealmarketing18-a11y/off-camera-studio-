@@ -29,6 +29,8 @@ portraits in Vercel Blob (`lib/storage.ts`), and the studio sits behind `STUDIO_
 - AI-disclosed
 - Duo arcs for Marnie Harrow and Leona Halden are adult best friends / travel partners, except the
   romance arc "After the Workout": a kiss, nothing more explicit. Any other romance arc for them is a new decision.
+- Starter stories (`lib/storyTemplates.ts`): picked in step 4 of the model wizard and created when the model
+  is saved, once per model. "After the Workout" works for any two models; copy stops at the kiss.
 - Sign-in: on Vercel, a browser password prompt (`STUDIO_PASSWORD`). No custom login form.
 
 ## iPhone version (Claude page)
