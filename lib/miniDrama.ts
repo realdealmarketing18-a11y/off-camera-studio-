@@ -57,7 +57,7 @@ function closeMove(place: string, lead: string, pos: string) {
 function coverFor(place: string, male: boolean) {
   const p = place.toLowerCase();
   if (/\b(gym|fitness|iron|weights|locker|studio)\b/.test(p)) return male ? "an unzipped hoodie" : "an oversized unzipped hoodie";
-  if (/\b(pool|beach|surf|sand|shore|cabana|island|resort|yacht|boat|deck)\b/.test(p)) return male ? "an open linen shirt" : "a sheer cover-up";
+  if (/\b(pool|beach|surf|sand|shore|cabana|island|resort|yacht|boat|deck|coast|riviera|lake)\b/.test(p)) return male ? "an open linen shirt" : "a sheer cover-up";
   if (/\b(club|bar|party|lounge|rooftop|afterparty|festival|office|tower|firm)\b/.test(p)) return male ? "a jacket" : "a cropped jacket";
   if (/\b(snow|ski|cabin|mountain|lodge|chalet|winter)\b/.test(p)) return male ? "a heavy knit sweater" : "an oversized knit cardigan";
   return male ? "an open jacket" : "a loose silk robe";
@@ -246,6 +246,12 @@ function plan(arc: ArcBits, cast: Model[], n: number): Planned {
       line: shot.line ? spoken(shot.line) : undefined,
     })),
   };
+}
+
+/** The episode's shots for the visual storyboard. */
+export function storyboard(arc: ArcBits, cast: Model[], n: number) {
+  const p = plan(arc, cast, n);
+  return { shots: p.shots, place: p.place, wardrobe: p.wardrobe, name: p.name, duo: cast.length > 1 };
 }
 
 /** The episode as a director's shot list: what the camera records, shot by shot. */

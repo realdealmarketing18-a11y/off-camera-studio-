@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import * as hf from "@/lib/higgsfieldConnector";
-import { DRAMA_EPISODES, DRAMA_SECONDS, buildDrama, keyframeBlock, keyframePrompts, posterPrompt, shotList, titleMaterial } from "@/lib/miniDrama";
+import { DRAMA_EPISODES, DRAMA_SECONDS, buildDrama, keyframeBlock, keyframePrompts, posterPrompt, shotList, storyboard, titleMaterial } from "@/lib/miniDrama";
 import { sheetPrompt } from "@/lib/pro";
 import { dramaSource } from "@/lib/storyEngine";
 import type { DramaEpisode, MiniDrama, Model, StoryArc, StoryRender } from "@/lib/types";
+import { Storyboard } from "./Storyboard";
 import { copyText } from "./ui";
 
 // A story as a 3-episode vertical mini drama: one 30-second Higgsfield video per episode.
@@ -403,11 +404,12 @@ export function DramaPanel({
                   </p>
                 ) : null}
                 <div className="space-y-2 rounded-md border border-[#2A2A32] p-2">
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-[#9A9AA3]">Plan first · shot list → keyframes → video</p>
-                  {showPlan === ep.n ? (
-                    <pre className="whitespace-pre-wrap rounded-md bg-[#16161B] p-2 text-[11px] leading-4 text-[#E8E8EE]">{shotList(story, cast, ep.n)}</pre>
-                  ) : null}
-                  {ep.keyframes?.length ? (
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-[#9A9AA3]">Plan first · storyboard → keyframes → video</p>
+                  {showPlan === ep.n ? (() => {
+                    const board = storyboard(story, cast, ep.n);
+                    return <Storyboard shots={board.shots} keyframes={ep.keyframes} duo={board.duo} wardrobe={board.wardrobe} place={board.place} photos={cast.map((m) => m.portraitUrl).filter(Boolean)} />;
+                  })() : null}
+                  {ep.keyframes?.length && showPlan !== ep.n ? (
                     <div className="grid grid-cols-4 gap-1">
                       {[...ep.keyframes].sort((a, b) => a.index - b.index).map((k) => (
                         <div key={k.jobId} className="flex aspect-[9/16] items-center justify-center overflow-hidden rounded bg-[#16161B] text-[10px] text-[#9A9AA3]">
@@ -427,7 +429,7 @@ export function DramaPanel({
                   ) : null}
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
                     <button type="button" className="text-[#9A9AA3] underline" onClick={() => setShowPlan(showPlan === ep.n ? null : ep.n)}>
-                      {showPlan === ep.n ? "Hide shot list" : "Shot list"}
+                      {showPlan === ep.n ? "Hide storyboard" : "Storyboard"}
                     </button>
                     <button
                       type="button"
