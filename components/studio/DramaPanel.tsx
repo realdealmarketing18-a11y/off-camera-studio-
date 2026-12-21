@@ -15,6 +15,8 @@ import { copyText } from "./ui";
 // prompt can still be copied into higgsfield.ai.
 
 const FAILED = /fail|nsfw|ip_detected|cancel|error/i;
+/** The free stand-in for a teaser clip: the corner photo with a slow zoom and a light effect, no AI. */
+const MOVING_PHOTO = "Moving photo";
 const pending = (job?: StoryRender) => Boolean(job && !job.url && !job.error && !FAILED.test(job.status));
 
 export function DramaPanel({
@@ -447,7 +449,7 @@ export function DramaPanel({
               <p className="text-xs font-semibold text-white">Teaser clips · {TEASER_SECONDS}s loops in the poster corners</p>
               {(["next", "locked"] as const).map((slot) => {
                 const job = drama.teasers?.[slot];
-                const state = job?.url ? "Ready, playing on the poster" : job && pending(job) ? "Making…" : job ? `Failed${job.error ? `: ${job.error}` : ""}` : "Not made yet, the photo shows";
+                const state = job?.url ? (job.model === MOVING_PHOTO ? "Moving photo for now, until a real clip is made" : "Ready, playing on the poster") : job && pending(job) ? "Making…" : job ? `Failed${job.error ? `: ${job.error}` : ""}` : "Not made yet, the photo shows";
                 return (
                   <p key={slot} className="text-[11px] text-[#9A9AA3]">
                     {slot === "next" ? "Next episode (Episode 2)" : "Finale · locked (Episode 3, blurred)"}: {state}
@@ -482,7 +484,7 @@ export function DramaPanel({
                     </>
                   ) : (
                     <button type="button" className="text-[#D4FF39] underline disabled:opacity-40" disabled={Boolean(busy)} onClick={() => void priceTeasers()}>
-                      {drama.teasers?.next?.url ? "Make clips again" : "Make teaser clips"}
+                      {drama.teasers?.next?.url && drama.teasers.next.model !== MOVING_PHOTO ? "Make clips again" : "Make teaser clips"}
                     </button>
                   )
                 ) : null}
