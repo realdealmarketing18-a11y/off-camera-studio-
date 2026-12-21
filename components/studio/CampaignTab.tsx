@@ -8,6 +8,13 @@ import { HiggsfieldPanel } from "./HiggsfieldPanel";
 import { DramaPanel } from "./DramaPanel";
 import { Chip, GhostButton, SectionBlock, TextArea, TextInput, VoltButton, copyText } from "./ui";
 
+/** Heat label on each story card; older stories saved without a heat show none. */
+const HEAT_BADGE: Record<string, string> = {
+  Flirty: "bg-[#F9A8D4] text-[#3B0A24]",
+  Spicy: "bg-[#FB923C] text-[#2A1003]",
+  Sizzling: "bg-[#EF4444] text-white",
+};
+
 function emptyParts(): StoryArc["parts"] {
   return [
     { title: "Part 1 · Free X hook + poll", channel: "X · Free", copy: "", poll: ["Option A", "Option B", "Option C"] },
@@ -252,6 +259,11 @@ export function CampaignTab({
           title={story.title}
           hint={`${story.duo ? "Duo arc" : "Solo arc"} · ${story.draftPrice}`}
         >
+          {story.heat ? (
+            <span data-testid="heat-badge" className={`inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] ${HEAT_BADGE[story.heat] ?? "bg-[#2A2A32] text-white"}`}>
+              {story.heat}
+            </span>
+          ) : null}
           <StoryCover story={story} models={models} toast={toast} onCoverChange={(url) => onSaveStory({ id: story.id, coverUrl: url })} />
           <p className="text-sm leading-6 text-[#C8C8D0]">{story.hook}</p>
           <div className="space-y-3">
