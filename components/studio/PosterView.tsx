@@ -28,8 +28,8 @@ export function PosterView({ src, teasers, clip, alt, className = "" }: { src: s
       ) : null}
       {(["next", "locked"] as const).map((slot) => {
         const url = teasers?.[slot]?.url;
-        // A moving cover already plays the stand-in corner loops inside its frames; real clips still go on top.
-        if (!url || (clip && teasers?.[slot]?.model === "Moving photo")) return null;
+        // A moving cover already plays these corner clips inside its frames, so they are not drawn twice.
+        if (!url || (clip && ["Moving photo", "Your clip"].includes(teasers?.[slot]?.model ?? ""))) return null;
         const at = SLOTS[slot];
         return (
           <div
