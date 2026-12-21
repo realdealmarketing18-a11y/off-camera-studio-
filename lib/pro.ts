@@ -6,7 +6,7 @@
 // "step" framing, no youthful framing.
 
 import { MAX_AGE, MIN_AGE, adultAgePhrase, clampAge } from "./age";
-import { resolveVal } from "./catalog";
+import { facialHairText, fitHair, fitVoice, resolveVal } from "./catalog";
 import type { Model } from "./types";
 
 export const PRO_MIN_AGE = MIN_AGE;
@@ -173,6 +173,16 @@ export const HAIR_STYLE_HINTS: Record<string, string> = {
   Custom: "Your own",
 };
 
+export const MALE_HAIR_STYLE_HINTS: Record<string, string> = {
+  Short: "Classic short",
+  "Buzz Cut": "Clipped close",
+  "Textured Crop": "Messy crop",
+  "Slicked Back": "Combed back",
+  Wavy: "Loose waves",
+  Long: "Shoulder length",
+  Custom: "Your own",
+};
+
 export const BODY_CARDS = [
   { id: "Curvy Hourglass", hint: "Full bust, cinched waist, rounded hips." },
   { id: "Athletic Curvy", hint: "Toned and strong, with an hourglass shape." },
@@ -216,6 +226,9 @@ export const VOICE_PRESETS: Record<string, { pitch: number; rate: number; timbre
   "Posh / Cheeky": { pitch: 1.05, rate: 0.95, timbre: "crisp, polished, teasing, precise", tts: "glassy" },
   "Warm / Girl-Next-Door": { pitch: 1.1, rate: 1.0, timbre: "warm, friendly, soft, easy", tts: "rounded" },
   "Cool / Luxurious": { pitch: 0.9, rate: 0.9, timbre: "smooth, cool, low, measured", tts: "buttery" },
+  "Deep / Smooth": { pitch: 0.85, rate: 0.9, timbre: "deep, smooth, low, unhurried", tts: "buttery" },
+  "Warm / Easygoing": { pitch: 1.0, rate: 1.0, timbre: "warm, relaxed, friendly, easy", tts: "rounded" },
+  "Confident / Charming": { pitch: 1.05, rate: 1.0, timbre: "confident, charming, clear, a little teasing", tts: "glassy" },
   Custom: { pitch: 1, rate: 1, timbre: "natural, warm", tts: "rounded" },
 };
 
@@ -335,8 +348,9 @@ export function traits(m: Model) {
         ? OUTFIT_TEXT[vibe] ?? nicheOutfit
         : nicheOutfit;
   const outfit = style.wardrobe(base);
-  const voiceName = resolveVal(m.voice, m.customVoice);
-  const voice = VOICE_PRESETS[m.voice] ?? VOICE_PRESETS.Custom;
+  const fittedVoice = fitVoice(m.voice, male);
+  const voiceName = resolveVal(fittedVoice, m.customVoice);
+  const voice = VOICE_PRESETS[fittedVoice] ?? VOICE_PRESETS.Custom;
   const body = resolveVal(m.bodyType, m.customBodyType);
   return {
     name: m.name,
@@ -345,13 +359,13 @@ export function traits(m: Model) {
     age: adultAgePhrase(m.age, male ? "Male" : "Female").toLowerCase(),
     ethnicity: resolveVal(m.ethnicity, m.customEthnicity),
     skin: resolveVal(m.skinTone, m.customSkinTone),
-    hairStyle: resolveVal(m.hairStyle, m.customHairStyle),
+    hairStyle: resolveVal(fitHair(m.hairStyle, male), m.customHairStyle),
     hairColor: resolveVal(m.hairColor, m.customHairColor),
     eyes: resolveVal(m.eyeColor, m.customEyeColor),
     body: male ? `${body.toLowerCase()} masculine build` : `${body.toLowerCase()} build with a curvy hourglass silhouette`,
     bust: resolveVal(m.bustSize, m.customBustSize),
     hips: resolveVal(m.hipBuild, m.customHipBuild),
-    face: m.customFaceDetails.trim(),
+    face: [facialHairText(m), m.customFaceDetails.trim()].filter(Boolean).join(", "),
     details: m.customPhysicalDetails.trim(),
     personality: resolveVal(m.personality, m.customPersonality),
     voiceName,

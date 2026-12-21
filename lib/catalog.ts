@@ -89,6 +89,46 @@ export const VOICES = [
   "Custom",
 ] as const;
 
+/** Men's voices. "Cool / Luxurious" and "Custom" are shared with the women's list. */
+export const MALE_VOICES = ["Deep / Smooth", "Warm / Easygoing", "Confident / Charming", "Cool / Luxurious", "Custom"] as const;
+
+/** Men's hair styles. "Short", "Wavy", "Long" and "Custom" are shared with the women's list. */
+export const MALE_HAIR_STYLES = ["Short", "Buzz Cut", "Textured Crop", "Slicked Back", "Wavy", "Long", "Custom"] as const;
+
+/** Men's facial hair, as picker label → prompt wording. */
+export const FACIAL_HAIR: Record<string, string> = {
+  "Clean-Shaven": "clean-shaven",
+  "Light Stubble": "light stubble",
+  "Heavy Stubble": "heavy five-o'clock stubble",
+  "Short Beard": "a short, neatly trimmed beard",
+  "Full Beard": "a full, well-groomed beard",
+  Goatee: "a neat goatee",
+  Mustache: "a groomed mustache",
+  Custom: "",
+};
+
+/** Facial hair as prompt wording; empty for women or when nothing is picked. */
+export function facialHairText(m: { gender: string; facialHair?: string; customFacialHair?: string }): string {
+  if (m.gender !== "Male") return "";
+  const pickName = m.facialHair || "Light Stubble";
+  if (pickName === "Custom") return (m.customFacialHair ?? "").trim();
+  return FACIAL_HAIR[pickName] ?? pickName.toLowerCase();
+}
+
+/** A voice that suits the model: a man never keeps a woman's voice, or the other way round. */
+export function fitVoice(voice: string, male: boolean): string {
+  const list: readonly string[] = male ? MALE_VOICES : VOICES;
+  if (list.includes(voice)) return voice;
+  return male ? "Warm / Easygoing" : "Warm / Girl-Next-Door";
+}
+
+/** A hair style that suits the model. */
+export function fitHair(style: string, male: boolean): string {
+  const list: readonly string[] = male ? MALE_HAIR_STYLES : HAIR_STYLES;
+  if (list.includes(style)) return style;
+  return male ? "Short" : "Long";
+}
+
 export const PERSONALITIES = [
   "Playful",
   "Flirty",

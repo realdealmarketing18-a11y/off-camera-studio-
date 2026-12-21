@@ -2,7 +2,7 @@
 
 import { Camera, Play, Shuffle, Sparkles, Square, User } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { ETHNICITIES, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, NICHES, PERSONALITIES, SKIN_TONES, VOICES } from "@/lib/catalog";
+import { ETHNICITIES, EYE_COLORS, FACIAL_HAIR, HAIR_COLORS, HAIR_STYLES, MALE_HAIR_STYLES, MALE_VOICES, NICHES, PERSONALITIES, SKIN_TONES, VOICES, fitHair, fitVoice } from "@/lib/catalog";
 import {
   BODY_CARDS,
   MALE_BODY_CARDS,
@@ -11,6 +11,7 @@ import {
   kindOf,
   ETHNICITY_TONES,
   HAIR_STYLE_HINTS,
+  MALE_HAIR_STYLE_HINTS,
   NAME_SUGGESTIONS,
   OUTFIT_VIBES,
   PRO_MAX_AGE,
@@ -112,6 +113,8 @@ function draftFromModel(model: Model | null): Draft {
     customHipBuild: model.customHipBuild,
     customPhysicalDetails: model.customPhysicalDetails,
     customFaceDetails: model.customFaceDetails,
+    facialHair: model.facialHair ?? "Light Stubble",
+    customFacialHair: model.customFacialHair ?? "",
     voice: model.voice,
     customVoice: model.customVoice,
     personality: model.personality,
@@ -189,10 +192,22 @@ export function ModelStudio({
 
   function pickKind(next: (typeof MODEL_KINDS)[number]["id"]) {
     const maleBodies: string[] = MALE_BODY_CARDS.map((c) => c.id);
-    if (next === "male") {
-      patch({ gender: "Male", photoStyle: "Realistic Editorial", bodyType: maleBodies.includes(draft.bodyType) ? draft.bodyType : "Athletic", outfitVibe: "Niche default" });
+    const toMale = next === "male";
+    // Switching between a man and a woman: her voice, hair and photo don't carry over to him (or back).
+    const swapped = (draft.gender === "Male") !== toMale;
+    const fit = {
+      voice: fitVoice(draft.voice, toMale),
+      hairStyle: fitHair(draft.hairStyle, toMale),
+      // Her name and her own typed details (lips, hair, figure) are about her, so they go too.
+      ...(swapped
+        ? { name: "", portraitUrl: "", masterRefPath: "", customFaceDetails: "", customPhysicalDetails: "", ...(draft.hairStyle === "Custom" ? { hairStyle: toMale ? "Short" : "Long", customHairStyle: "" } : {}) }
+        : {}),
+    };
+    if (toMale) {
+      patch({ ...fit, gender: "Male", photoStyle: "Realistic Editorial", bodyType: maleBodies.includes(draft.bodyType) ? draft.bodyType : "Athletic", outfitVibe: "Niche default" });
     } else {
       patch({
+        ...fit,
         gender: "Female",
         photoStyle: next === "ai" ? "AI Look" : "Realistic Editorial",
         bodyType: maleBodies.includes(draft.bodyType) ? "Curvy Hourglass" : draft.bodyType,
@@ -225,7 +240,15 @@ export function ModelStudio({
 
   function clean(d: Draft): Draft {
     // Wizard models are always adults aged 23–45: a woman (realistic or AI look) or a man.
-    return { ...d, age: lockProAge(d.age), gender: d.gender === "Male" ? "Male" : "Female", style: d.style === "Anime" ? "Anime" : "Realistic" };
+    const isMan = d.gender === "Male";
+    return {
+      ...d,
+      age: lockProAge(d.age),
+      gender: isMan ? "Male" : "Female",
+      style: d.style === "Anime" ? "Anime" : "Realistic",
+      voice: fitVoice(d.voice, isMan),
+      hairStyle: fitHair(d.hairStyle, isMan),
+    };
   }
 
   async function persistDraft() {
@@ -252,7 +275,7 @@ export function ModelStudio({
     setSpeaking(true);
     try {
       const first = draft.name.trim().split(" ")[0] || "your model";
-      await previewVoice(draft.voice, voiceScript({ ...(model as Model), ...draft, name: first } as Model), male);
+      await previewVoice(fitVoice(draft.voice, male), voiceScript({ ...(model as Model), ...draft, name: first } as Model), male);
     } catch (error) {
       toast(error instanceof Error ? error.message : "Voice preview failed");
     } finally {
@@ -353,13 +376,13 @@ export function ModelStudio({
 
       {step === 3 ? (
         <div className="space-y-5">
-          <StepTitle title="Face & Hair" hint="Hair style, hair colour and eyes. Defaults are already picked." />
+          <StepTitle title="Face & Hair" hint={male ? "Hair, facial hair, colour and eyes. Defaults are already picked." : "Hair style, hair colour and eyes. Defaults are already picked."} />
           <SectionBlock title="Hair style">
             <div className="grid grid-cols-4 gap-2">
-              {HAIR_STYLES.map((item) => (
-                <Card key={item} active={draft.hairStyle === item} onClick={() => patch({ hairStyle: item })} className="px-2.5 py-3">
+              {(male ? MALE_HAIR_STYLES : HAIR_STYLES).map((item) => (
+                <Card key={item} active={fitHair(draft.hairStyle, male) === item} onClick={() => patch({ hairStyle: item })} className="px-2.5 py-3">
                   <span className="block text-sm font-semibold">{item}</span>
-                  <span className="block text-[10px] leading-3 text-[#9A9AA3]">{HAIR_STYLE_HINTS[item]}</span>
+                  <span className="block text-[10px] leading-3 text-[#9A9AA3]">{(male ? MALE_HAIR_STYLE_HINTS : HAIR_STYLE_HINTS)[item]}</span>
                 </Card>
               ))}
             </div>
@@ -367,6 +390,18 @@ export function ModelStudio({
               <TextInput placeholder={`Describe ${her} hair style`} value={draft.customHairStyle} onChange={(e) => patch({ customHairStyle: e.target.value })} />
             ) : null}
           </SectionBlock>
+          {male ? (
+            <SectionBlock title="Facial hair">
+              <div className="flex flex-wrap gap-2">
+                {Object.keys(FACIAL_HAIR).map((item) => (
+                  <Chip key={item} label={item} active={(draft.facialHair || "Light Stubble") === item} onClick={() => patch({ facialHair: item })} />
+                ))}
+              </div>
+              {draft.facialHair === "Custom" ? (
+                <TextInput placeholder="Describe his facial hair" value={draft.customFacialHair ?? ""} onChange={(e) => patch({ customFacialHair: e.target.value })} />
+              ) : null}
+            </SectionBlock>
+          ) : null}
           <SectionBlock title="Hair colour">
             <div className="flex flex-wrap gap-1">
               {HAIR_COLORS.map((item) => (
@@ -477,8 +512,8 @@ export function ModelStudio({
           </SectionBlock>
           <SectionBlock title="Voice">
             <div className="flex flex-wrap gap-2">
-              {VOICES.map((item) => (
-                <Chip key={item} label={item} active={draft.voice === item} onClick={() => patch({ voice: item })} />
+              {(male ? MALE_VOICES : VOICES).map((item) => (
+                <Chip key={item} label={item} active={fitVoice(draft.voice, male) === item} onClick={() => patch({ voice: item })} />
               ))}
             </div>
             {draft.voice === "Custom" ? <TextInput placeholder={`Describe ${her} voice`} value={draft.customVoice} onChange={(e) => patch({ customVoice: e.target.value })} /> : null}
@@ -535,7 +570,7 @@ export function ModelStudio({
               <label className="flex items-start gap-3 text-sm leading-6 text-[#C8C8D0]">
                 <input type="checkbox" className="mt-1.5" checked={autoPortrait} onChange={(event) => setAutoPortrait(event.target.checked)} />
                 <span>
-                  When I save, send her portrait to Higgsfield: 4 options, built from every choice above. Uses Higgsfield
+                  When I save, send {her} portrait to Higgsfield: 4 options, built from every choice above. Uses Higgsfield
                   credits. {draft.portraitUrl ? "Skipped while a portrait is attached." : ""}
                 </span>
               </label>
@@ -551,7 +586,7 @@ export function ModelStudio({
               ) : null}
             </SectionBlock>
           ) : null}
-          <SectionBlock title={hfConnected ? "Or upload a portrait" : "Portrait (optional)"} hint="Upload her best photo — it becomes her cover and reference.">
+          <SectionBlock title={hfConnected ? "Or upload a portrait" : "Portrait (optional)"} hint={`Upload ${her} best photo — it becomes ${her} cover and reference.`}>
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
@@ -571,6 +606,12 @@ export function ModelStudio({
                 toast("Portrait attached");
               }}
             />
+            {draft.portraitUrl ? (
+              <div className="flex items-center gap-3">
+                <img src={draft.portraitUrl} alt="" className="h-16 w-12 rounded-lg object-cover object-top" />
+                <GhostButton onClick={() => patch({ portraitUrl: "", masterRefPath: "" })}>Remove photo</GhostButton>
+              </div>
+            ) : null}
           </SectionBlock>
         </div>
       ) : null}

@@ -52,6 +52,9 @@ export interface Model {
   customHipBuild: string;
   customPhysicalDetails: string;
   customFaceDetails: string;
+  /** Men only: clean-shaven, stubble, beard, goatee… */
+  facialHair?: string;
+  customFacialHair?: string;
   voice: string;
   customVoice: string;
   personality: string;

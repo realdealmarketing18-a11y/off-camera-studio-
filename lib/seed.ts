@@ -27,6 +27,8 @@ function baseModel(partial: Partial<Model> & Pick<Model, "id" | "name" | "age" |
     customHipBuild: "",
     customPhysicalDetails: "",
     customFaceDetails: "",
+    facialHair: "Light Stubble",
+    customFacialHair: "",
     voice: "Warm / Girl-Next-Door",
     customVoice: "",
     personality: "Playful",

@@ -3,7 +3,8 @@
 // the typed text as-is. Every persona is fictional and clearly adult; wording stays tasteful, never explicit.
 
 import { adultAgePhrase, adultAgeShort } from "./age";
-import { resolveVal } from "./catalog";
+import { facialHairText, fitHair, fitVoice, resolveVal } from "./catalog";
+import { forGender } from "./pro";
 import type { Model } from "./types";
 
 type Phrases = Record<string, string>;
@@ -40,6 +41,15 @@ export const HAIR_STYLE: Phrases = {
   Short: "a chic, softly textured short cut",
   Buns: "a sleek, polished top bun with soft face-framing tendrils",
   Wavy: "long, voluminous loose waves",
+};
+
+const MALE_HAIR_STYLE: Phrases = {
+  Short: "a clean, classic short cut",
+  "Buzz Cut": "a close-clipped buzz cut",
+  "Textured Crop": "a textured crop, slightly messy on top",
+  "Slicked Back": "hair combed neatly back",
+  Wavy: "loose, medium-length waves",
+  Long: "shoulder-length hair",
 };
 
 /** Hair colour phrases name the hair, so a typed custom colour ("silver") gets "hair" added. */
@@ -100,6 +110,9 @@ export const PRESENCE: Phrases = {
   "Posh / Cheeky": "polished poise with a cheeky edge",
   "Warm / Girl-Next-Door": "approachable, girl-next-door warmth",
   "Cool / Luxurious": "cool, expensive composure",
+  "Deep / Smooth": "a deep, unhurried calm",
+  "Warm / Easygoing": "relaxed, easygoing warmth",
+  "Confident / Charming": "confident charm with a teasing edge",
 };
 
 /** Relationship decides how she looks at the viewer. */
@@ -220,22 +233,32 @@ export interface ModelLook {
 
 /** Every wizard choice, as prompt wording. */
 export function describeModel(model: Model): ModelLook {
+  const look = describeModel_(model);
+  if (model.gender !== "Male") return look;
+  // A man: every phrase reads him/his, and accessories are menswear.
+  const out = { ...look, outfitDetail: "a simple steel watch" } as ModelLook;
+  for (const key of Object.keys(out) as (keyof ModelLook)[]) out[key] = forGender(out[key], true);
+  return out;
+}
+
+function describeModel_(model: Model): ModelLook {
+  const male = model.gender === "Male";
   const figure = [
     pick(BODY, model.bodyType, model.customBodyType),
-    model.gender === "Male" ? "" : pick(BUST, model.bustSize, model.customBustSize),
-    pick(HIPS, model.hipBuild, model.customHipBuild),
+    male ? "" : pick(BUST, model.bustSize, model.customBustSize),
+    male ? "" : pick(HIPS, model.hipBuild, model.customHipBuild),
   ].filter(Boolean);
   return {
     subject: `a fictional, clearly adult ${adultAgeShort(model.age)} ${genderNoun(model)}`,
     ethnicity: pick(ETHNICITY, model.ethnicity, model.customEthnicity),
-    hair: `${hairColour(model)}, ${pick(HAIR_STYLE, model.hairStyle, model.customHairStyle)}`,
+    hair: `${hairColour(model)}, ${male ? pick(MALE_HAIR_STYLE, fitHair(model.hairStyle, true), model.customHairStyle) : pick(HAIR_STYLE, model.hairStyle, model.customHairStyle)}`,
     eyes: pick(EYES, model.eyeColor, model.customEyeColor),
     skin: pick(SKIN, model.skinTone, model.customSkinTone),
     figure: figure.length > 1 ? `${figure.slice(0, -1).join(", ")} and ${figure[figure.length - 1]}` : figure.join(""),
     details: model.customPhysicalDetails.trim().replace(/[.\s]+$/, ""),
-    face: model.customFaceDetails.trim().replace(/[.\s]+$/, ""),
+    face: [facialHairText(model), model.customFaceDetails.trim().replace(/[.\s]+$/, "")].filter(Boolean).join(", "),
     expression: pick(EXPRESSION, model.personality, model.customPersonality),
-    presence: pick(PRESENCE, model.voice, model.customVoice),
+    presence: pick(PRESENCE, fitVoice(model.voice, male), model.customVoice),
     gaze: pick(GAZE, model.relationship, model.customRelationship),
     styledAs: pick(STYLED_AS, model.occupation, model.customOccupation),
     outfit: pick(OUTFIT, model.niche, model.customNiche),

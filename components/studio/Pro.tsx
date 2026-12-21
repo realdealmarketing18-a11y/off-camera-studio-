@@ -228,7 +228,7 @@ export function PipelinePanel({
       </StepCard>
 
       <StepCard n={2} title="3-Panel Character Sheet" gate done={pipe.sheet} onDone={(v) => void update({ sheet: v })}>
-        <p className="text-sm text-[#C8C8D0]">Front, back and a tight face close-up on light gray. This sheet is her identity for every video.</p>
+        <p className="text-sm text-[#C8C8D0]">Front, back and a tight face close-up on light gray. This sheet is {traits(model).male ? "his" : "her"} identity for every video.</p>
         <PromptBox title="Character sheet prompt" text={sheetPrompt(model)} toast={toast} rows={6} />
       </StepCard>
 
