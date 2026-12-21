@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0d0d10;
+  --ink: #101013;
+  --card: #16161b;
+  --line: #2a2a32;
+  --volt: #d4ff39;
+  --text: #ffffff;
+  --muted: #9a9aa3;
+}
+
+@theme inline {
+  --color-volt: var(--volt);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-anton);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-inter), "Helvetica Neue", sans-serif;
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.display {
+  font-family: var(--font-anton), Impact, sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.hide-scroll {
+  scrollbar-width: none;
+}
+
+.hide-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.studio-card {
+  background: #16161b;
+  border: 1px solid #2a2a32;
+  border-radius: 16px;
+}
+
+.chevron-bar {
+  display: flex;
+  align-items: stretch;
+}
+
+.chevron,
+.chevron-first {
+  position: relative;
+  margin-right: -10px;
+}
+
+.chevron {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%);
+  padding-left: 1.15rem;
+}
+
+.chevron-first {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+  padding-right: 1.15rem;
+}
+
+.chevron-last {
+  margin-right: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 50%);
+}
