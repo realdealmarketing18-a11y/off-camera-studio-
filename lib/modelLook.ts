@@ -3,7 +3,8 @@
 // the typed text as-is. Every persona is fictional and clearly adult; wording stays tasteful, never explicit.
 
 import { adultAgePhrase, adultAgeShort } from "./age";
-import { facialHairText, fitHair, fitVoice, resolveVal } from "./catalog";
+import { NICHES, facialHairText, fitHair, fitVoice, resolveVal } from "./catalog";
+import { MALE_NICHE, fitNiche } from "./maleNiches";
 import { forGender } from "./pro";
 import type { Model } from "./types";
 
@@ -236,7 +237,17 @@ export function describeModel(model: Model): ModelLook {
   const look = describeModel_(model);
   if (model.gender !== "Male") return look;
   // A man: every phrase reads him/his, and accessories are menswear.
-  const out = { ...look, outfitDetail: "a simple steel watch" } as ModelLook;
+  // His niche sets his own outfit, location and mood.
+  const mine = MALE_NICHE[fitNiche(model.niche, true, NICHES)];
+  const custom = model.niche === "Custom" ? resolveVal("Custom", model.customNiche).trim() : "";
+  const out = {
+    ...look,
+    outfit: mine?.outfit ?? (custom ? `a fitted outfit for ${custom}` : "a fitted plain t-shirt with tailored trousers"),
+    outfitDetail: mine?.outfitDetail ?? "a fitted plain t-shirt, tailored trousers and a simple steel watch",
+    vibe: mine?.vibe ?? (custom || look.vibe),
+    backdrop: mine?.backdrop ?? look.backdrop,
+    candidPlace: mine?.candidPlace ?? look.candidPlace,
+  } as ModelLook;
   for (const key of Object.keys(out) as (keyof ModelLook)[]) out[key] = forGender(out[key], true);
   return out;
 }

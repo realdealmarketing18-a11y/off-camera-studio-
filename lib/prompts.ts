@@ -1,5 +1,6 @@
 import { adultAgePhrase, adultAgeShort } from "./age";
-import { resolveVal, SCENES, type ScenePreset } from "./catalog";
+import { NICHES, fitVoice, resolveVal, SCENES, type ScenePreset } from "./catalog";
+import { fitNiche } from "./maleNiches";
 import { describeModel } from "./modelLook";
 import type { AspectRatio, Model } from "./types";
 
@@ -209,13 +210,15 @@ export function buildCharacterCard(model: Model): string {
         : model.hairStyle
     }`,
     `- Eyes: ${resolveVal(model.eyeColor, model.customEyeColor)}`,
-    `- Body: ${resolveVal(model.bodyType, model.customBodyType)} · ${resolveVal(model.bustSize, model.customBustSize)} · ${resolveVal(model.hipBuild, model.customHipBuild)}`,
-    `- Voice: ${resolveVal(model.voice, model.customVoice)}`,
+    model.gender === "Male"
+      ? `- Body: ${resolveVal(model.bodyType, model.customBodyType)}`
+      : `- Body: ${resolveVal(model.bodyType, model.customBodyType)} · ${resolveVal(model.bustSize, model.customBustSize)} · ${resolveVal(model.hipBuild, model.customHipBuild)}`,
+    `- Voice: ${resolveVal(fitVoice(model.voice, model.gender === "Male"), model.customVoice)}`,
     `- Personality: ${resolveVal(model.personality, model.customPersonality)}`,
     `- Occupation: ${resolveVal(model.occupation, model.customOccupation)}`,
     `- Relationship: ${resolveVal(model.relationship, model.customRelationship)}`,
     `- Hobby: ${resolveVal(model.hobby, model.customHobby)}`,
-    `- Niche: ${resolveVal(model.niche, model.customNiche)}`,
+    `- Niche: ${resolveVal(fitNiche(model.niche, model.gender === "Male", NICHES), model.customNiche)}`,
     `- Master ref: ${model.masterRefPath || model.portraitUrl || "—"}`,
     "",
     "## Story hook",

@@ -22,6 +22,7 @@ import {
 import { adultAgePhrase } from "@/lib/age";
 import { previewVoice, stopVoice } from "@/lib/voice";
 import { emptyDraft } from "@/lib/seed";
+import { MALE_NICHES, fitNiche } from "@/lib/maleNiches";
 import { PORTRAIT_LOOKS, type PortraitLook } from "@/lib/modelLook";
 import { STORY_TEMPLATES, getStoryTemplate } from "@/lib/storyTemplates";
 import type { Model } from "@/lib/types";
@@ -198,9 +199,10 @@ export function ModelStudio({
     const fit = {
       voice: fitVoice(draft.voice, toMale),
       hairStyle: fitHair(draft.hairStyle, toMale),
+      niche: fitNiche(draft.niche, toMale, NICHES),
       // Her name and her own typed details (lips, hair, figure) are about her, so they go too.
       ...(swapped
-        ? { name: "", portraitUrl: "", masterRefPath: "", customFaceDetails: "", customPhysicalDetails: "", ...(draft.hairStyle === "Custom" ? { hairStyle: toMale ? "Short" : "Long", customHairStyle: "" } : {}) }
+        ? { name: "", portraitUrl: "", masterRefPath: "", customFaceDetails: "", customPhysicalDetails: "", ...(draft.hairStyle === "Custom" ? { hairStyle: toMale ? "Short" : "Long", customHairStyle: "" } : {}), ...(draft.hairColor === "Custom" ? { hairColor: "Espresso Brown", customHairColor: "" } : {}), ...(draft.niche === "Custom" ? { customNiche: "" } : {}) }
         : {}),
     };
     if (toMale) {
@@ -248,6 +250,7 @@ export function ModelStudio({
       style: d.style === "Anime" ? "Anime" : "Realistic",
       voice: fitVoice(d.voice, isMan),
       hairStyle: fitHair(d.hairStyle, isMan),
+      niche: fitNiche(d.niche, isMan, NICHES),
     };
   }
 
@@ -484,8 +487,8 @@ export function ModelStudio({
           </SectionBlock>
           <SectionBlock title="Niche">
             <div className="flex flex-wrap gap-2">
-              {NICHES.map((item) => (
-                <Chip key={item} label={item} active={draft.niche === item} onClick={() => patch({ niche: item })} />
+              {(male ? MALE_NICHES : NICHES).map((item) => (
+                <Chip key={item} label={item} active={fitNiche(draft.niche, male, NICHES) === item} onClick={() => patch({ niche: item })} />
               ))}
             </div>
             {draft.niche === "Custom" ? <TextInput placeholder={male ? "His niche" : "Her niche"} value={draft.customNiche} onChange={(e) => patch({ customNiche: e.target.value })} /> : null}

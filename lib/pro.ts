@@ -6,7 +6,8 @@
 // "step" framing, no youthful framing.
 
 import { MAX_AGE, MIN_AGE, adultAgePhrase, clampAge } from "./age";
-import { facialHairText, fitHair, fitVoice, resolveVal } from "./catalog";
+import { NICHES, facialHairText, fitHair, fitVoice, resolveVal } from "./catalog";
+import { MALE_NICHE, fitNiche } from "./maleNiches";
 import type { Model } from "./types";
 
 export const PRO_MIN_AGE = MIN_AGE;
@@ -134,14 +135,6 @@ export const MALE_NAME_SUGGESTIONS = [
   "Adrian Vale",
 ];
 
-const MALE_OUTFIT: Record<string, string> = {
-  "Editorial Lingerie & Stockings": "an open black silk shirt with tailored black trousers, barefoot",
-  "Tiny Bikinis & Coastal Rocks": "fitted swim shorts with an open linen shirt",
-  "Fitted Gym Rompers (Mid-Squat)": "a sleeveless training tank and athletic shorts",
-  "Backless Satin & Penthouse": "a tailored black suit with an open-collar silk shirt",
-  "Festival & After-Hours": "an open printed shirt, fitted jeans and silver chains",
-  "Luxury Resort & Yacht": "a half-unbuttoned linen shirt with tailored swim shorts",
-};
 
 export function styleOf(id?: string): PhotoStyle {
   return PHOTO_STYLES.find((s) => s.id === id) ?? PHOTO_STYLES[0];
@@ -316,13 +309,16 @@ const NICHE: Record<string, NicheProfile> = {
 };
 
 function niche(m: Model): NicheProfile & { name: string } {
-  const name = resolveVal(m.niche, m.customNiche);
-  const p = NICHE[m.niche];
+  const male = isMale(m);
+  // A man never gets a woman's niche (or the other way round): fitNiche swaps it for his own.
+  const fitted = fitNiche(m.niche, male, NICHES);
+  const name = resolveVal(fitted, m.customNiche);
+  const p = male ? MALE_NICHE[fitted] : NICHE[fitted];
   if (p) return { ...p, name };
   return {
     name,
     setting: `a stylish location that fits "${name}"`,
-    outfit: "a fitted satin dress with fine gold jewelry",
+    outfit: male ? "a fitted plain t-shirt with tailored trousers" : "a fitted satin dress with fine gold jewelry",
     action: "turning toward the lens with a slow smile",
     light: "warm natural light",
     lines: ["Hey. You made it.", "Tell me what you think.", "Don't look at me like that.", "Stay a little longer."],
@@ -340,7 +336,7 @@ export function traits(m: Model) {
   const vibe = m.outfitVibe && m.outfitVibe !== "Niche default" ? m.outfitVibe : "";
   const male = isMale(m);
   const style = styleOf(male ? "Realistic Editorial" : m.photoStyle);
-  const nicheOutfit = male ? MALE_OUTFIT[m.niche] ?? "a fitted plain t-shirt with tailored trousers" : n.outfit;
+  const nicheOutfit = n.outfit;
   const base =
     vibe === "Custom"
       ? m.customOutfitVibe?.trim() || nicheOutfit

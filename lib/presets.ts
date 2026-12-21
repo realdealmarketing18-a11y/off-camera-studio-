@@ -56,7 +56,7 @@ export function fillPreset(p: HiggsfieldPreset, m: Model): string {
     skin: t.skin,
     build: t.body,
     outfit: t.outfit,
-    niche: m.niche || t.niche.setting,
+    niche: t.niche.name || t.niche.setting,
     voice: `${t.voiceName}, ${t.timbre}`,
   };
   let out = p.promptTemplate.replace(/\{\{\s*(\w+)\s*\}\}/g, (all, key: string) => map[key] ?? all);
