@@ -2,10 +2,11 @@
 
 const STEPS = [
   { id: 1, desktop: "01 Style", mobile: "01 Style" },
-  { id: 2, desktop: "02 Appearance", mobile: "02" },
-  { id: 3, desktop: "03 Hair & Eyes", mobile: "03" },
-  { id: 4, desktop: "04 Identity", mobile: "04" },
-  { id: 5, desktop: "05 Prompts", mobile: "05" },
+  { id: 2, desktop: "02 Look", mobile: "02" },
+  { id: 3, desktop: "03 Face & Hair", mobile: "03" },
+  { id: 4, desktop: "04 Body", mobile: "04" },
+  { id: 5, desktop: "05 Voice", mobile: "05" },
+  { id: 6, desktop: "06 Pipeline", mobile: "06" },
 ];
 
 export function ChevronBar({ step, onChange }: { step: number; onChange: (step: number) => void }) {

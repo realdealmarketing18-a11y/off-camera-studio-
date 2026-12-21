@@ -69,8 +69,23 @@ export interface Model {
   tags: string[];
   categories: ExploreCategory[];
   masterRefPath: string;
+  /** wizard step 1: Realistic Editorial / Candid iPhone / Glamour Film */
+  photoStyle?: string;
+  outfitVibe?: string;
+  customOutfitVibe?: string;
+  /** Pipeline tab gates, saved per model */
+  pipeline?: PipelineState;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PipelineState {
+  voiceLock: boolean;
+  sheet: boolean;
+  storyboard: boolean;
+  mode: "one" | "two" | "chain";
+  partnerId?: string;
+  clip?: number;
 }
 
 export interface StoryPart {
@@ -124,6 +139,8 @@ export interface StudioStore {
   stories: StoryArc[];
   campaigns: Campaign[];
   gpu: GpuSettings;
+  /** Imported Higgsfield presets; null/absent means use the built-in library. */
+  presets?: unknown[] | null;
 }
 
 export type ModelDraft = Omit<Model, "id" | "locked" | "createdAt" | "updatedAt">;

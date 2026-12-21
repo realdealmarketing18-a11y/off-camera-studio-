@@ -397,5 +397,8 @@ export function emptyDraft(): Omit<Model, "id" | "locked" | "createdAt" | "updat
     tags: [],
     categories: ["Women", "Editorial", "Luxury"],
     masterRefPath: "",
+    photoStyle: "Realistic Editorial",
+    outfitVibe: "Niche default",
+    customOutfitVibe: "",
   };
 }

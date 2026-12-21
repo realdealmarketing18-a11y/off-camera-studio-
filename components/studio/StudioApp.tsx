@@ -4,7 +4,7 @@ import { installClientApi } from "@/lib/clientApi";
 // Only the iPhone (Claude page) build answers /api/* in the browser; the hosted app uses its server.
 if (process.env.NEXT_PUBLIC_PHONE_BUILD === "1") installClientApi();
 
-import { Aperture, Menu, Settings, Sparkles, Users } from "lucide-react";
+import { Aperture, BadgeDollarSign, Menu, Settings, Sparkles, Users, Workflow } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { buildCharacterCard } from "@/lib/prompts";
 import type { Campaign, GpuSettings, Model, StoryArc } from "@/lib/types";
@@ -14,16 +14,26 @@ import { LookLockToggle, copyText } from "./ui";
 import { ModelStudio } from "./ModelStudio";
 import { ModelsTab } from "./ModelsTab";
 import { PromptLab } from "./PromptLab";
+import { MonetizeTab, PipelinePanel, ProPrompts } from "./Pro";
+import { NAME_SUGGESTIONS } from "@/lib/pro";
 import { SettingsTab } from "./SettingsTab";
 
-type TabId = "studio" | "roster" | "prompts" | "settings";
+type TabId = "studio" | "roster" | "pipeline" | "prompts" | "monetize" | "settings";
 
-const NAV: { id: TabId; label: string; icon: typeof Aperture }[] = [
-  { id: "studio", label: "Model Studio", icon: Aperture },
-  { id: "roster", label: "My Roster", icon: Users },
-  { id: "prompts", label: "Prompt Lab", icon: Sparkles },
-  { id: "settings", label: "Settings", icon: Settings },
+const NAV: { id: TabId; label: string; short: string; icon: typeof Aperture }[] = [
+  { id: "studio", label: "Model Studio", short: "Studio", icon: Aperture },
+  { id: "roster", label: "My Roster", short: "Roster", icon: Users },
+  { id: "pipeline", label: "Pipeline", short: "Pipeline", icon: Workflow },
+  { id: "prompts", label: "Prompt Lab", short: "Prompts", icon: Sparkles },
+  { id: "monetize", label: "Monetization Kit", short: "Monetize", icon: BadgeDollarSign },
+  { id: "settings", label: "Settings", short: "Settings", icon: Settings },
 ];
+
+function suggestName(taken: string[]) {
+  const free = NAME_SUGGESTIONS.filter((n) => !taken.includes(n));
+  const list = free.length ? free : NAME_SUGGESTIONS;
+  return list[Math.floor(Math.random() * list.length)];
+}
 
 export function StudioApp() {
   const [tab, setTab] = useState<TabId>("studio");
@@ -106,6 +116,29 @@ export function StudioApp() {
     });
   }
 
+  async function saveModelPatch(id: string, patch: Partial<Model>) {
+    await fetch(`/api/models/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    await refresh();
+  }
+
+  const pipelinePanel = selected ? (
+    <PipelinePanel model={selected} models={models} onSaveModel={saveModelPatch} toast={showToast} />
+  ) : null;
+
+  const hub = selected ? (
+    <div className="space-y-8">
+      {pipelinePanel}
+      <div className="space-y-3">
+        <h2 className="display text-4xl leading-none">Backed prompts</h2>
+        <ProPrompts model={selected} toast={showToast} />
+      </div>
+    </div>
+  ) : null;
+
   const promptPanel = (
     <PromptLab
       models={models}
@@ -116,6 +149,7 @@ export function StudioApp() {
       gpu={gpu}
       onSelect={setSelectedModelId}
       toast={showToast}
+      onOpenPipeline={() => setTab("pipeline")}
       onSaveGpu={async (next) => {
         const response = await fetch("/api/gpu", {
           method: "PATCH",
@@ -192,7 +226,7 @@ export function StudioApp() {
               const response = await fetch("/api/models", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name: "New Model", age: 27 }),
+                body: JSON.stringify({ name: suggestName(models.map((m) => m.name)), age: 27, photoStyle: "Realistic Editorial", outfitVibe: "Niche default" }),
               });
               const data = await response.json();
               await refresh();
@@ -240,7 +274,7 @@ export function StudioApp() {
           </header>
           {menuOpen ? (
             <div className="space-y-2 border-b border-[#2A2A32] px-4 py-3 lg:hidden">
-              <p className="text-sm text-[#9A9AA3]">Fictional adult roster · AI-disclosed · Ages 23–38</p>
+              <p className="text-sm text-[#9A9AA3]">Fictional adult roster · AI-disclosed · Late 20s</p>
               {NAV.map((item) => (
                 <button
                   key={item.id}
@@ -287,7 +321,7 @@ export function StudioApp() {
                   step={step}
                   onStep={setStep}
                   toast={showToast}
-                  promptPanel={promptPanel}
+                  hub={hub}
                   onSave={async (draft, id) => {
                     if (id) {
                       await fetch(`/api/models/${id}`, {
@@ -318,7 +352,7 @@ export function StudioApp() {
                     const response = await fetch("/api/models", {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ name: "New Model", age: 27 }),
+                      body: JSON.stringify({ name: suggestName(models.map((m) => m.name)), age: 27, photoStyle: "Realistic Editorial", outfitVibe: "Niche default" }),
                     });
                     const data = await response.json();
                     await refresh();
@@ -350,7 +384,11 @@ export function StudioApp() {
                   }}
                 />
               ) : null}
+              {ready && tab === "pipeline" ? pipelinePanel : null}
               {ready && tab === "prompts" ? promptPanel : null}
+              {ready && tab === "monetize" ? (
+                <MonetizeTab models={models} selectedId={selected?.id ?? null} onSelect={setSelectedModelId} toast={showToast} />
+              ) : null}
               {ready && tab === "settings" ? (
                 <SettingsTab
                   gpu={gpu}
@@ -376,7 +414,7 @@ export function StudioApp() {
                 onCharacterCard={() => setCardOpen(true)}
                 onExportPrompts={() => {
                   setTab("studio");
-                  setStep(5);
+                  setStep(6);
                 }}
               />
             </div>
@@ -385,14 +423,14 @@ export function StudioApp() {
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#2A2A32] bg-[#0D0D10]/95 pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <div className="grid grid-cols-4 px-2 pt-2">
+        <div className="grid grid-cols-6 px-1 pt-2">
           {NAV.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
             return (
               <button key={item.id} type="button" onClick={() => setTab(item.id)} className="flex flex-col items-center gap-1 py-2">
                 <Icon size={18} color={active ? "#D4FF39" : "#9A9AA3"} />
-                <span className={`text-[10px] ${active ? "text-[#D4FF39]" : "text-[#9A9AA3]"}`}>{item.label}</span>
+                <span className={`text-[10px] ${active ? "text-[#D4FF39]" : "text-[#9A9AA3]"}`}>{item.short}</span>
               </button>
             );
           })}

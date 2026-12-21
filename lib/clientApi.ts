@@ -58,6 +58,8 @@ interface Backend {
   remove(kind: Kind, id: string): Promise<void>;
   getGpu(): Promise<GpuSettings>;
   putGpu(gpu: GpuSettings): Promise<void>;
+  getPresets(): Promise<unknown[] | null>;
+  putPresets(presets: unknown[] | null): Promise<void>;
   upload(file: File): Promise<string>;
 }
 
@@ -67,6 +69,7 @@ function seededLocal() {
     stories: SEED_STORIES.map((s, i) => ({ ...s, sortKey: i })) as unknown as Row[],
     campaigns: [] as Row[],
     gpu: SEED_GPU,
+    presets: null as unknown[] | null,
   };
 }
 
@@ -106,6 +109,13 @@ function localBackend(): Backend {
       mem.gpu = gpu;
       save();
     },
+    async getPresets() {
+      return mem.presets ?? null;
+    },
+    async putPresets(presets) {
+      mem.presets = presets;
+      save();
+    },
     async upload(file) {
       return await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
@@ -135,6 +145,14 @@ function dbBackend(db: Db, assets: Assets | null): Backend {
     },
     async putGpu(gpu) {
       await db.doc("settings/gpu").set(gpu);
+    },
+    async getPresets() {
+      const snap = await db.doc("settings/presets").get();
+      const items = snap.exists ? (snap.data() as { items?: unknown[] | null }).items : null;
+      return Array.isArray(items) ? items : null;
+    },
+    async putPresets(presets) {
+      await db.doc("settings/presets").set({ items: presets, updatedAt: new Date().toISOString() });
     },
     async upload(file) {
       if (!assets) throw new Error("Uploads need edit access to this page");
@@ -236,6 +254,14 @@ async function route(method: string, path: string, body: unknown): Promise<[numb
       if (typeof input[k] === "string") next[k] = input[k] as string;
     await b.putGpu(next);
     return [200, { gpu: next }];
+  }
+
+  if (kind === "presets") {
+    if (method === "GET") return [200, { presets: await b.getPresets() }];
+    const items = (input as { presets?: unknown }).presets;
+    const next = Array.isArray(items) ? items : null;
+    await b.putPresets(next);
+    return [200, { presets: next }];
   }
 
   if (kind === "health") return [200, { ok: true, brand: "OFF-CAMERA" }];

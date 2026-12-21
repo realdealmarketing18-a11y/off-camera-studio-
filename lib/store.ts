@@ -34,6 +34,7 @@ async function ensureStore(): Promise<StudioStore> {
     stories: parsed.stories ?? [],
     campaigns: parsed.campaigns ?? [],
     gpu: parsed.gpu ?? SEED_GPU,
+    presets: parsed.presets ?? null,
   };
 }
 
@@ -260,5 +261,19 @@ export async function updateGpu(patch: Partial<GpuSettings>): Promise<GpuSetting
     store.gpu = { ...store.gpu, ...patch };
     await persist(store);
     return store.gpu;
+  });
+}
+
+export async function getPresets(): Promise<unknown[] | null> {
+  const store = await readStore();
+  return store.presets ?? null;
+}
+
+export async function setPresets(presets: unknown[] | null): Promise<unknown[] | null> {
+  return withLock(async () => {
+    const store = await ensureStore();
+    store.presets = presets;
+    await persist(store);
+    return store.presets;
   });
 }

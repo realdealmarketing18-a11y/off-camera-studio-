@@ -72,6 +72,7 @@ export const BODY_TYPES = [
   "Curvy Hourglass",
   "Bold Voluptuous",
   "Athletic Sculpted",
+  "Athletic Curvy",
   "Slim-Thick",
   "Custom",
 ] as const;
