@@ -335,7 +335,24 @@ export function traits(m: Model) {
   const n = niche(m);
   const vibe = m.outfitVibe && m.outfitVibe !== "Niche default" ? m.outfitVibe : "";
   const male = isMale(m);
-  const style = styleOf(male ? "Realistic Editorial" : m.photoStyle);
+  const picked = styleOf(male ? "Realistic Editorial" : m.photoStyle);
+  // Realistic: the light is the scene's own real light (gym spotlights, sunrise, a lamp), never two
+  // competing light setups. A man gets no makeup wording.
+  const sceneLight = picked.id === "Realistic Editorial";
+  const shaven = facialHairText(m) === "clean-shaven";
+  const style: PhotoStyle = {
+    ...picked,
+    light: sceneLight
+      ? `real light from the scene only: ${n.light}; natural falloff and real shadows on the face and body; no studio flash, no ring light, no beauty light`
+      : picked.light,
+    finish: male
+      ? picked.finish.replace(
+          "natural minimal makeup",
+          shaven ? "no makeup, natural brows, a smooth clean-shaven jaw with a faint natural shadow" : "no makeup, natural brows, real facial-hair texture",
+        )
+      : picked.finish,
+    avoid: male ? `${picked.avoid}, makeup, lipstick, feminine features` : picked.avoid,
+  };
   const nicheOutfit = n.outfit;
   const base =
     vibe === "Custom"
@@ -372,6 +389,8 @@ export function traits(m: Model) {
     action: style.action(n.action),
     setting: style.scene(n.setting),
     niche: n,
+    /** The niche light, when the style's own light doesn't already include it. */
+    extraLight: sceneLight ? "" : n.light,
   };
 }
 
@@ -379,6 +398,8 @@ function hairText(t: { hairColor: string; hairStyle: string }) {
   const c = t.hairColor.trim().replace(/\s+hair$/i, "");
   const st = t.hairStyle.trim().replace(/\s+hair$/i, "");
   const h = (x: string) => (/\bhair\b/i.test(x) ? x : `${x} hair`);
+  // A typed, described style ("thick, tousled, swept back"): colour first, then the description.
+  if (st.includes(",")) return `${h(c)}, ${st.replace(/\s+hair\b/i, "")}`;
   if (!st || c.toLowerCase().includes(st.toLowerCase())) return h(c);
   if (st.toLowerCase().includes(c.toLowerCase())) return h(st);
   return h(`${c} ${st.toLowerCase()}`);
@@ -400,10 +421,13 @@ function sheetPrompt_(m: Model) {
     "3-PANEL CHARACTER REFERENCE SHEET on a seamless light-gray studio backdrop (#D9D9D9), soft even studio light, no props, no shadows on the backdrop.",
     "Panel 1 — FULL-BODY FRONT: standing straight, relaxed neutral pose, arms slightly away from the body, feet visible.",
     "Panel 2 — FULL-BODY BACK: same pose from behind, showing hair length, back and silhouette, feet visible.",
-    "Panel 3 — TIGHT FACE CLOSE-UP: front-facing, confident soft expression, eye colour, brows, lips and skin texture sharp.",
+    t.male
+      ? `Panel 3 — TIGHT FACE CLOSE-UP: front-facing, calm confident expression, eye colour, brows, ${t.face.startsWith("clean-shaven") ? "jawline" : "facial hair"} and skin texture sharp.`
+      : "Panel 3 — TIGHT FACE CLOSE-UP: front-facing, confident soft expression, eye colour, brows, lips and skin texture sharp.",
     "",
     `Character: ${look(t)}.`,
-    `Outfit (identical in every panel): ${t.outfit}.`,
+    // A man's sheet is a clean identity reference: plain clothes that show his build, nothing held.
+    `Outfit (identical in every panel): ${t.male ? "a fitted plain white crew-neck t-shirt and dark slim jeans, barefoot" : t.outfit}.`,
     "Consistency: the exact same face, hair, body proportions and outfit in all three panels. Photorealistic, natural skin texture with visible pores.",
     "",
     `Negative: panel labels or any text, different outfits between panels, cropped feet, extra fingers, ${SAFE_NEG}.`,
@@ -428,7 +452,7 @@ function candidPrompt_(m: Model) {
     "",
     `Photographic Treatment: ${t.style.camera}; ${t.style.lens}.`,
     "",
-    `Lighting: ${t.style.light}; setting light: ${n.light}.`,
+    `Lighting: ${t.style.light}${t.extraLight ? `; setting light: ${t.extraLight}` : ""}.`,
     "",
     `Human Realism: ${t.style.finish}; tiny asymmetry, real hands with correct fingers.`,
     "",
@@ -456,7 +480,7 @@ function prosePrompt_(m: Model, aspect = "3:4") {
     `${st.framing}. ${st.camera}; ${st.lens}.`,
     "",
     "Background · Light:",
-    `Set in ${t.setting}. ${st.light}. Setting light: ${n.light}.`,
+    `Set in ${t.setting}. ${st.light}.${t.extraLight ? ` Setting light: ${t.extraLight}.` : ""}`,
     "",
     "Texture · Style:",
     `${st.finish}; fabric weave visible${st.id === "AI Look" ? "" : "; no plastic retouching"}.`,
@@ -479,12 +503,11 @@ function prosePrompt_(m: Model, aspect = "3:4") {
 
 function jsonPrompt_(m: Model, aspect = "3:4") {
   const t = traits(m);
-  const n = t.niche;
   return JSON.stringify(
     {
       meta: { aspect_ratio: aspect, character: t.name, disclosure: "Fictional AI-generated adult persona. Not a real person.", style: t.photoStyle },
       camera: { style: t.photoStyle, device: t.style.camera, lens: t.style.lens, framing: t.style.framing },
-      lighting: { setup: t.style.light, setting_light: n.light },
+      lighting: t.extraLight ? { setup: t.style.light, setting_light: t.extraLight } : { setup: t.style.light },
       scene: { location: t.setting, action: t.action, pose: t.style.pose, mood: `${t.personality}, flirty, confident` },
       subject: {
         age: t.age,
