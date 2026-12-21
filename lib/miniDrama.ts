@@ -131,7 +131,7 @@ function touchBeat(n: number, i: number, lead: string, him: string): string {
       `the viewer's hand is on the door handle; ${lead}'s hand closes over it`,
       `${lead} touches the viewer's jaw with two fingers and turns the viewer's gaze back to ${him}`,
       `${lead} takes the viewer by the collar and pulls the lens in close`,
-      `${lead} lifts the viewer's hand, presses ${him === "him" ? "his" : "her"} lips to the knuckles and lets go`,
+      `${lead} lets go of the viewer's collar and slides one hand to the viewer's shoulder, easing the viewer back onto the cushions`,
     ],
   };
   const list = beats[n] ?? beats[3];
@@ -180,7 +180,8 @@ function baseShots(n: number, s: ReturnType<typeof dramaSource>, lead: string, p
     { at: "0–7s", moment: "Pick-up", kind: "Opens exactly where Episode 2 ended, close-up", action: `${f(4)}. ${lead} looks up. A beat of silence.` },
     { at: "7–16s", moment: "6 · The offer, in character", kind: "Across-the-room two-shot", action: `${lead} says it straight to the other person in the story, not to the camera.`, line: lines[2 % lines.length], hold: true },
     { at: "16–24s", moment: "7 · The payoff", kind: "Slow push-in on the other person, then back to the lead", action: `The person who doubted ${lead} finally notices. The opening moment comes back, reversed: ${f(0).charAt(0).toLowerCase() + f(0).slice(1)}, but this time ${lead} is the one smiling.` },
-    { at: "24–30s", moment: "Close", kind: "Gentle pull-back, end on a clean steady frame", action: `${s.cliffhanger} ${lead} gives the lens one last look and a small wave, then the fingertips slide down the lens and the screen fades to black.` },
+    // The finale hints where it goes and shows nothing: a knee on the cushion, a lean over the lens, cut to black.
+    { at: "24–30s", moment: "Close", kind: "POV from low on the cushions, looking up, the lens steady", action: `${s.cliffhanger} ${lead} rises, puts one knee on the cushion right beside the lens and leans over it; ${pos} hair falls around the edges of the frame and ${lead} gives a slow smile down at the viewer. Cut to black on the smile.` },
   ];
 }
 
