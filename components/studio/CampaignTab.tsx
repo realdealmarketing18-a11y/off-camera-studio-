@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { HEATS, MALE_HEAT_HINTS, POVS, availablePremises, generateStory, povLabel, type Heat, type Pov } from "@/lib/storyEngine";
-import type { Campaign, Model, StoryArc, StoryPart } from "@/lib/types";
+import type { Campaign, Model, StoryArc, StoryPart, StoryRender } from "@/lib/types";
 import { StoryCover } from "./StoryCover";
 import { HiggsfieldPanel } from "./HiggsfieldPanel";
+import { DramaPanel } from "./DramaPanel";
 import { Chip, GhostButton, SectionBlock, TextArea, TextInput, VoltButton, copyText } from "./ui";
 
 function emptyParts(): StoryArc["parts"] {
@@ -50,6 +51,12 @@ export function CampaignTab({
   const [heat, setHeat] = useState<Heat>("Spicy");
   const [pov, setPov] = useState<Pov>("Her story");
   const [premiseId, setPremiseId] = useState<string>("surprise");
+  // Character sheets made for any story's mini drama: each face is made once and reused.
+  const knownSheets = useMemo(() => {
+    const out: Record<string, StoryRender> = {};
+    for (const story of stories) for (const [id, sheet] of Object.entries(story.drama?.sheets ?? {})) if (sheet?.url) out[id] = sheet;
+    return out;
+  }, [stories]);
   const leadMale = models.find((model) => model.id === editing?.modelIds?.[0])?.gender === "Male";
 
   function usedPremises(modelIds: string[]) {
@@ -267,6 +274,7 @@ export function CampaignTab({
               </div>
             ))}
           </div>
+          <DramaPanel story={story} models={models} knownSheets={knownSheets} onSaveStory={onSaveStory} toast={toast} />
           <HiggsfieldPanel story={story} models={models} onSaveStory={onSaveStory} toast={toast} />
           <div className="flex flex-wrap gap-2">
             <GhostButton onClick={() => setEditing(story)}>Edit</GhostButton>

@@ -156,7 +156,7 @@ const PREMISES: Premise[] = [
     label: "The rival",
     scene: "yacht-sunset",
     duoOk: false,
-    places: ["a charter yacht", "a rooftop launch party", "a fashion week afterparty"],
+    places: ["a charter yacht", "a sunset yacht launch party", "a superyacht afterparty off the coast"],
     titles: ["Same Deck, Different Rules", "The Rival"],
     hooks: ["Same yacht. Same sunset. {first} did not plan to share the deck.", "Her rival wore the same color. Only one of them is leaving with the spotlight."],
     setup: "Last-minute invite to {place}. Her rival already has the best spot and the same dress. {first} has a plan.",
@@ -729,6 +729,8 @@ export function generateStory(options: StoryOptions): Partial<StoryArc> & { prem
     premiseId: premise.id,
     heat,
     pov,
+    place,
+    outfit,
     title: fill(pick(premise.titles, rand)),
     hook: fill(pick(premise.hooks, rand)),
     modelIds: models.map((m) => m.id),
@@ -754,5 +756,67 @@ export function generateStory(options: StoryOptions): Partial<StoryArc> & { prem
         photoSequence: frames,
       },
     ],
+  };
+}
+
+/** The story's raw beats, filled in for its models: what a mini drama is written from. */
+export interface DramaSource {
+  place: string;
+  /** the lead's outfit in this story, when the Story Engine wrote it */
+  outfit?: string;
+  /** the problem, first person: the drama's opening line */
+  problem: string;
+  /** the decision, said out loud at the turn */
+  decision: string;
+  setup: string;
+  frames: string[];
+  flirts: string[];
+  question: string;
+  cliffhanger: string;
+  teaser: string;
+}
+
+export function dramaSource(arc: Pick<StoryArc, "premiseId" | "hook" | "title" | "parts" | "place" | "outfit">, models: Model[]): DramaSource {
+  const lead = models[0];
+  const buddy = models[1];
+  const duo = models.length > 1;
+  const male = lead?.gender === "Male";
+  const first = lead ? (duo && buddy ? `${firstName(lead)} & ${firstName(buddy)}` : firstName(lead)) : "She";
+  const premise = PREMISES.find((p) => p.id === arc.premiseId);
+  const allCopy = arc.parts.map((p) => p.copy).join("\n");
+  const frames = (arc.parts[2]?.photoSequence ?? []).map((f) => f.replace(/^Frame \d+\s*·\s*/, ""));
+  if (!premise) {
+    // A story written by hand: build from what it says.
+    return {
+      place: "the location from the story",
+      problem: arc.hook,
+      decision: "",
+      setup: arc.hook,
+      frames: frames.length ? frames : [arc.hook],
+      flirts: [],
+      question: "",
+      cliffhanger: arc.hook,
+      teaser: arc.title,
+    };
+  }
+  const place = arc.place ?? forLead(premise.places.find((p) => allCopy.includes(forLead(p, male))) ?? premise.places[0], male);
+  const fill = (text: string) =>
+    forLead(text, male)
+      .replaceAll("{first}", first)
+      .replaceAll("{place}", place)
+      .replaceAll("{outfit}", arc.outfit ?? "the outfit from the story")
+      .replaceAll("{job}", lead ? resolveVal(lead.occupation, lead.customOccupation).toLowerCase() : "")
+      .replaceAll("{b}", buddy ? firstName(buddy) : "");
+  return {
+    place,
+    outfit: arc.outfit,
+    problem: fill(premise.me),
+    decision: fill(premise.poll[0]),
+    setup: fill(premise.setup),
+    frames: frames.length === 5 ? frames : premise.frames.map(fill),
+    flirts: premise.flirts.map(fill),
+    question: fill(premise.question),
+    cliffhanger: fill(premise.cliffhanger),
+    teaser: fill(premise.teasers[0]),
   };
 }

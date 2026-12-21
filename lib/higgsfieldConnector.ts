@@ -87,6 +87,21 @@ function firstUrl(data: unknown): string | undefined {
   return undefined;
 }
 
+/** Every https URL in `data`, in order. */
+function allUrls(data: unknown, out: string[] = []): string[] {
+  if (typeof data === "string") {
+    if (/^https:\/\//.test(data)) out.push(data);
+  } else if (Array.isArray(data)) data.forEach((d) => allUrls(d, out));
+  else if (data && typeof data === "object") Object.values(data as Record<string, unknown>).forEach((v) => allUrls(v, out));
+  return out;
+}
+
+/** The result URL: a video file when there is one (not its thumbnail), else the first URL. */
+function resultUrl(data: unknown): string | undefined {
+  const urls = allUrls(data);
+  return urls.find((u) => /\.(mp4|mov|webm)(\?|$)/i.test(u)) ?? firstUrl(data);
+}
+
 export type RenderJob = StoryRender;
 
 /** Submit one image per prompt (max 12). Spends credits. */
@@ -131,10 +146,79 @@ export async function wait(jobs: RenderJob[]): Promise<{ jobs: RenderJob[]; done
     return {
       ...job,
       status: String(hit.status ?? job.status),
-      url: firstUrl(hit.results ?? hit.result ?? hit.urls ?? hit.url ?? hit) ?? job.url,
+      url: resultUrl(hit.results ?? hit.result ?? hit.urls ?? hit.url ?? hit) ?? job.url,
       error: typeof hit.error === "string" ? hit.error : job.error,
     };
   });
   const done = data?.all_terminal ?? next.every((j) => DONE.test(j.status));
   return { jobs: next, done, again: Math.min(10, Math.max(1, Number(data?.poll_after_seconds ?? 2))) };
+}
+
+/* ------------------------------------------------------------ video (mini dramas) */
+
+export interface VideoOptions {
+  prompt: string;
+  /** Completed Higgsfield image job ids: character sheets, in cast order. */
+  refs: string[];
+  duration: number;
+  resolution: "720p" | "1080p";
+}
+
+function videoParams(o: VideoOptions) {
+  return {
+    model: "auto",
+    prompt: o.prompt,
+    mode: o.refs.length ? "omni_reference" : "t2v",
+    duration: o.duration,
+    resolution: o.resolution,
+    aspect_ratio: "9:16",
+    generate_audio: true,
+    // Pay with credits; never silently use a free-trial allowance.
+    use_unlim: false,
+    ...(o.refs.length ? { medias: o.refs.map((value) => ({ role: "image_references", value })) } : {}),
+  };
+}
+
+/** What one episode will cost, in credits. Spends nothing. */
+export async function estimateVideo(o: VideoOptions): Promise<number> {
+  const data = (await call("estimate_video_cost", {
+    params: videoParams(o),
+    context: "Price one episode of a fictional adult persona's mini drama before generating it.",
+  })) as { cost?: { credits?: number } } | null;
+  const credits = Number(data?.cost?.credits);
+  if (!Number.isFinite(credits)) throw { message: `Higgsfield didn't return a price. ${JSON.stringify(data ?? "").slice(0, 200)}` };
+  return credits;
+}
+
+/** Start one episode video. Spends credits. */
+export async function submitVideo(o: VideoOptions, index: number): Promise<RenderJob> {
+  const data = await call("generate_video", {
+    params: videoParams(o),
+    context: "Generate one episode of a fictional adult persona's mini drama.",
+  });
+  const job = jobObjects(data)[0];
+  if (!job) {
+    const text = JSON.stringify(data ?? "").slice(0, 300);
+    throw { message: /unlim/i.test(text) ? "Higgsfield wants to know which balance to use — open Higgsfield and pick credits, then retry." : `Higgsfield didn't start the video. ${text}` };
+  }
+  return {
+    index,
+    jobId: String(job.job_id ?? job.id ?? ""),
+    status: String(job.status ?? "queued"),
+    error: typeof job.error === "string" ? job.error : undefined,
+    source: "connector",
+    model: "Seedance 2.6",
+    startedAt: new Date().toISOString(),
+  };
+}
+
+/** Start one character-sheet image (the face reference for videos). Spends credits. */
+export async function submitSheet(prompt: string, index: number): Promise<RenderJob> {
+  const data = await call("generate_image_batch", {
+    requests: [{ index, params: { prompt, model: "auto", aspect_ratio: "16:9", count: 1 } }],
+    context: "Make the 3-panel character sheet of a fictional adult persona, to keep the face consistent in videos.",
+  });
+  const job = jobObjects(data)[0];
+  if (!job) throw { message: `Higgsfield didn't start the character sheet. ${JSON.stringify(data ?? "").slice(0, 200)}` };
+  return { index, jobId: String(job.job_id ?? job.id ?? ""), status: String(job.status ?? "queued"), source: "connector", startedAt: new Date().toISOString() };
 }

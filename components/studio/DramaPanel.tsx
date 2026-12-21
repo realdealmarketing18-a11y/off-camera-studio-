@@ -1,0 +1,343 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import * as hf from "@/lib/higgsfieldConnector";
+import { DRAMA_EPISODES, DRAMA_SECONDS, buildDrama } from "@/lib/miniDrama";
+import { sheetPrompt } from "@/lib/pro";
+import type { DramaEpisode, MiniDrama, Model, StoryArc, StoryRender } from "@/lib/types";
+import { copyText } from "./ui";
+
+// A story as a 3-episode vertical mini drama: one 30-second Higgsfield video per episode.
+// Videos run through Claude's Higgsfield connector (the iPhone / Claude page). Elsewhere every
+// prompt can still be copied into higgsfield.ai.
+
+const FAILED = /fail|nsfw|ip_detected|cancel|error/i;
+const pending = (job?: StoryRender) => Boolean(job && !job.url && !job.error && !FAILED.test(job.status));
+
+export function DramaPanel({
+  story,
+  models,
+  knownSheets,
+  onSaveStory,
+  toast,
+}: {
+  story: StoryArc;
+  models: Model[];
+  /** Character sheets already made for any story, by model id: reused so each face is made once. */
+  knownSheets: Record<string, StoryRender>;
+  onSaveStory: (story: Partial<StoryArc> & { id?: string }) => Promise<void>;
+  toast: (message: string) => void;
+}) {
+  const [drama, setDrama] = useState<MiniDrama | undefined>(story.drama);
+  const [connector, setConnector] = useState(false);
+  const [busy, setBusy] = useState("");
+  const [problem, setProblem] = useState("");
+  const [prices, setPrices] = useState<Record<number, number>>({});
+  const [confirm, setConfirm] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
+
+  const cast = story.modelIds.map((id) => models.find((m) => m.id === id)).filter((m): m is Model => Boolean(m));
+  useEffect(() => setDrama(story.drama), [story.drama]);
+  useEffect(() => {
+    void hf.available().then(setConnector);
+  }, []);
+
+  async function save(next: MiniDrama) {
+    setDrama(next);
+    await onSaveStory({ id: story.id, drama: next });
+  }
+
+  const sheets = { ...knownSheets, ...(drama?.sheets ?? {}) };
+  const readyRefs = cast.map((m) => sheets[m.id]).filter((s): s is StoryRender => Boolean(s?.url && s.jobId)).map((s) => s.jobId);
+  const missingSheets = cast.filter((m) => !sheets[m.id]?.url);
+
+  async function write() {
+    if (!cast.length) return toast("Tie a model to this story first");
+    const sheetsForCast = Object.fromEntries(cast.filter((m) => sheets[m.id]).map((m) => [m.id, sheets[m.id]]));
+    await save(buildDrama(story, cast, drama?.resolution ?? "1080p", sheetsForCast));
+    toast(`Mini drama written · ${DRAMA_EPISODES} episodes`);
+  }
+
+  async function poll(start: StoryRender, apply: (job: StoryRender) => Promise<void>, label: string, rounds = 24) {
+    let job = start;
+    for (let round = 0; round < rounds && pending(job); round++) {
+      setBusy(`${label}… (${round * 15}s)`);
+      const step = await hf.wait([job]);
+      job = step.jobs[0];
+      await apply(job);
+      if (step.done) break;
+      await new Promise((r) => setTimeout(r, step.again * 1000));
+    }
+    return job;
+  }
+
+  async function makeSheet(model: Model) {
+    if (!drama) return;
+    setProblem("");
+    setBusy(`Sending ${model.name.split(" ")[0]}'s character sheet…`);
+    try {
+      let current = drama;
+      const apply = async (job: StoryRender) => {
+        current = { ...current, sheets: { ...(current.sheets ?? {}), [model.id]: job } };
+        await save(current);
+      };
+      const job = await hf.submitSheet(sheetPrompt(model), 0);
+      await apply(job);
+      const done = await poll(job, apply, "Making the character sheet");
+      toast(done.url ? "Character sheet ready" : "Still working — tap Check again");
+    } catch (error) {
+      setProblem(hf.explain(error));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  const videoOptions = (ep: DramaEpisode) => ({ prompt: ep.prompt, refs: readyRefs, duration: drama?.duration ?? DRAMA_SECONDS, resolution: drama?.resolution ?? "1080p" });
+
+  async function price(ep: DramaEpisode) {
+    setProblem("");
+    try {
+      const credits = await hf.estimateVideo(videoOptions(ep));
+      setPrices((p) => ({ ...p, [ep.n]: credits }));
+      return credits;
+    } catch (error) {
+      setProblem(hf.explain(error));
+      return null;
+    }
+  }
+
+  async function updateEpisode(n: number, patch: Partial<DramaEpisode>, base?: MiniDrama) {
+    const from = base ?? drama;
+    if (!from) return from;
+    const next = { ...from, episodes: from.episodes.map((e) => (e.n === n ? { ...e, ...patch } : e)) };
+    await save(next);
+    return next;
+  }
+
+  async function generate(ep: DramaEpisode) {
+    setConfirm(null);
+    setProblem("");
+    setBusy(`Sending Episode ${ep.n} to Higgsfield…`);
+    try {
+      let current = drama;
+      const job = await hf.submitVideo(videoOptions(ep), ep.n);
+      current = await updateEpisode(ep.n, { video: job }, current);
+      const done = await poll(job, async (j) => {
+        current = await updateEpisode(ep.n, { video: j }, current);
+      }, `Episode ${ep.n} rendering`);
+      toast(done.url ? `Episode ${ep.n} is ready` : "Still rendering — tap Check again in a minute");
+    } catch (error) {
+      setProblem(hf.explain(error));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function checkAgain(ep: DramaEpisode) {
+    if (!ep.video) return;
+    setProblem("");
+    setBusy(`Checking Episode ${ep.n}…`);
+    try {
+      const step = await hf.wait([ep.video]);
+      await updateEpisode(ep.n, { video: step.jobs[0] });
+    } catch (error) {
+      setProblem(hf.explain(error));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function checkSheet(model: Model) {
+    const job = drama?.sheets?.[model.id];
+    if (!job || !drama) return;
+    try {
+      const step = await hf.wait([job]);
+      await save({ ...drama, sheets: { ...(drama.sheets ?? {}), [model.id]: step.jobs[0] } });
+    } catch (error) {
+      setProblem(hf.explain(error));
+    }
+  }
+
+  return (
+    <div className="space-y-3 rounded-xl border border-[#2A2A32] bg-[#0D0D10] p-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs uppercase tracking-[0.16em] text-[#9A9AA3]">Mini drama · {DRAMA_EPISODES} × {DRAMA_SECONDS}s vertical</p>
+        {drama ? (
+          <div className="flex gap-1 text-xs">
+            {(["720p", "1080p"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={drama.resolution === r}
+                className={`rounded-full px-2 py-0.5 ${drama.resolution === r ? "bg-[#D4FF39] text-black" : "text-[#9A9AA3]"}`}
+                onClick={() => {
+                  setPrices({});
+                  void save({ ...drama, resolution: r });
+                }}
+              >
+                {r === "720p" ? "720p draft" : "1080p"}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      {!drama ? (
+        <>
+          <p className="text-sm leading-6 text-[#C8C8D0]">
+            Turn this story into {DRAMA_EPISODES} episodes of {DRAMA_SECONDS} seconds: a conflict in the first line, the turn, the plan, and a payoff that brings the
+            opening back. Episode 1 is the free teaser; 2 and 3 are paid.
+          </p>
+          <button type="button" className="rounded-full bg-[#D4FF39] px-4 py-2 text-xs font-semibold text-black" onClick={() => void write()}>
+            Write the mini drama
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="space-y-1 rounded-lg border border-[#2A2A32] p-2">
+            <p className="text-xs font-semibold text-white">Character sheets (keeps the face the same in every episode)</p>
+            {cast.map((m) => {
+              const sheet = sheets[m.id];
+              return (
+                <div key={m.id} className="flex items-center gap-2 text-xs">
+                  {sheet?.url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={sheet.url} alt="" className="h-8 w-14 rounded object-cover" />
+                  ) : null}
+                  <span className="flex-1 text-[#C8C8D0]">
+                    {m.name.split(" ")[0]} ·{" "}
+                    {sheet?.url ? <span className="text-[#D4FF39]">Ready</span> : sheet && pending(sheet) ? "Making…" : sheet?.error || (sheet && FAILED.test(sheet.status)) ? <span className="text-[#FF7A7A]">Failed</span> : "Not made yet"}
+                  </span>
+                  {connector && !sheet?.url ? (
+                    sheet && pending(sheet) ? (
+                      <button type="button" className="text-[#D4FF39] underline" onClick={() => void checkSheet(m)}>
+                        Check again
+                      </button>
+                    ) : (
+                      <button type="button" className="text-[#D4FF39] underline disabled:opacity-40" disabled={Boolean(busy)} onClick={() => void makeSheet(m)}>
+                        Make sheet (uses credits)
+                      </button>
+                    )
+                  ) : null}
+                  <button
+                    type="button"
+                    className="text-[#9A9AA3] underline"
+                    onClick={async () => {
+                      await copyText(sheetPrompt(m));
+                      toast("Sheet prompt copied");
+                    }}
+                  >
+                    Copy
+                  </button>
+                </div>
+              );
+            })}
+            {missingSheets.length ? <p className="text-[11px] leading-4 text-[#9A9AA3]">Without a sheet the video still works, but the face can drift between episodes.</p> : null}
+          </div>
+
+          {drama.episodes.map((ep) => {
+            const v = ep.video;
+            return (
+              <div key={ep.n} className="space-y-2 rounded-lg border border-[#2A2A32] p-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold">{ep.title}</p>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] ${ep.access === "PPV" ? "bg-[#2A2A32] text-[#D4FF39]" : "bg-[#D4FF39] text-black"}`}>
+                    {ep.access === "PPV" ? `PPV ${ep.price ?? ""}` : "Free teaser"}
+                  </span>
+                </div>
+                {v?.url ? (
+                  <div className="space-y-1">
+                    <video src={v.url} controls playsInline className="aspect-[9/16] w-full max-w-[260px] rounded-lg bg-black" />
+                    <a href={v.url} target="_blank" rel="noreferrer" className="text-xs text-[#D4FF39] underline">
+                      Open / save video
+                    </a>
+                  </div>
+                ) : v ? (
+                  <p className={`text-xs ${FAILED.test(v.status) || v.error ? "text-[#FF7A7A]" : "text-[#9A9AA3]"}`}>
+                    {v.error || (FAILED.test(v.status) ? `Failed: ${v.status}` : `Rendering… (${v.status})`)}
+                  </p>
+                ) : null}
+                <p className="text-xs leading-5 text-[#C8C8D0]">{ep.caption}</p>
+                {ep.subtitles?.length ? (
+                  <div className="rounded-md bg-[#16161B] p-2 text-[11px] leading-5 text-[#C8C8D0]">
+                    <p className="text-[10px] uppercase tracking-[0.14em] text-[#9A9AA3]">Captions to burn in</p>
+                    {ep.subtitles.map((line) => (
+                      <p key={line}>{line}</p>
+                    ))}
+                  </div>
+                ) : null}
+                {open === ep.n ? (
+                  <textarea
+                    className="h-64 w-full rounded-md border border-[#2A2A32] bg-[#16161B] p-2 font-mono text-[11px] leading-4 text-[#E8E8EE]"
+                    defaultValue={ep.prompt}
+                    onBlur={(e) => {
+                      if (e.target.value !== ep.prompt) void updateEpisode(ep.n, { prompt: e.target.value });
+                    }}
+                  />
+                ) : null}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                  <button type="button" className="text-[#9A9AA3] underline" onClick={() => setOpen(open === ep.n ? null : ep.n)}>
+                    {open === ep.n ? "Hide prompt" : "Show / edit prompt"}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-[#9A9AA3] underline"
+                    onClick={async () => {
+                      await copyText(`${ep.prompt}\n\nCAPTION: ${ep.caption}\n\nCAPTIONS TO BURN IN:\n${(ep.subtitles ?? []).join("\n")}`);
+                      toast(`Episode ${ep.n} copied`);
+                    }}
+                  >
+                    Copy all
+                  </button>
+                  {connector ? (
+                    confirm === ep.n ? (
+                      <>
+                        <button type="button" className="rounded-full bg-[#D4FF39] px-3 py-1.5 font-semibold text-black" onClick={() => void generate(ep)}>
+                          Yes, use {prices[ep.n] ?? "my"} credits
+                        </button>
+                        <button type="button" className="text-[#9A9AA3]" onClick={() => setConfirm(null)}>
+                          Cancel
+                        </button>
+                      </>
+                    ) : pending(v) ? (
+                      <button type="button" className="text-[#D4FF39] underline" disabled={Boolean(busy)} onClick={() => void checkAgain(ep)}>
+                        Check again
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="rounded-full bg-[#D4FF39] px-3 py-1.5 font-semibold text-black disabled:opacity-40"
+                        disabled={Boolean(busy)}
+                        onClick={async () => {
+                          if ((await price(ep)) !== null) setConfirm(ep.n);
+                        }}
+                      >
+                        {v?.url ? "Make again" : "Generate video"}
+                      </button>
+                    )
+                  ) : null}
+                </div>
+              </div>
+            );
+          })}
+
+          {!connector ? (
+            <p className="text-xs leading-5 text-[#9A9AA3]">Video generation runs in the iPhone app inside Claude, with your Higgsfield connector. Here you can copy each episode into higgsfield.ai.</p>
+          ) : null}
+          {problem ? <p className="rounded-lg border border-[#5A2A2A] bg-[#2A1416] p-2 text-xs text-[#FFB4B4]">{problem}</p> : null}
+          {busy ? <p className="text-xs text-[#D4FF39]">{busy}</p> : null}
+          <button
+            type="button"
+            className="text-xs text-[#9A9AA3] underline"
+            onClick={() => {
+              if (drama.episodes.some((e) => e.video?.url) && !window.confirm("Rewrite the episodes? Finished videos stay in Higgsfield but are unlinked here.")) return;
+              void write();
+            }}
+          >
+            Rewrite episodes
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

@@ -116,6 +116,33 @@ export interface StoryPart {
   price?: string;
 }
 
+/** One 30-second vertical episode of a mini drama. */
+export interface DramaEpisode {
+  n: number;
+  title: string;
+  /** Episode 1 is the free teaser; the rest are paid. */
+  access: "Free teaser" | "PPV";
+  price?: string;
+  /** Post caption, AI-disclosed. */
+  caption: string;
+  /** The full video prompt sent to Higgsfield (editable). */
+  prompt: string;
+  /** Every spoken line with its time, to burn in as captions at the edit. */
+  subtitles?: string[];
+  /** Higgsfield video job for this episode. */
+  video?: StoryRender;
+}
+
+export interface MiniDrama {
+  episodes: DramaEpisode[];
+  /** seconds per episode */
+  duration: number;
+  resolution: "720p" | "1080p";
+  /** Higgsfield character-sheet image job per model id, used as the face reference. */
+  sheets?: Record<string, StoryRender>;
+  createdAt: string;
+}
+
 export interface StoryArc {
   id: string;
   title: string;
@@ -128,10 +155,15 @@ export interface StoryArc {
   premiseId?: string;
   heat?: string;
   pov?: string;
+  /** where the story happens and what the lead wears (Story Engine) */
+  place?: string;
+  outfit?: string;
   /** cover photo chosen for this story (else her portrait) */
   coverUrl?: string;
   /** Higgsfield renders of the PPV frames */
   renders?: StoryRender[];
+  /** 3-episode vertical video series built from this story. */
+  drama?: MiniDrama;
   createdAt: string;
   updatedAt: string;
 }

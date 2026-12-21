@@ -109,7 +109,7 @@ export function forGender(text: string, male: boolean): string {
   const keep = (src: string, rep: string) => (src[0] === src[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep);
   return text
     .replace(/\b(herself)\b/gi, (w) => keep(w, "himself"))
-    .replace(/\b(her)\b(?=\s+(?!and\b|to\b|the\b|a\b|an\b|in\b|as\b|with\b|at\b|for\b|on\b|is\b|was\b|up\b|out\b|down\b|off\b|back\b|again\b|from\b|into\b|by\b|or\b|so\b|if\b|when\b|while\b|—)[a-z0-9'’-])/gi, (w) => keep(w, "his"))
+    .replace(/\b(her)\b(?=\s+(?!and\b|to\b|the\b|a\b|an\b|in\b|as\b|with\b|at\b|for\b|on\b|is\b|was\b|up\b|out\b|down\b|off\b|back\b|again\b|from\b|into\b|by\b|or\b|so\b|if\b|when\b|while\b|completely\b|tonight\b|now\b|too\b|first\b|here\b|there\b|just\b|later\b|alone\b|over\b|home\b|closer\b|—)[a-z0-9'’-])/gi, (w) => keep(w, "his"))
     .replace(/\b(her)\b/gi, (w) => keep(w, "him"))
     .replace(/\b(hers)\b/gi, (w) => keep(w, "his"))
     .replace(/\b(she)\b/gi, (w) => keep(w, "he"))
@@ -405,11 +405,16 @@ function hairText(t: { hairColor: string; hairStyle: string }) {
   return h(`${c} ${st.toLowerCase()}`);
 }
 
+/** One line of who the model is: age, ethnicity, skin, hair, eyes, build, face, details. */
+export function lookOf(m: Model) {
+  return look(traits(m));
+}
+
 function look(t: ReturnType<typeof traits>) {
   return `${t.name}, a fictional ${t.age} (${t.ethnicity}), ${t.skin} skin, ${hairText(t)}, ${t.eyes.replace(/\s+eyes$/i, "")} eyes, ${t.body}${t.face ? `, ${t.face}` : ""}${t.details ? `, ${t.details}` : ""}`;
 }
 
-const SAFE_NEG = "no nudity, nothing explicit, no teen or youthful features, no school or uniform framing, no text, no logos, no watermarks";
+export const SAFE_NEG = "no nudity, nothing explicit, no teen or youthful features, no school or uniform framing, no text, no logos, no watermarks";
 
 /* ------------------------------------------------------- 1. character sheet */
 
@@ -438,7 +443,6 @@ function sheetPrompt_(m: Model) {
 
 function candidPrompt_(m: Model) {
   const t = traits(m);
-  const n = t.niche;
   return [
     `Scene: ${t.first} ${t.action}, in ${t.setting}. ${t.style.id === "Candid iPhone" ? "Front camera, held by her." : t.style.id === "Glamour Film" ? "A styled glamour shoot on location." : "A real moment, photographed by someone with her."}`,
     "",
@@ -470,7 +474,6 @@ function candidPrompt_(m: Model) {
 
 function prosePrompt_(m: Model, aspect = "3:4") {
   const t = traits(m);
-  const n = t.niche;
   const st = t.style;
   return [
     "Theme:",
