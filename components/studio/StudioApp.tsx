@@ -1,7 +1,8 @@
 "use client";
 
 import { installClientApi } from "@/lib/clientApi";
-installClientApi();
+// Only the iPhone (Claude page) build answers /api/* in the browser; the hosted app uses its server.
+if (process.env.NEXT_PUBLIC_PHONE_BUILD === "1") installClientApi();
 
 import { Aperture, Menu, Settings, Sparkles, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -38,6 +39,7 @@ export function StudioApp() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const selected = useMemo(
     () => models.find((model) => model.id === selectedModelId) ?? models[0] ?? null,
@@ -56,6 +58,13 @@ export function StudioApp() {
       fetch("/api/campaigns"),
       fetch("/api/gpu"),
     ]);
+    const failed = [modelRes, storyRes, campaignRes, gpuRes].find((res) => !res.ok);
+    if (failed) {
+      const body = await failed.json().catch(() => ({}));
+      setLoadError(body.error || "The studio couldn't load its saved data.");
+      return;
+    }
+    setLoadError("");
     const modelData = await modelRes.json();
     const storyData = await storyRes.json();
     const campaignData = await campaignRes.json();
@@ -266,7 +275,12 @@ export function StudioApp() {
 
           <div className="grid flex-1 gap-4 p-4 pb-28 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5 lg:overflow-hidden lg:pb-5">
             <main id="studio-main" className="min-w-0 lg:overflow-y-auto lg:pr-1">
-              {!ready ? <p className="py-16 text-center text-sm text-[#9A9AA3]">Opening the studio…</p> : null}
+              {!ready && !loadError ? <p className="py-16 text-center text-sm text-[#9A9AA3]">Opening the studio…</p> : null}
+              {loadError ? (
+                <p role="alert" className="mx-auto max-w-md py-16 text-center text-sm text-[#FF8A8A]">
+                  {loadError}
+                </p>
+              ) : null}
               {ready && tab === "studio" ? (
                 <ModelStudio
                   model={selected}

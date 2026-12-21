@@ -1,12 +1,8 @@
-import { mkdir, readFile, writeFile } from "fs/promises";
-import path from "path";
 import { clampAge } from "./age";
 import { slugify } from "./catalog";
 import { SEED_GPU, SEED_MODELS, SEED_STORIES } from "./seed";
+import { loadStoreText, saveStoreText } from "./storage";
 import type { Campaign, GpuSettings, Model, StoryArc, StudioStore } from "./types";
-
-const DATA_DIR = path.join(process.cwd(), "data");
-const STORE_PATH = path.join(DATA_DIR, "store.json");
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -20,31 +16,29 @@ function withLock<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 async function ensureStore(): Promise<StudioStore> {
-  await mkdir(DATA_DIR, { recursive: true });
-  try {
-    const raw = await readFile(STORE_PATH, "utf8");
-    const parsed = JSON.parse(raw) as StudioStore;
-    return {
-      models: parsed.models ?? [],
-      stories: parsed.stories ?? [],
-      campaigns: parsed.campaigns ?? [],
-      gpu: parsed.gpu ?? SEED_GPU,
-    };
-  } catch {
+  // A read error throws instead of re-seeding, so a network hiccup can never wipe saved work.
+  const raw = await loadStoreText();
+  if (raw == null) {
     const seeded: StudioStore = {
       models: SEED_MODELS,
       stories: SEED_STORIES,
       campaigns: [],
       gpu: SEED_GPU,
     };
-    await writeFile(STORE_PATH, JSON.stringify(seeded, null, 2), "utf8");
+    await persist(seeded);
     return seeded;
   }
+  const parsed = JSON.parse(raw) as StudioStore;
+  return {
+    models: parsed.models ?? [],
+    stories: parsed.stories ?? [],
+    campaigns: parsed.campaigns ?? [],
+    gpu: parsed.gpu ?? SEED_GPU,
+  };
 }
 
 async function persist(store: StudioStore): Promise<void> {
-  await mkdir(DATA_DIR, { recursive: true });
-  await writeFile(STORE_PATH, JSON.stringify(store, null, 2), "utf8");
+  await saveStoreText(JSON.stringify(store, null, 2));
 }
 
 export async function readStore(): Promise<StudioStore> {

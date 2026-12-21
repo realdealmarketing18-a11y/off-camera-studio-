@@ -14,7 +14,12 @@ npm install && npm run dev
 npm run build && npm start
 ```
 
-Models, stories, campaigns, GPU endpoint settings, and uploaded portraits persist in `data/`.
+Models, stories, campaigns, GPU endpoint settings, and uploaded portraits persist in `data/` when run on your own computer.
+
+## Vercel
+
+Step-by-step: [`docs/VERCEL-SETUP.md`](docs/VERCEL-SETUP.md). On Vercel, data lives in Upstash Redis and
+portraits in Vercel Blob (`lib/storage.ts`), and the studio sits behind `STUDIO_PASSWORD` (`middleware.ts`).
 
 ## Hard lines
 
@@ -23,10 +28,11 @@ Models, stories, campaigns, GPU endpoint settings, and uploaded portraits persis
 - Prompts use “Late 20s adult woman” or “Early 30s adult woman”
 - AI-disclosed
 - Duo arcs for Marnie Harrow and Leona Halden are adult best friends / travel partners
-- Sign-in is handled by the host app. This studio has no custom login form.
+- Sign-in: on Vercel, a browser password prompt (`STUDIO_PASSWORD`). No custom login form.
 
 ## iPhone version (Claude page)
 
-`npm run build:phone` builds a static copy into `out/` that runs as a private Claude page.
+`npm run build:phone` builds a static copy into `out/` that runs as a private Claude page
+(it sets the server routes and password lock aside for the build and puts them back).
 In that build, `lib/clientApi.ts` answers the app's `/api/*` calls in the browser and saves to the
 page's cloud storage instead of `data/`. `scripts/relativize.mjs` fixes the paths for hosting.
