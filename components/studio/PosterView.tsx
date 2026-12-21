@@ -17,14 +17,19 @@ const HEIGHT = (252 / 1920) * 100;
 const ORIGIN = "50% 57.4%";
 
 /** The drama poster, with each finished teaser clip playing over its corner photo. */
-export function PosterView({ src, teasers, alt, className = "" }: { src: string; teasers?: MiniDrama["teasers"]; alt: string; className?: string }) {
+export function PosterView({ src, teasers, clip, alt, className = "" }: { src: string; teasers?: MiniDrama["teasers"]; clip?: string; alt: string; className?: string }) {
   return (
     <div className={`relative aspect-[9/16] overflow-hidden ${className}`} style={{ containerType: "inline-size" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+      {clip ? (
+        // The moving cover: plays over the still poster (which shows until the first frame arrives).
+        <video data-testid="cover-clip" src={clip} poster={src} autoPlay muted loop playsInline aria-hidden className="absolute inset-0 h-full w-full object-cover" />
+      ) : null}
       {(["next", "locked"] as const).map((slot) => {
         const url = teasers?.[slot]?.url;
-        if (!url) return null;
+        // A moving cover already plays the stand-in corner loops inside its frames; real clips still go on top.
+        if (!url || (clip && teasers?.[slot]?.model === "Moving photo")) return null;
         const at = SLOTS[slot];
         return (
           <div

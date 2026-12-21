@@ -144,6 +144,8 @@ export interface MiniDrama {
   poster?: StoryRender;
   /** Short looping clips for the poster's corner photos: next = Episode 2, locked = Episode 3 (shown blurred). */
   teasers?: { next?: StoryRender; locked?: StoryRender };
+  /** The whole poster as a moving 5s loop (scene punches in, light effect, corner clips inside the frames). Plays as the cover. */
+  coverClip?: string;
   /** Higgsfield character-sheet image job per model id, used as the face reference. */
   sheets?: Record<string, StoryRender>;
   createdAt: string;

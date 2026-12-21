@@ -388,7 +388,7 @@ export function DramaPanel({
             <p className="text-xs font-semibold text-white">Poster · 3D title in {titleMaterial(dramaSource(story, cast).place).split(/ (?:with|reflecting) /)[0]}</p>
             {drama.poster?.url ? (
               <div className="space-y-1">
-                <PosterView src={drama.poster.url} teasers={drama.teasers} alt="Drama poster" className="w-full max-w-[200px] rounded-lg" />
+                <PosterView src={drama.poster.url} teasers={drama.teasers} clip={drama.coverClip} alt="Drama poster" className="w-full max-w-[200px] rounded-lg" />
                 <div className="flex flex-wrap gap-3 text-xs">
                   <a href={drama.poster.url} target="_blank" rel="noreferrer" className="text-[#D4FF39] underline">
                     Open / save poster

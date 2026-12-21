@@ -201,10 +201,12 @@ export function StoryCover({
 
   if (!title) return null;
 
-  async function download() {
+  /** Save the cover: the still (jpg) or, with asClip, the moving cover (mp4). */
+  async function download(asClip = false) {
     let blob: Blob | null = null;
-    if (posterCover && story.coverUrl) {
-      blob = await fetch(story.coverUrl).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+    const clip = asClip ? story.drama?.coverClip : undefined;
+    if (clip || (posterCover && story.coverUrl)) {
+      blob = await fetch((clip || story.coverUrl)!).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
     } else {
       const canvas = ref.current;
       if (!canvas) return;
@@ -218,7 +220,7 @@ export function StoryCover({
       toast("This photo can't be exported — try a portrait uploaded in the app");
       return;
     }
-    const filename = `${title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "cover"}-cover.jpg`;
+    const filename = `${title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "cover"}-cover.${clip ? "mp4" : "jpg"}`;
     const use = window.claude?.use;
     if (use) {
       const dl = (await window.claude!.use("downloads").catch(() => null)) as {
@@ -230,7 +232,7 @@ export function StoryCover({
       }
       try {
         await dl.save({ filename, data: blob });
-        toast("Cover saved");
+        toast(clip ? "Cover clip saved" : "Cover saved");
       } catch {
         toast("Cover not saved");
       }
@@ -250,6 +252,7 @@ export function StoryCover({
         <PosterView
           src={story.coverUrl}
           teasers={story.drama?.teasers}
+          clip={story.drama?.coverClip}
           alt={`Story cover: ${title}`}
           className="block w-full max-w-[360px] rounded-xl border border-[#2A2A32] bg-[#0D0D10]"
         />
@@ -262,9 +265,14 @@ export function StoryCover({
         style={{ aspectRatio: "4 / 5" }}
       />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="text-xs text-[#D4FF39] disabled:opacity-40" disabled={!ready} onClick={download}>
+        <button type="button" className="text-xs text-[#D4FF39] disabled:opacity-40" disabled={!ready} onClick={() => download()}>
           Download cover
         </button>
+        {posterCover && story.drama?.coverClip ? (
+          <button type="button" className="text-xs text-[#D4FF39]" onClick={() => download(true)}>
+            Download cover clip
+          </button>
+        ) : null}
         {onCoverChange ? (
           <label className="cursor-pointer text-xs text-[#D4FF39]">
             Use my own photo
