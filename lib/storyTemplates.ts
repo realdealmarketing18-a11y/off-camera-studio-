@@ -29,7 +29,8 @@ function pairAges(a: Model, b: Model): string {
   const x = adultAgeShort(a.age);
   const y = adultAgeShort(b.age);
   if (x === y) return `both ${x} adults`;
-  return `a ${x} and an ${y} adult`.replace("an late", "a late");
+  const an = (w: string) => (/^early/.test(w) ? `an ${w}` : `a ${w}`);
+  return `${an(x)} and ${an(y)} adult`;
 }
 
 export const STORY_TEMPLATES: StoryTemplate[] = [

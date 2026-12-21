@@ -9,6 +9,7 @@ import {
   parsePresets,
   type HiggsfieldPreset,
 } from "@/lib/presets";
+import { traits } from "@/lib/pro";
 import type { Model } from "@/lib/types";
 import { PromptBox } from "./Pro";
 import { Chip, GhostButton, TextArea, VoltButton, copyText } from "./ui";
@@ -54,7 +55,7 @@ export function PresetsTab({ model, toast }: { model: Model; toast: (m: string) 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-[#9A9AA3]">
           {presets.length} presets · {custom ? "your imported library" : "built-in library"} · filled for{" "}
-          <span className="font-semibold text-white">{model.name}</span> (late 20s adult woman)
+          <span className="font-semibold text-white">{model.name}</span> ({traits(model).age})
         </p>
         <div className="flex gap-2">
           {custom ? (
@@ -83,7 +84,7 @@ export function PresetsTab({ model, toast }: { model: Model; toast: (m: string) 
         <section className="studio-card space-y-3 p-4">
           <p className="text-sm text-[#9A9AA3]">
             Paste the full preset list. Each needs id, title, category, recommendedModel, steps, promptTemplate,
-            aspectRatio (9:16, 3:4 or 16:9) and lastVerifiedDate. Tokens: {"{{name}} {{hair}} {{eyes}} {{skin}} {{build}} {{outfit}} {{niche}} {{voice}}"}.
+            aspectRatio (9:16, 3:4 or 16:9) and lastVerifiedDate. Tokens: {"{{name}} {{age}} {{hair}} {{eyes}} {{skin}} {{build}} {{outfit}} {{niche}} {{voice}}"}.
           </p>
           <TextArea rows={12} value={paste} onChange={(e) => setPaste(e.target.value)} aria-label="Preset JSON" />
           {error ? <p className="text-sm text-[#FF7A7A]">{error}</p> : null}

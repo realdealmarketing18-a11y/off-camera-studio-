@@ -275,7 +275,7 @@ export function StudioApp() {
           </header>
           {menuOpen ? (
             <div className="space-y-2 border-b border-[#2A2A32] px-4 py-3 lg:hidden">
-              <p className="text-sm text-[#9A9AA3]">Fictional adult roster · AI-disclosed · Late 20s</p>
+              <p className="text-sm text-[#9A9AA3]">Fictional adult roster · AI-disclosed · Ages 23–45</p>
               {NAV.map((item) => (
                 <button
                   key={item.id}

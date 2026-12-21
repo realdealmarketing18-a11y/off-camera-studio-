@@ -1,21 +1,23 @@
 // Pro pipeline: wizard options, the 5 locked prompt formats, the video gate and the
 // monetization kit. Everything is generated from the model's own traits.
 //
-// Hard lines (same as the rest of the app): fictional, AI-disclosed, adult women in
-// their late 20s (the wizard locks 26–29), suggestive never explicit, no family or
+// Hard lines (same as the rest of the app): fictional, AI-disclosed, adult women aged
+// 23–45 (lib/age.ts), suggestive never explicit, no family or
 // "step" framing, no youthful framing.
 
+import { MAX_AGE, MIN_AGE, adultAgePhrase, clampAge } from "./age";
 import { resolveVal } from "./catalog";
 import type { Model } from "./types";
 
-export const PRO_MIN_AGE = 26;
-export const PRO_MAX_AGE = 29;
-export const AGE_PHRASE = "late 20s adult woman";
+export const PRO_MIN_AGE = MIN_AGE;
+export const PRO_MAX_AGE = MAX_AGE;
 
-export function lockProAge(age: number) {
-  if (!Number.isFinite(age)) return 27;
-  return Math.min(PRO_MAX_AGE, Math.max(PRO_MIN_AGE, Math.round(age)));
+/** "early 30s adult woman": the exact age wording every prompt uses for this model. */
+export function agePhrase(age: number) {
+  return adultAgePhrase(age, "Female").toLowerCase();
 }
+
+export const lockProAge = clampAge;
 
 /* ------------------------------------------------------------------ wizard */
 
@@ -211,7 +213,7 @@ export function traits(m: Model) {
   return {
     name: m.name,
     first: m.name.split(" ")[0],
-    age: AGE_PHRASE,
+    age: agePhrase(m.age),
     ethnicity: resolveVal(m.ethnicity, m.customEthnicity),
     skin: resolveVal(m.skinTone, m.customSkinTone),
     hairStyle: resolveVal(m.hairStyle, m.customHairStyle),

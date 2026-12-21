@@ -214,7 +214,7 @@ export interface ModelLook {
   backdrop: string;
   candidPlace: string;
   vibe: string;
-  /** "Late 20s adult woman", the exact age wording every prompt uses. */
+  /** "Early 30s adult woman", the exact age wording every prompt uses. */
   agePhrase: string;
 }
 

@@ -12,6 +12,7 @@ import {
   PHOTO_STYLES,
   PRO_MAX_AGE,
   PRO_MIN_AGE,
+  agePhrase,
   lockProAge,
   voiceScript,
 } from "@/lib/pro";
@@ -203,7 +204,7 @@ export function ModelStudio({
   }
 
   function clean(d: Draft): Draft {
-    // Wizard models are always adult women in their late 20s.
+    // Wizard models are always adult women aged 23–45.
     return { ...d, age: lockProAge(d.age), gender: "Female", style: d.style === "Anime" ? "Anime" : "Realistic" };
   }
 
@@ -343,7 +344,7 @@ export function ModelStudio({
 
       {step === 4 ? (
         <div className="space-y-5">
-          <StepTitle title="Body & Silhouette" hint="Every model is a fictional adult woman in her late 20s." />
+          <StepTitle title="Body & Silhouette" hint={`Every model is a fictional adult woman, ${PRO_MIN_AGE}–${PRO_MAX_AGE}.`} />
           <div className="grid gap-2 sm:grid-cols-3">
             {BODY_CARDS.map((item) => (
               <Card key={item.id} active={draft.bodyType === item.id} onClick={() => patch({ bodyType: item.id })} className="p-4">
@@ -352,7 +353,7 @@ export function ModelStudio({
               </Card>
             ))}
           </div>
-          <SectionBlock title={`Age · locked to late 20s (${PRO_MIN_AGE}–${PRO_MAX_AGE})`}>
+          <SectionBlock title={`Age · ${PRO_MIN_AGE}–${PRO_MAX_AGE}`}>
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -365,7 +366,7 @@ export function ModelStudio({
               </button>
               <div className="flex-1 text-center">
                 <div className="display text-4xl">{lockProAge(draft.age)}</div>
-                <div className="text-xs text-[#9A9AA3]">Late 20s adult woman</div>
+                <div className="text-xs text-[#9A9AA3]">{agePhrase(draft.age)}</div>
               </div>
               <button
                 type="button"

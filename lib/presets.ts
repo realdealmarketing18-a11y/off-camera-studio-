@@ -1,6 +1,6 @@
 import builtIn from "@/src/data/higgsfieldPresets.json";
 import type { Model } from "./types";
-import { AGE_PHRASE, traits } from "./pro";
+import { traits } from "./pro";
 
 export const PRESET_CATEGORIES = ["AI Model Photo", "15s Mini-Commercial", "Character Sheet", "UGC Talking Clip"] as const;
 export const PRESET_ASPECTS = ["9:16", "3:4", "16:9"] as const;
@@ -45,11 +45,12 @@ export function bannedTerm(text: string): string | null {
   return null;
 }
 
-/** Fill {{tokens}} with the active model's traits. Age is always "late 20s adult woman". */
+/** Fill {{tokens}} with the active model's traits. Age wording follows her age (23–45), e.g. "early 30s adult woman". */
 export function fillPreset(p: HiggsfieldPreset, m: Model): string {
   const t = traits(m);
   const map: Record<string, string> = {
     name: t.name,
+    age: t.age,
     hair: `${t.hairColor} ${t.hairStyle.toLowerCase()}`,
     eyes: t.eyes,
     skin: t.skin,
@@ -59,7 +60,7 @@ export function fillPreset(p: HiggsfieldPreset, m: Model): string {
     voice: `${t.voiceName}, ${t.timbre}`,
   };
   let out = p.promptTemplate.replace(/\{\{\s*(\w+)\s*\}\}/g, (all, key: string) => map[key] ?? all);
-  if (!out.includes(AGE_PHRASE)) out = `Subject: ${t.name}, a fictional ${AGE_PHRASE}.\n${out}`;
+  if (!out.includes(t.age)) out = `Subject: ${t.name}, a fictional ${t.age}.\n${out}`;
   return out;
 }
 
