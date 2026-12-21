@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { HEATS, POVS, availablePremises, generateStory, type Heat, type Pov } from "@/lib/storyEngine";
 import type { Campaign, Model, StoryArc, StoryPart } from "@/lib/types";
 import { StoryCover } from "./StoryCover";
+import { HiggsfieldPanel } from "./HiggsfieldPanel";
 import { Chip, GhostButton, SectionBlock, TextArea, TextInput, VoltButton, copyText } from "./ui";
 
 function emptyParts(): StoryArc["parts"] {
@@ -136,7 +137,7 @@ export function CampaignTab({
         </SectionBlock>
         {editing.title?.trim() ? (
           <SectionBlock title="Cover" hint="Builds itself from the title and her photo. Saves as a 4:5 image.">
-            <StoryCover story={editing} models={models} toast={toast} />
+            <StoryCover story={editing} models={models} toast={toast} onCoverChange={(url) => setEditing({ ...editing, coverUrl: url })} />
           </SectionBlock>
         ) : null}
         <SectionBlock title="Story details">
@@ -240,7 +241,7 @@ export function CampaignTab({
           title={story.title}
           hint={`${story.duo ? "Duo · adult best friends / travel partners" : "Solo arc"} · ${story.draftPrice}`}
         >
-          <StoryCover story={story} models={models} toast={toast} />
+          <StoryCover story={story} models={models} toast={toast} onCoverChange={(url) => onSaveStory({ id: story.id, coverUrl: url })} />
           <p className="text-sm leading-6 text-[#C8C8D0]">{story.hook}</p>
           <div className="space-y-3">
             {story.parts.map((part) => (
@@ -262,6 +263,7 @@ export function CampaignTab({
               </div>
             ))}
           </div>
+          <HiggsfieldPanel story={story} models={models} onSaveStory={onSaveStory} toast={toast} />
           <div className="flex flex-wrap gap-2">
             <GhostButton onClick={() => setEditing(story)}>Edit</GhostButton>
             <GhostButton onClick={() => onDeleteStory(story.id)}>Delete</GhostButton>

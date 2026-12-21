@@ -166,15 +166,18 @@ export function StoryCover({
   story,
   models,
   toast,
+  onCoverChange,
 }: {
   story: Partial<StoryArc>;
   models: Model[];
   toast: (message: string) => void;
+  /** set or clear this story's own cover photo */
+  onCoverChange?: (url: string) => Promise<void> | void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const title = coverTitle(story.title ?? "");
-  const portraits = (story.modelIds ?? [])
+  const portraits = story.coverUrl ? [story.coverUrl] : (story.modelIds ?? [])
     .map((id) => models.find((m) => m.id === id)?.portraitUrl ?? "")
     .filter(Boolean)
     .slice(0, 2);
@@ -241,10 +244,40 @@ export function StoryCover({
         className="block w-full max-w-[360px] rounded-xl border border-[#2A2A32] bg-[#0D0D10]"
         style={{ aspectRatio: "4 / 5" }}
       />
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="text-xs text-[#D4FF39] disabled:opacity-40" disabled={!ready} onClick={download}>
           Download cover
         </button>
+        {onCoverChange ? (
+          <label className="cursor-pointer text-xs text-[#D4FF39]">
+            Use my own photo
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                const form = new FormData();
+                form.append("file", file);
+                const response = await fetch("/api/upload", { method: "POST", body: form });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok || !data.url) {
+                  toast(data.error || "Upload failed");
+                  return;
+                }
+                await onCoverChange(data.url);
+                toast("Cover photo set");
+              }}
+            />
+          </label>
+        ) : null}
+        {onCoverChange && story.coverUrl ? (
+          <button type="button" className="text-xs text-[#9A9AA3] underline" onClick={() => onCoverChange("")}>
+            Back to her portrait
+          </button>
+        ) : null}
         {lead ? <span className="text-xs text-[#9A9AA3]">{lead.name.split(" ")[0]}&apos;s font · {font.name}</span> : null}
       </div>
     </div>

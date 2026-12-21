@@ -94,6 +94,10 @@ export interface StoryArc {
   premiseId?: string;
   heat?: string;
   pov?: string;
+  /** cover photo chosen for this story (else her portrait) */
+  coverUrl?: string;
+  /** Higgsfield renders of the PPV frames */
+  renders?: { index: number; jobId: string; status: string; url?: string; error?: string }[];
   createdAt: string;
   updatedAt: string;
 }
