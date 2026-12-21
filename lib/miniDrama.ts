@@ -161,3 +161,148 @@ export function buildDrama(arc: StoryArc, cast: Model[], resolution: MiniDrama["
   });
   return { episodes, duration: DRAMA_SECONDS, resolution, sheets, createdAt: new Date().toISOString() };
 }
+
+/* ------------------------------------------------------------ plan first: shot list + keyframes */
+
+// Plan the episode as a director's shot list (exact face, the light in each shot, the camera move,
+// written as what the camera records), render each shot as a still keyframe with the face locked to
+// the character sheet, then hand the approved keyframes to the video model. The face and the
+// continuity live in the plan, not in one big prompt. Every safety line stays in.
+
+/** How the light falls in each of the four shots: the same real light, moving with the story. */
+function shotLight(i: number, place: string) {
+  return [
+    `the main real light of ${place} from the side, soft falloff, the background slightly darker`,
+    `the same light, a touch warmer as the moment tightens; one side of the face brighter than the other`,
+    `close and low: the light falls across one side of the face, catchlights in the eyes, the background a soft glow`,
+    `wider again: the full ambient light of ${place}, background glow behind the lead`,
+  ][i % 4];
+}
+
+export interface PlannedShot {
+  n: number;
+  at: string;
+  moment: string;
+  camera: string;
+  records: string;
+  light: string;
+  line?: string;
+}
+
+type Planned = { shots: PlannedShot[]; face: string; wardrobe: string; place: string; name: string; male: boolean };
+
+function plan(arc: ArcBits, cast: Model[], n: number): Planned {
+  const lead = cast[0];
+  const s = dramaSource(arc, cast);
+  const name = first(lead);
+  const male = lead.gender === "Male";
+  const raw = shotsFor(n, s, name, cast[1] ? first(cast[1]) : undefined, male);
+  return {
+    name,
+    male,
+    place: s.place,
+    face: lookOf(lead),
+    wardrobe: s.outfit ?? traits(lead).outfit,
+    shots: raw.map((shot, i) => ({
+      n: i + 1,
+      at: shot.at,
+      moment: shot.moment,
+      camera: shot.kind,
+      records: shot.action,
+      light: shotLight(i, s.place),
+      line: shot.line ? spoken(shot.line) : undefined,
+    })),
+  };
+}
+
+/** The episode as a director's shot list: what the camera records, shot by shot. */
+export function shotList(arc: ArcBits, cast: Model[], n: number): string {
+  const p = plan(arc, cast, n);
+  return [
+    `SHOT LIST — "${arc.title}", Episode ${n} of ${DRAMA_EPISODES} · ${p.shots.length} shots · ${DRAMA_SECONDS}s · vertical 9:16`,
+    `Same ${p.male ? "man" : "woman"} throughout: ${p.face}.`,
+    `Wardrobe (unchanged in every shot): ${p.wardrobe}. Location: ${p.place}.`,
+    "",
+    ...p.shots.map((s) =>
+      [
+        `SHOT ${s.n} · ${s.at} · ${s.moment}`,
+        `  Camera: ${s.camera}.`,
+        `  The camera records: ${s.records}`,
+        `  Light: ${s.light}.`,
+        s.line ? `  Line: "${s.line}"` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    ),
+  ].join("\n");
+}
+
+/** One still keyframe per shot, for Nano Banana Pro, with the face locked to the character sheet. */
+export function keyframePrompts(arc: ArcBits, cast: Model[], n: number, hasSheet: boolean): string[] {
+  const p = plan(arc, cast, n);
+  const t = traits(cast[0]);
+  return p.shots.map((s) =>
+    [
+      `Render this shot exactly as written: one photoreal still keyframe, vertical 9:16.`,
+      `Episode ${n}, shot ${s.n} of ${p.shots.length} — camera: ${s.camera}.`,
+      `The camera records: ${s.records}${s.line ? ` ${p.name} is mid-line, saying "${s.line}"` : ""}`,
+      `Light: ${s.light}.`,
+      `${hasSheet ? "Face: identical to the attached character sheet. " : ""}${p.name}: ${p.face}. Keep the face identical across every frame. Do not invent new features.`,
+      `Wardrobe: ${p.wardrobe}. Location: ${p.place}.`,
+      `Look: ${t.style.camera}; ${t.style.lens}. Skin: ${t.style.finish}.`,
+      `${p.name} is a fictional adult (AI-generated). Tasteful and suggestive, never explicit; the outfit stays on.`,
+      `Negative: ${t.style.avoid}, extra fingers, warped face, ${SAFE_NEG}.`,
+    ].join("\n"),
+  );
+}
+
+/** The block added to the video prompt when the episode's keyframes are attached. */
+export function keyframeBlock(firstSlot: number, count: number): string {
+  return [
+    "",
+    "KEYFRAMES ATTACHED (approved stills, one per shot):",
+    ...Array.from({ length: count }, (_, i) => `<<<image_${firstSlot + i}>>> → shot ${i + 1}: match its framing, light, wardrobe and face exactly.`),
+    "Execute the camera directions of each shot; keep the face identical to the character sheet throughout.",
+  ].join("\n");
+}
+
+/* ------------------------------------------------------------ the drama poster */
+
+/** The title's lettering material, matched to where the story happens. */
+export function titleMaterial(place: string): string {
+  const p = place.toLowerCase();
+  const pick: [RegExp, string][] = [
+    [/\b(snow\w*|ice|icy|ski\w*|cabin|mountain\w*|winter|plunge|lodge|chalet)\b/, "clear frosted ice with icicles dripping from the bottom edges"],
+    [/\b(yachts?|boats?|deck|sea|marina|coast|cove|harbou?r)\b/, "polished gold with sea spray beading on it"],
+    [/\b(beach|surf|sand|shore|island|resort|pool|cabana)\b/, "wet sand with seashell fragments, catching the sun"],
+    [/\b(gym|iron|weights|fitness|locker)\b/, "brushed steel with chalk dust on the edges"],
+    [/\b(club|bar|party|festival|lounge|nightclub|rooftop|afterparty)\b/, "glowing neon tubes reflecting on the surfaces around them"],
+    [/\b(office|tower|firm|studio|desk)\b/, "smoked glass with city lights reflected in it"],
+    [/\b(penthouse|suite|hotel|loft|apartment|gallery|launch)\b/, "black marble with thin gold veins"],
+    [/\b(kitchen|coffee|bakery|caf[eé]|morning)\b/, "warm glazed ceramic"],
+    [/\b(forest|garden|vineyard|park|campfire|firepit)\b/, "carved wood with soft moss in the grooves"],
+  ];
+  return pick.find(([re]) => re.test(p))?.[1] ?? "polished chrome reflecting the scene";
+}
+
+/** A vertical movie poster for the drama: the scene, a big 3D title made of the setting's material, one tagline. */
+export function posterPrompt(arc: ArcBits & { hook: string }, cast: Model[], hasSheet: boolean): string {
+  const lead = cast[0];
+  const t = traits(lead);
+  const s = dramaSource(arc, cast);
+  const name = first(lead);
+  const partner = cast[1];
+  const tagline = spoken(s.teaser || arc.hook).replace(/^"|"$/g, "");
+  return [
+    "Vertical 9:16 movie poster for a short drama, photoreal.",
+    `Scene: ${s.place}. ${name} in the foreground, waist-up, looking straight into the lens with a knowing half-smile; ${s.frames[0] ? `${s.frames[0].toLowerCase()}.` : ""}`,
+    partner ? `${first(partner)} stands further back, in soft focus, arms crossed, watching.` : "Deep background with real depth of field.",
+    `${hasSheet ? "Face identical to the attached character sheet. " : ""}${lookOf(lead)}. Wearing ${s.outfit ?? t.outfit}.`,
+    `Title: "${arc.title.toUpperCase()}" in huge 3D block letters made of ${titleMaterial(s.place)}, across the lower third, part of the scene: it catches the same light and casts real reflections and shadows.`,
+    `Tagline under the title, small, in an elegant white serif: "${tagline}"`,
+    "Spell the title and tagline exactly as written; no other text, no logos.",
+    `Light: the real light of ${s.place}, natural and bright on the face. ${t.style.camera}; ${t.style.lens}. Skin: ${t.style.finish}.`,
+    `Fictional adults, AI-generated. Tasteful and suggestive, never explicit; outfits stay on.`,
+    `Negative: misspelled text, extra text, ${t.style.avoid}, extra fingers, warped face, ${SAFE_NEG.replace(", no text", "")}.`,
+  ].join("\n");
+}

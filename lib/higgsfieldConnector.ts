@@ -212,6 +212,40 @@ export async function submitVideo(o: VideoOptions, index: number): Promise<Rende
   };
 }
 
+/** Render an episode's keyframes in Nano Banana Pro, face locked to the sheets. Spends credits (~2 each). */
+export async function submitKeyframes(prompts: string[], refs: string[]): Promise<RenderJob[]> {
+  const requests = prompts.slice(0, 12).map((prompt, index) => ({
+    index,
+    params: {
+      prompt,
+      model: "nano_banana_pro",
+      aspect_ratio: "9:16",
+      resolution: "2k",
+      use_case: "film_story",
+      count: 1,
+      use_unlim: false,
+      ...(refs.length ? { medias: refs.map((value) => ({ role: "image_references", value })) } : {}),
+    },
+  }));
+  const data = await call("generate_image_batch", {
+    requests,
+    context: "Render storyboard keyframes for one episode of a fictional adult persona's mini drama.",
+  });
+  const jobs = jobObjects(data)
+    .map((j) => ({
+      index: Number(j.index ?? 0),
+      jobId: String(j.job_id ?? j.id ?? ""),
+      status: String(j.status ?? "queued"),
+      error: typeof j.error === "string" ? j.error : undefined,
+      source: "connector" as const,
+      model: "Nano Banana Pro",
+      startedAt: new Date().toISOString(),
+    }))
+    .filter((j) => j.jobId);
+  if (!jobs.length) throw { message: `Higgsfield didn't start the keyframes. ${JSON.stringify(data ?? "").slice(0, 200)}` };
+  return jobs;
+}
+
 /** Start one character-sheet image (the face reference for videos). Spends credits. */
 export async function submitSheet(prompt: string, index: number): Promise<RenderJob> {
   const data = await call("generate_image_batch", {

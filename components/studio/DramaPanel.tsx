@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import * as hf from "@/lib/higgsfieldConnector";
-import { DRAMA_EPISODES, DRAMA_SECONDS, buildDrama } from "@/lib/miniDrama";
+import { DRAMA_EPISODES, DRAMA_SECONDS, buildDrama, keyframeBlock, keyframePrompts, posterPrompt, shotList, titleMaterial } from "@/lib/miniDrama";
 import { sheetPrompt } from "@/lib/pro";
+import { dramaSource } from "@/lib/storyEngine";
 import type { DramaEpisode, MiniDrama, Model, StoryArc, StoryRender } from "@/lib/types";
 import { copyText } from "./ui";
 
@@ -35,6 +36,9 @@ export function DramaPanel({
   const [prices, setPrices] = useState<Record<number, number>>({});
   const [confirm, setConfirm] = useState<number | null>(null);
   const [open, setOpen] = useState<number | null>(null);
+  const [showPlan, setShowPlan] = useState<number | null>(null);
+  const [confirmKeys, setConfirmKeys] = useState<number | null>(null);
+  const [confirmPoster, setConfirmPoster] = useState(false);
 
   const cast = story.modelIds.map((id) => models.find((m) => m.id === id)).filter((m): m is Model => Boolean(m));
   useEffect(() => setDrama(story.drama), [story.drama]);
@@ -92,7 +96,87 @@ export function DramaPanel({
     }
   }
 
-  const videoOptions = (ep: DramaEpisode) => ({ prompt: ep.prompt, refs: readyRefs, duration: drama?.duration ?? DRAMA_SECONDS, resolution: drama?.resolution ?? "1080p" });
+  // The video gets the character sheets first, then the episode's finished keyframes, one per shot.
+  const readyKeys = (ep: DramaEpisode) => (ep.keyframes ?? []).filter((k) => k.url && k.jobId).sort((a, b) => a.index - b.index);
+  const videoOptions = (ep: DramaEpisode) => {
+    const keys = readyKeys(ep);
+    return {
+      prompt: keys.length ? `${ep.prompt}\n${keyframeBlock(readyRefs.length + 1, keys.length)}` : ep.prompt,
+      refs: [...readyRefs, ...keys.map((k) => k.jobId)],
+      duration: drama?.duration ?? DRAMA_SECONDS,
+      resolution: drama?.resolution ?? "1080p",
+    };
+  };
+
+  async function renderKeyframes(ep: DramaEpisode) {
+    setConfirmKeys(null);
+    setProblem("");
+    setBusy(`Sending Episode ${ep.n}'s keyframes to Nano Banana Pro…`);
+    try {
+      let current = drama;
+      let jobs = await hf.submitKeyframes(keyframePrompts(story, cast, ep.n, readyRefs.length > 0), readyRefs);
+      current = await updateEpisode(ep.n, { keyframes: jobs }, current);
+      for (let round = 0; round < 16; round++) {
+        setBusy(`Keyframes… ${jobs.filter((j) => j.url).length}/${jobs.length} ready`);
+        const step = await hf.wait(jobs);
+        jobs = step.jobs;
+        current = await updateEpisode(ep.n, { keyframes: jobs }, current);
+        if (step.done) break;
+        await new Promise((r) => setTimeout(r, step.again * 1000));
+      }
+      const ready = jobs.filter((j) => j.url).length;
+      toast(ready === jobs.length ? "Keyframes ready — check the face, then make the video" : "Still working — tap Check keyframes");
+    } catch (error) {
+      setProblem(hf.explain(error));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function checkKeyframes(ep: DramaEpisode) {
+    if (!ep.keyframes?.length) return;
+    setBusy("Checking keyframes…");
+    try {
+      const step = await hf.wait(ep.keyframes);
+      await updateEpisode(ep.n, { keyframes: step.jobs });
+    } catch (error) {
+      setProblem(hf.explain(error));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function renderPoster() {
+    if (!drama) return;
+    setConfirmPoster(false);
+    setProblem("");
+    setBusy("Sending the poster to Nano Banana Pro…");
+    try {
+      let current = drama;
+      const apply = async (job: StoryRender) => {
+        current = { ...current, poster: job };
+        await save(current);
+      };
+      const [job] = await hf.submitKeyframes([posterPrompt(story, cast, readyRefs.length > 0)], readyRefs);
+      await apply(job);
+      const done = await poll(job, apply, "Making the poster", 16);
+      toast(done.url ? "Poster ready — check the title spelling" : "Still working — tap Check poster");
+    } catch (error) {
+      setProblem(hf.explain(error));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function checkPoster() {
+    if (!drama?.poster) return;
+    try {
+      const step = await hf.wait([drama.poster]);
+      await save({ ...drama, poster: step.jobs[0] });
+    } catch (error) {
+      setProblem(hf.explain(error));
+    }
+  }
 
   async function price(ep: DramaEpisode) {
     setProblem("");
@@ -235,6 +319,67 @@ export function DramaPanel({
             {missingSheets.length ? <p className="text-[11px] leading-4 text-[#9A9AA3]">Without a sheet the video still works, but the face can drift between episodes.</p> : null}
           </div>
 
+          <div className="space-y-2 rounded-lg border border-[#2A2A32] p-2" data-testid="drama-poster">
+            <p className="text-xs font-semibold text-white">Poster · 3D title in {titleMaterial(dramaSource(story, cast).place).split(/ (?:with|reflecting) /)[0]}</p>
+            {drama.poster?.url ? (
+              <div className="space-y-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={drama.poster.url} alt="Drama poster" className="aspect-[9/16] w-full max-w-[200px] rounded-lg object-cover" />
+                <div className="flex flex-wrap gap-3 text-xs">
+                  <a href={drama.poster.url} target="_blank" rel="noreferrer" className="text-[#D4FF39] underline">
+                    Open / save poster
+                  </a>
+                  <button
+                    type="button"
+                    className="text-[#D4FF39] underline"
+                    onClick={async () => {
+                      await onSaveStory({ id: story.id, coverUrl: drama.poster?.url });
+                      toast("Poster is now the story cover");
+                    }}
+                  >
+                    Use as cover
+                  </button>
+                </div>
+              </div>
+            ) : drama.poster && pending(drama.poster) ? (
+              <p className="text-xs text-[#9A9AA3]">Making the poster…</p>
+            ) : drama.poster ? (
+              <p className="text-xs text-[#FF7A7A]">The poster failed{drama.poster.error ? `: ${drama.poster.error}` : ""}. Try again.</p>
+            ) : null}
+            <div className="flex flex-wrap gap-3 text-xs">
+              <button
+                type="button"
+                className="text-[#9A9AA3] underline"
+                onClick={async () => {
+                  await copyText(posterPrompt(story, cast, readyRefs.length > 0));
+                  toast("Poster prompt copied");
+                }}
+              >
+                Copy poster prompt
+              </button>
+              {connector ? (
+                drama.poster && pending(drama.poster) ? (
+                  <button type="button" className="text-[#D4FF39] underline" onClick={() => void checkPoster()}>
+                    Check poster
+                  </button>
+                ) : confirmPoster ? (
+                  <>
+                    <button type="button" className="rounded-full bg-[#D4FF39] px-3 py-1 font-semibold text-black" disabled={Boolean(busy)} onClick={() => void renderPoster()}>
+                      Yes, about 2 credits
+                    </button>
+                    <button type="button" className="text-[#9A9AA3] underline" onClick={() => setConfirmPoster(false)}>
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="text-[#D4FF39] underline disabled:opacity-40" disabled={Boolean(busy)} onClick={() => setConfirmPoster(true)}>
+                    {drama.poster?.url ? "Make again" : "Render poster"}
+                  </button>
+                )
+              ) : null}
+            </div>
+          </div>
+
           {drama.episodes.map((ep) => {
             const v = ep.video;
             return (
@@ -257,6 +402,67 @@ export function DramaPanel({
                     {v.error || (FAILED.test(v.status) ? `Failed: ${v.status}` : `Rendering… (${v.status})`)}
                   </p>
                 ) : null}
+                <div className="space-y-2 rounded-md border border-[#2A2A32] p-2">
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-[#9A9AA3]">Plan first · shot list → keyframes → video</p>
+                  {showPlan === ep.n ? (
+                    <pre className="whitespace-pre-wrap rounded-md bg-[#16161B] p-2 text-[11px] leading-4 text-[#E8E8EE]">{shotList(story, cast, ep.n)}</pre>
+                  ) : null}
+                  {ep.keyframes?.length ? (
+                    <div className="grid grid-cols-4 gap-1">
+                      {[...ep.keyframes].sort((a, b) => a.index - b.index).map((k) => (
+                        <div key={k.jobId} className="flex aspect-[9/16] items-center justify-center overflow-hidden rounded bg-[#16161B] text-[10px] text-[#9A9AA3]">
+                          {k.url ? (
+                            <a href={k.url} target="_blank" rel="noreferrer">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={k.url} alt={`Shot ${k.index + 1}`} className="h-full w-full object-cover" />
+                            </a>
+                          ) : FAILED.test(k.status) || k.error ? (
+                            <span className="text-[#FF7A7A]">Shot {k.index + 1} failed</span>
+                          ) : (
+                            <span>Shot {k.index + 1}…</span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                    <button type="button" className="text-[#9A9AA3] underline" onClick={() => setShowPlan(showPlan === ep.n ? null : ep.n)}>
+                      {showPlan === ep.n ? "Hide shot list" : "Shot list"}
+                    </button>
+                    <button
+                      type="button"
+                      className="text-[#9A9AA3] underline"
+                      onClick={async () => {
+                        const keys = keyframePrompts(story, cast, ep.n, readyRefs.length > 0);
+                        await copyText(`${shotList(story, cast, ep.n)}\n\n${keys.map((k, i) => `--- KEYFRAME ${i + 1} ---\n${k}`).join("\n\n")}`);
+                        toast("Shot list + keyframe prompts copied");
+                      }}
+                    >
+                      Copy plan
+                    </button>
+                    {connector ? (
+                      confirmKeys === ep.n ? (
+                        <>
+                          <button type="button" className="rounded-full bg-[#D4FF39] px-3 py-1.5 font-semibold text-black" onClick={() => void renderKeyframes(ep)}>
+                            Yes, about 8 credits
+                          </button>
+                          <button type="button" className="text-[#9A9AA3]" onClick={() => setConfirmKeys(null)}>
+                            Cancel
+                          </button>
+                        </>
+                      ) : ep.keyframes?.some((k) => pending(k)) ? (
+                        <button type="button" className="text-[#D4FF39] underline" disabled={Boolean(busy)} onClick={() => void checkKeyframes(ep)}>
+                          Check keyframes
+                        </button>
+                      ) : (
+                        <button type="button" className="text-[#D4FF39] underline disabled:opacity-40" disabled={Boolean(busy)} onClick={() => setConfirmKeys(ep.n)}>
+                          {ep.keyframes?.length ? "Render keyframes again" : "Render keyframes"}
+                        </button>
+                      )
+                    ) : null}
+                  </div>
+                  {readyKeys(ep).length ? <p className="text-[11px] text-[#D4FF39]">The video will follow these {readyKeys(ep).length} keyframes.</p> : null}
+                </div>
                 <p className="text-xs leading-5 text-[#C8C8D0]">{ep.caption}</p>
                 {ep.subtitles?.length ? (
                   <div className="rounded-md bg-[#16161B] p-2 text-[11px] leading-5 text-[#C8C8D0]">

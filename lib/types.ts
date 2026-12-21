@@ -131,6 +131,8 @@ export interface DramaEpisode {
   subtitles?: string[];
   /** Higgsfield video job for this episode. */
   video?: StoryRender;
+  /** Plan first: one still keyframe per shot (Nano Banana Pro), fed to the video as references. */
+  keyframes?: StoryRender[];
 }
 
 export interface MiniDrama {
@@ -138,6 +140,8 @@ export interface MiniDrama {
   /** seconds per episode */
   duration: number;
   resolution: "720p" | "1080p";
+  /** The drama's poster (Nano Banana Pro): scene, 3D title, tagline. */
+  poster?: StoryRender;
   /** Higgsfield character-sheet image job per model id, used as the face reference. */
   sheets?: Record<string, StoryRender>;
   createdAt: string;
