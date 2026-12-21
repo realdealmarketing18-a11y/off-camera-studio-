@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { guard } from "@/lib/guard";
-import { HiggsfieldError, checkFrame } from "@/lib/higgsfield";
-import { getStory, setFrameImage } from "@/lib/store";
+import { HiggsfieldError, checkFrame, isPending } from "@/lib/higgsfieldApi";
+import { getStory, setRender } from "@/lib/store";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -11,18 +11,16 @@ async function POST_(request: Request) {
   const { storyId } = await request.json();
   const story = typeof storyId === "string" ? await getStory(storyId) : undefined;
   if (!story) return NextResponse.json({ error: "Story not found" }, { status: 404 });
-  const images = story.parts[2]?.frameImages ?? [];
   let latest = story;
-  for (const [index, image] of images.entries()) {
-    if (!image || (image.status !== "queued" && image.status !== "in_progress")) continue;
+  for (const render of (story.renders ?? []).filter(isPending)) {
     try {
-      const next = await checkFrame(image, story.id, index);
-      if (next.status !== image.status || next.url) latest = (await setFrameImage(story.id, index, next)) ?? latest;
+      const next = await checkFrame(render, story.id);
+      if (next.status !== render.status || next.url) latest = (await setRender(story.id, next)) ?? latest;
     } catch (error) {
       if (!(error instanceof HiggsfieldError)) throw error;
       // A bad key stops the frame; a passing hiccup leaves it to be checked again.
       if (error.status === 401 || error.status === 404) {
-        latest = (await setFrameImage(story.id, index, { ...image, status: "failed", error: error.message })) ?? latest;
+        latest = (await setRender(story.id, { ...render, status: "failed", error: error.message })) ?? latest;
       }
     }
   }

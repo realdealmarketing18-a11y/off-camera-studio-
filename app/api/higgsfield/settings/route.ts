@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { guard } from "@/lib/guard";
-import { CUSTOM_MODEL_ID, HIGGSFIELD_MODELS, loadSettings, publicSettings, saveSettings } from "@/lib/higgsfield";
+import { CUSTOM_MODEL_ID, HIGGSFIELD_MODELS, loadSettings, publicSettings, saveSettings } from "@/lib/higgsfieldApi";
 
 export const runtime = "nodejs";
 

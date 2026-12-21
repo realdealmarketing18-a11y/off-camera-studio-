@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { HEATS, POVS, availablePremises, generateStory, type Heat, type Pov } from "@/lib/storyEngine";
 import type { Campaign, Model, StoryArc, StoryPart } from "@/lib/types";
-import { FrameGenerator } from "./FrameGenerator";
+import { StoryCover } from "./StoryCover";
+import { HiggsfieldPanel } from "./HiggsfieldPanel";
 import { Chip, GhostButton, SectionBlock, TextArea, TextInput, VoltButton, copyText } from "./ui";
 
 function emptyParts(): StoryArc["parts"] {
@@ -45,6 +47,35 @@ export function CampaignTab({
     [focusModelId, stories],
   );
   const [editing, setEditing] = useState<Partial<StoryArc> | null>(null);
+  const [heat, setHeat] = useState<Heat>("Spicy");
+  const [pov, setPov] = useState<Pov>("Her story");
+  const [premiseId, setPremiseId] = useState<string>("surprise");
+
+  function usedPremises(modelIds: string[]) {
+    return stories
+      .filter((story) => story.id !== editing?.id && story.modelIds.some((id) => modelIds.includes(id)))
+      .map((story) => story.premiseId)
+      .filter((id): id is string => Boolean(id));
+  }
+
+  function generate() {
+    if (!editing) return;
+    const chosen = models.filter((model) => editing.modelIds?.includes(model.id)).slice(0, 2);
+    if (!chosen.length) {
+      toast("Pick a model first");
+      return;
+    }
+    const draft = generateStory({
+      models: chosen,
+      heat,
+      pov,
+      premiseId: premiseId === "surprise" ? undefined : premiseId,
+      // Shuffle never lands on the premise already on screen.
+      used: [...usedPremises(chosen.map((m) => m.id)), ...(editing.premiseId ? [editing.premiseId] : [])],
+    });
+    setEditing({ ...editing, ...draft, id: editing.id });
+    toast("Story drafted — edit anything below");
+  }
   const [campaignDraft, setCampaignDraft] = useState<Partial<Campaign>>({
     title: "",
     kind: "UGC",
@@ -64,6 +95,51 @@ export function CampaignTab({
     return (
       <div className="space-y-4">
         <h2 className="display text-4xl">{editing.id ? "Edit story arc" : "New story arc"}</h2>
+        <SectionBlock title="Story engine" hint="Pick the model(s) below, then generate. Shuffle as often as you like.">
+          <div className="space-y-4">
+            <div>
+              <p className="mb-2 text-xs text-[#9A9AA3]">Premise</p>
+              <div className="flex flex-wrap gap-2">
+                <Chip label="Surprise me" active={premiseId === "surprise"} onClick={() => setPremiseId("surprise")} />
+                {availablePremises((editing.modelIds?.length ?? 0) > 1, usedPremises(editing.modelIds ?? [])).map((p) => (
+                  <Chip
+                    key={p.id}
+                    label={p.used ? `${p.label} · used` : p.label}
+                    active={premiseId === p.id}
+                    onClick={() => setPremiseId(p.id)}
+                  />
+                ))}
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-xs text-[#9A9AA3]">Heat · {HEATS.find((h) => h.id === heat)?.hint}</p>
+              <div className="flex flex-wrap gap-2">
+                {HEATS.map((h) => (
+                  <Chip key={h.id} label={h.id} active={heat === h.id} onClick={() => setHeat(h.id)} />
+                ))}
+              </div>
+              {(editing.modelIds?.length ?? 0) > 1 && heat === "Sizzling" ? (
+                <p className="mt-2 text-xs text-[#9A9AA3]">Duo arcs stay at Spicy — they&apos;re best friends.</p>
+              ) : null}
+            </div>
+            <div>
+              <p className="mb-2 text-xs text-[#9A9AA3]">Told as · {POVS.find((v) => v.id === pov)?.hint}</p>
+              <div className="flex flex-wrap gap-2">
+                {POVS.map((v) => (
+                  <Chip key={v.id} label={v.id} active={pov === v.id} onClick={() => setPov(v.id)} />
+                ))}
+              </div>
+            </div>
+            <VoltButton className="w-auto" onClick={generate}>
+              {editing.premiseId ? "Shuffle" : "Generate story"}
+            </VoltButton>
+          </div>
+        </SectionBlock>
+        {editing.title?.trim() ? (
+          <SectionBlock title="Cover" hint="Builds itself from the title and her photo. Saves as a 4:5 image.">
+            <StoryCover story={editing} models={models} toast={toast} onCoverChange={(url) => setEditing({ ...editing, coverUrl: url })} />
+          </SectionBlock>
+        ) : null}
         <SectionBlock title="Story details">
           <div className="space-y-3">
             <TextInput value={editing.title ?? ""} onChange={(event) => setEditing({ ...editing, title: event.target.value })} placeholder="Story title" />
@@ -127,7 +203,10 @@ export function CampaignTab({
                 toast("Add a story title first");
                 return;
               }
-              await onSaveStory(editing);
+              // Generated images are saved as they finish; the form's copy may be older, so it isn't sent.
+              const { renders: _renders, ...text } = editing;
+              void _renders;
+              await onSaveStory(text);
               setEditing(null);
               toast("Story arc saved");
             }}
@@ -165,9 +244,10 @@ export function CampaignTab({
           title={story.title}
           hint={`${story.duo ? "Duo arc" : "Solo arc"} · ${story.draftPrice}`}
         >
+          <StoryCover story={story} models={models} toast={toast} onCoverChange={(url) => onSaveStory({ id: story.id, coverUrl: url })} />
           <p className="text-sm leading-6 text-[#C8C8D0]">{story.hook}</p>
           <div className="space-y-3">
-            {story.parts.map((part, partIndex) => (
+            {story.parts.map((part) => (
               <div key={part.title} className="rounded-xl border border-[#2A2A32] bg-[#0D0D10] p-3">
                 <div className="mb-2 flex items-center justify-between">
                   <p className="text-xs uppercase tracking-[0.16em] text-[#9A9AA3]">{part.title}</p>
@@ -183,10 +263,10 @@ export function CampaignTab({
                   </button>
                 </div>
                 <p className="text-sm leading-6">{part.copy}</p>
-                {partIndex === 2 ? <FrameGenerator story={story} toast={toast} /> : null}
               </div>
             ))}
           </div>
+          <HiggsfieldPanel story={story} models={models} onSaveStory={onSaveStory} toast={toast} />
           <div className="flex flex-wrap gap-2">
             <GhostButton onClick={() => setEditing(story)}>Edit</GhostButton>
             <GhostButton onClick={() => onDeleteStory(story.id)}>Delete</GhostButton>

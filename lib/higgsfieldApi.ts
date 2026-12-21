@@ -9,10 +9,9 @@
 // Failed and nsfw requests are not charged.
 
 import { randomUUID } from "crypto";
-import { adultAgePhrase } from "./age";
-import { resolveVal } from "./catalog";
+import { NEGATIVES, framePrompt } from "./framePrompt";
 import { loadSecret, saveSecret, saveUpload } from "./storage";
-import type { FrameImage, Model, StoryArc } from "./types";
+import type { Model, StoryArc, StoryRender } from "./types";
 
 // HIGGSFIELD_API_BASE exists only to point local tests at a stand-in server; production leaves it unset.
 const API = process.env.HIGGSFIELD_API_BASE || "https://api.higgsfield.ai";
@@ -29,9 +28,6 @@ export interface HiggsfieldModelOption {
   maxPrompt?: number;
   body: (prompt: string, refs: string[], aspect: string) => Record<string, unknown>;
 }
-
-export const NEGATIVES =
-  "nudity, explicit content, teen or youthful features, school uniform, cartoon, low resolution, text, logos, watermarks, extra fingers, deformed limbs, plastic airbrushed skin";
 
 export const HIGGSFIELD_MODELS: HiggsfieldModelOption[] = [
   {
@@ -184,47 +180,6 @@ export function resolveModel(settings: HiggsfieldSettings): HiggsfieldModelOptio
   return HIGGSFIELD_MODELS.find((option) => option.id === settings.model) ?? HIGGSFIELD_MODELS[0];
 }
 
-function describe(model: Model): string {
-  const hair = model.customHairColor.trim() || model.hairColor;
-  const style = model.customHairStyle.trim() || model.hairStyle;
-  return [
-    `${model.name}, ${adultAgePhrase(model.age, model.gender)}`,
-    resolveVal(model.ethnicity, model.customEthnicity),
-    `${resolveVal(model.skinTone, model.customSkinTone)} skin`,
-    `${hair} hair, ${style}`,
-    resolveVal(model.eyeColor, model.customEyeColor),
-    model.customFaceDetails,
-    model.customPhysicalDetails || resolveVal(model.bodyType, model.customBodyType),
-  ]
-    .map((part) => part?.trim())
-    .filter(Boolean)
-    .join("; ");
-}
-
-/** The prompt for one photo frame of a story. With references, each woman is tied to her reference photo by order. */
-export function buildFramePrompt(story: StoryArc, frame: string, cast: Model[], withRefs: boolean, maxLength?: number): string {
-  const castLines = cast.map((model, index) =>
-    withRefs ? `Woman in reference image ${index + 1}: ${describe(model)}.` : `${describe(model)}.`,
-  );
-  const lines = [
-    `Photorealistic cinematic still from a fictional romance story, "${story.title}". All characters are fictional AI-generated adults. Tasteful, fully clothed, no nudity.`,
-    `Scene: ${frame}.`,
-    ...castLines,
-    withRefs
-      ? "Keep each woman's face, hair and build exactly as in her reference image."
-      : "Keep each woman's look consistent with the description.",
-    "Natural skin texture, warm natural light, shallow depth of field, soft film grain.",
-  ];
-  const full = lines.join("\n");
-  if (!maxLength || full.length <= maxLength) return full;
-  // Short prompt for models with a length limit: scene first, then each woman's name, hair and age.
-  const short = [
-    `Photorealistic cinematic still, fictional adults, tasteful, fully clothed. Scene: ${frame}.`,
-    ...cast.map((model) => `${model.name}: ${adultAgePhrase(model.age, model.gender)}, ${model.customHairColor.trim() || model.hairColor} hair.`),
-  ].join(" ");
-  return short.slice(0, maxLength);
-}
-
 /** Copies a reference portrait to Higgsfield's storage, which gives the public URL its models need. */
 async function uploadReference(apiKey: string, bytes: ArrayBuffer, contentType: string): Promise<string> {
   const upload = (await call(apiKey, "POST", "files/generate-upload-url", { content_type: contentType })) as {
@@ -256,7 +211,7 @@ async function fetchPortrait(model: Model, origin: string): Promise<{ bytes: Arr
 }
 
 export interface StartedFrame {
-  image: FrameImage;
+  render: StoryRender;
   prompt: string;
 }
 
@@ -278,7 +233,7 @@ export async function startFrame(story: StoryArc, frameIndex: number, cast: Mode
     refs = await Promise.all(portraits.map((portrait) => uploadReference(settings.apiKey, portrait!.bytes, portrait!.type)));
   }
 
-  const prompt = buildFramePrompt(story, frame, cast, refs.length > 0, option.maxPrompt);
+  const prompt = framePrompt(frame, cast, { withRefs: refs.length > 0, maxLength: option.maxPrompt });
   const submitted = await call(settings.apiKey, "POST", option.endpoint, option.body(prompt, refs, aspect), {
     "Idempotency-Key": randomUUID(),
   });
@@ -286,9 +241,11 @@ export async function startFrame(story: StoryArc, frameIndex: number, cast: Mode
   if (!requestId) throw new HiggsfieldError("Higgsfield accepted the job but returned no request ID.", 502);
   return {
     prompt,
-    image: {
-      status: (submitted.status as FrameImage["status"]) || "queued",
-      requestId,
+    render: {
+      index: frameIndex,
+      jobId: requestId,
+      status: String(submitted.status ?? "queued"),
+      source: "api",
       model: option.label,
       startedAt: new Date().toISOString(),
     },
@@ -297,25 +254,29 @@ export async function startFrame(story: StoryArc, frameIndex: number, cast: Mode
 
 const TERMINAL = new Set(["completed", "failed", "nsfw", "canceled"]);
 
+export function isPending(render: StoryRender): boolean {
+  return render.source === "api" && !TERMINAL.has(render.status);
+}
+
 /** Checks one frame once. When it's finished, the image is copied into the studio's own storage. */
-export async function checkFrame(image: FrameImage, storyId: string, frameIndex: number): Promise<FrameImage> {
-  if (TERMINAL.has(image.status)) return image;
+export async function checkFrame(render: StoryRender, storyId: string): Promise<StoryRender> {
+  if (!isPending(render)) return render;
   const settings = await loadSettings();
   if (!settings.apiKey) throw new HiggsfieldError("Connect your Higgsfield API key in Settings first.", 400);
-  const data = await call(settings.apiKey, "GET", `requests/${image.requestId}/status`);
-  const status = String(data.status ?? image.status) as FrameImage["status"];
+  const data = await call(settings.apiKey, "GET", `requests/${render.jobId}/status`);
+  const status = String(data.status ?? render.status);
   if (status === "completed") {
     const source = (data.images as { url?: string }[] | undefined)?.[0]?.url;
-    if (!source) return { ...image, status: "failed", error: "Higgsfield finished but sent no image." };
+    if (!source) return { ...render, status: "failed", error: "Higgsfield finished but sent no image." };
     const download = await fetch(source, { cache: "no-store" });
-    if (!download.ok) return { ...image, status: "failed", error: `Couldn't download the finished image (${download.status}).` };
+    if (!download.ok) return { ...render, status: "failed", error: `Couldn't download the finished image (${download.status}).` };
     const type = (download.headers.get("content-type") || "image/png").split(";")[0];
     const ext = type === "image/jpeg" ? "jpg" : type === "image/webp" ? "webp" : "png";
-    const name = `gen-${storyId}-${frameIndex + 1}-${Date.now()}.${ext}`;
+    const name = `gen-${storyId}-${render.index + 1}-${Date.now()}.${ext}`;
     await saveUpload(name, Buffer.from(await download.arrayBuffer()), type);
-    return { ...image, status, url: `/api/uploads/${name}`, error: undefined };
+    return { ...render, status, url: `/api/uploads/${name}`, error: undefined };
   }
-  if (status === "nsfw") return { ...image, status, error: "Higgsfield's content filter blocked this frame (not charged)." };
-  if (status === "failed") return { ...image, status, error: String(data.error ?? "Generation failed (not charged).") };
-  return { ...image, status };
+  if (status === "nsfw") return { ...render, status, error: "Higgsfield's content filter blocked this frame (not charged)." };
+  if (status === "failed") return { ...render, status, error: String(data.error ?? "Generation failed (not charged).") };
+  return { ...render, status };
 }

@@ -35,18 +35,27 @@ portraits in Vercel Blob (`lib/storage.ts`), and the studio sits behind `STUDIO_
 
 ## Higgsfield (story photo sets)
 
-Settings → **Higgsfield**: paste the API key from open.higgsfield.ai → API keys and press **Connect API key**.
-Then in Prompt Lab → Campaigns / Stories, each story's paid photo set has a **Generate** button per frame
-(and **Generate all missing**). Finished images are copied into the studio, because Higgsfield deletes its
-copies after 7 days. Every accepted frame spends Higgsfield credits; failed or filtered frames are not charged.
+Each story card has a **Higgsfield · PPV frames** panel that generates the paid photo frames inside the app.
+It picks its way in by itself (`components/studio/HiggsfieldPanel.tsx`):
 
-- The key is stored under its own private key in Redis (`lib/storage.ts` → `saveSecret`), never in the studio
+- **Vercel site: API key.** Settings → **Higgsfield**: paste the key from open.higgsfield.ai → API keys and press
+  **Connect API key**. Each frame then gets **Generate**, plus **Generate all / missing frames**. The server builds
+  the prompt, sends each model's portrait as a face reference, waits, and copies the finished image into the studio
+  (Higgsfield deletes its copies after 7 days). Finished images can be made the story's cover.
+- **iPhone / Claude page: Claude's Higgsfield connector.** No key; runs with the viewer's Higgsfield login
+  (`lib/higgsfieldConnector.ts`). Its images stay on Higgsfield's links.
+- **Neither set up:** each frame's prompt can be copied.
+
+Every accepted frame spends Higgsfield credits; failed or filtered frames are not charged. Both paths save into the
+story's `renders` list and share one prompt builder (`lib/framePrompt.ts`).
+
+- The API key is stored under its own private key in Redis (`lib/storage.ts` → `saveSecret`), never in the studio
   data the browser loads; the app only ever shows its last 4 characters. `HIGGSFIELD_API_KEY` in Vercel works too.
-- Built-in models, from Higgsfield's API docs: Qwen Image 3 edit (sends each model's portrait as a face
-  reference: the default), Soul 2, Z-Image Turbo. **Other model from my console** takes any endpoint ID your
-  account offers, such as Nano Banana Pro's; its fields aren't verified here, and Higgsfield's error shows on the frame.
+- Built-in models, from Higgsfield's API docs: Qwen Image 3 edit (face references: the default), Soul 2,
+  Z-Image Turbo. **Other model from my console** takes any endpoint ID the account offers, such as Nano Banana Pro's;
+  its fields aren't verified here, and Higgsfield's error shows on the frame.
 - Face references: portraits are copied to Higgsfield's storage (temporary, public link), as its API requires.
-- Code: `lib/higgsfield.ts`, `app/api/higgsfield/*`, `components/studio/HiggsfieldSettings.tsx`, `FrameGenerator.tsx`.
+- Server code: `lib/higgsfieldApi.ts`, `app/api/higgsfield/*`; settings UI: `components/studio/HiggsfieldSettings.tsx`.
 - Local testing against a stand-in server: set `HIGGSFIELD_API_BASE`. Leave it unset everywhere else.
 
 ## iPhone version (Claude page)

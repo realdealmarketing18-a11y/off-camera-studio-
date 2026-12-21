@@ -73,14 +73,18 @@ export interface Model {
   updatedAt: string;
 }
 
-/** One photo frame sent to Higgsfield. `url` is set once the finished image is saved in the studio. */
-export interface FrameImage {
-  status: "queued" | "in_progress" | "completed" | "failed" | "nsfw" | "canceled";
-  requestId: string;
-  model: string;
+/** One generated photo frame of a story's paid set (part 3), by its position in photoSequence. */
+export interface StoryRender {
+  index: number;
+  jobId: string;
+  status: string;
   url?: string;
   error?: string;
-  startedAt: string;
+  /** "api": the hosted app, with the Higgsfield API key from Settings. "connector": the Claude page, through Claude's Higgsfield connector. */
+  source?: "api" | "connector";
+  /** Which Higgsfield model made it. */
+  model?: string;
+  startedAt?: string;
 }
 
 export interface StoryPart {
@@ -89,8 +93,6 @@ export interface StoryPart {
   copy: string;
   poll?: string[];
   photoSequence?: string[];
-  /** Same order as photoSequence; empty slots are frames not generated yet. */
-  frameImages?: (FrameImage | null)[];
   price?: string;
 }
 
@@ -102,6 +104,14 @@ export interface StoryArc {
   hook: string;
   draftPrice: string;
   parts: [StoryPart, StoryPart, StoryPart];
+  /** set when the Story Engine wrote it */
+  premiseId?: string;
+  heat?: string;
+  pov?: string;
+  /** cover photo chosen for this story (else her portrait) */
+  coverUrl?: string;
+  /** Higgsfield renders of the PPV frames */
+  renders?: StoryRender[];
   createdAt: string;
   updatedAt: string;
 }
