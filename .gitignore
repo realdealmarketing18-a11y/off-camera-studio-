@@ -50,3 +50,4 @@ next-env.d.ts
 /data/secret-*.json
 .tmp-gym/
 .tmp-spicy/
+.tmp-posters/

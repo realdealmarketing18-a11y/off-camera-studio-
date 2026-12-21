@@ -367,9 +367,9 @@ export function titleMaterial(place: string): string {
   const pick: [RegExp, string][] = [
     [/\b(snow\w*|ice|icy|ski\w*|cabin|mountain\w*|winter|plunge|lodge|chalet)\b/, "clear frosted ice with icicles dripping from the bottom edges"],
     [/\b(yachts?|boats?|deck|sea|marina|coast|cove|harbou?r)\b/, "polished gold with sea spray beading on it"],
-    [/\b(beach|surf|sand|shore|island|resort|pool|cabana)\b/, "wet sand with seashell fragments, catching the sun"],
+    [/\b(beach|surf|sand|shore|island|resort|pool|cabana|malibu|cabo|tulum|mykonos)\b/, "wet sand with seashell fragments, catching the sun"],
     [/\b(gym|iron|weights|fitness|locker)\b/, "brushed steel with chalk dust on the edges"],
-    [/\b(club|bar|party|festival|lounge|nightclub|rooftop|afterparty)\b/, "glowing neon tubes reflecting on the surfaces around them"],
+    [/\b(club|bar|speakeasy|casino|party|festival|lounge|nightclub|rooftop|afterparty)\b/, "glowing neon tubes reflecting on the surfaces around them"],
     [/\b(office|tower|firm|studio|desk)\b/, "smoked glass with city lights reflected in it"],
     [/\b(penthouse|suite|hotel|loft|apartment|gallery|launch|spa|sauna|bath\w*)\b/, "black marble with thin gold veins"],
     [/\b(kitchen|coffee|bakery|caf[eé]|morning)\b/, "warm glazed ceramic"],
