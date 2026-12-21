@@ -49,6 +49,8 @@ interface Premise {
   /** 5 beats, escalating; the last is the cliffhanger */
   frames: [string, string, string, string, string];
   cliffhanger: string;
+  /** her direct, teasing lines to the fan — flirty, never explicit */
+  flirts: string[];
 }
 
 const PREMISES: Premise[] = [
@@ -74,6 +76,7 @@ const PREMISES: Premise[] = [
       "Lights flicker back on — she reaches for the switch… and turns them off again",
     ],
     cliffhanger: "The lights came back at 11:52. She turned them off at 11:53.",
+    flirts: ["i'm scared of the dark. come keep me company? 🕯️", "one candle left. guess we'll have to sit really close.", "no lights means no one sees you staring. stare anyway."],
   },
   {
     id: "lost-bet",
@@ -97,6 +100,7 @@ const PREMISES: Premise[] = [
       "She flips the card over: 'Rematch tomorrow. Higher stakes.'",
     ],
     cliffhanger: "She lost the bet. She wants a rematch. The stakes go up tomorrow.",
+    flirts: ["i lost on purpose. don't tell anyone 😇", "go easy on me. actually… don't.", "loser does whatever the winner says. so… what do you say?"],
   },
   {
     id: "wrong-room",
@@ -120,6 +124,7 @@ const PREMISES: Premise[] = [
       "The door handle turns — she raises a finger to her lips",
     ],
     cliffhanger: "The door opened at 9:00. Who walked in is Part 4.",
+    flirts: ["this isn't my room. but it could be ours 🔑", "the champagne's already open. shame to waste it.", "if the owner comes back, you're my alibi."],
   },
   {
     id: "storm-lockin",
@@ -143,6 +148,7 @@ const PREMISES: Premise[] = [
       "Phone buzzes: 'Roads open at dawn.' She puts it face-down",
     ],
     cliffhanger: "The roads opened at dawn. She hasn't left.",
+    flirts: ["48 hours, one blanket. i call the middle.", "the roads are closed. i'm not complaining. are you?", "thunder makes me cuddly. you've been warned ⛈️"],
   },
   {
     id: "rival",
@@ -166,6 +172,7 @@ const PREMISES: Premise[] = [
       "Her rival sends a drink over with a note: 'Round two?'",
     ],
     cliffhanger: "Her rival sent a note: 'Round two.' She already said yes.",
+    flirts: ["i hate how much i like losing to you.", "admit it. you only compete so you can watch me.", "winner buys dinner. loser picks dessert 😏"],
   },
   {
     id: "after-hours-gym",
@@ -189,6 +196,7 @@ const PREMISES: Premise[] = [
       "Security light clicks on — she freezes, laughing",
     ],
     cliffhanger: "Security light came on at 1am. Someone else has a key.",
+    flirts: ["spot me? i promise i'll make it worth it.", "i'm all sweaty and you're still staring. bold.", "last set's for you. count out loud."],
   },
   {
     id: "photoshoot-off-script",
@@ -212,6 +220,7 @@ const PREMISES: Premise[] = [
       "The camera's memory card fills up mid-shot",
     ],
     cliffhanger: "The card filled up mid-shot. There's a second card.",
+    flirts: ["the photographer left. you're holding the camera now 📸", "tell me where to look. (i already know.)", "off-script is my favorite script."],
   },
   {
     id: "masquerade",
@@ -235,6 +244,7 @@ const PREMISES: Premise[] = [
       "Midnight bell — she unties the mask… cut to black",
     ],
     cliffhanger: "The unmasking was at midnight. You'll see it first.",
+    flirts: ["you'll never guess who's behind the mask. try anyway.", "find me before midnight and i'll take it off 🎭", "the mask stays on. the rest of the night is up to you."],
   },
   {
     id: "fake-date",
@@ -258,6 +268,7 @@ const PREMISES: Premise[] = [
       "Walking out, she whispers: 'Same time next week?'",
     ],
     cliffhanger: "She said it was one night. She just booked next Saturday.",
+    flirts: ["we're pretending, right? then why am i blushing?", "hold my hand. for the act. obviously.", "fake date, real butterflies. rude."],
   },
   {
     id: "road-trip",
@@ -281,6 +292,7 @@ const PREMISES: Premise[] = [
       "Map with a new circle drawn: 'Detour?'",
     ],
     cliffhanger: "She circled a new town on the map. It wasn't on the plan.",
+    flirts: ["one bed left at the motel. i don't snore. much.", "you drive, i'll pick the music. and the stops 😘", "every mile with you is my favorite mile."],
   },
   {
     id: "secret-admirer",
@@ -304,6 +316,7 @@ const PREMISES: Premise[] = [
       "9:00 — a knock at the door",
     ],
     cliffhanger: "The knock came at 9:00 sharp. She opened it.",
+    flirts: ["you've been leaving the notes, haven't you?", "if it isn't you, i'm going to be very disappointed.", "i wrote one back. it's under your door 💌"],
   },
   {
     id: "vacation-diary",
@@ -327,6 +340,7 @@ const PREMISES: Premise[] = [
       "Sunrise, heels in hand, walking home: 'Day 4?'",
     ],
     cliffhanger: "Day 4 starts tomorrow. The rule still stands.",
+    flirts: ["wish you were here. no really. come here.", "sunset, sea salt, and nobody to show my tan to. tragic.", "dear diary: i keep thinking about one subscriber 🌅"],
   },
   {
     id: "dare-night",
@@ -350,6 +364,7 @@ const PREMISES: Premise[] = [
       "She spins the bottle — it stops on you",
     ],
     cliffhanger: "The bottle stopped on you. Next dare is yours.",
+    flirts: ["truth: i've been waiting for you to pick dare.", "double dare me. i dare you.", "i never back down. test me 😈"],
   },
   {
     id: "assistant-overtime",
@@ -373,6 +388,7 @@ const PREMISES: Premise[] = [
       "Elevator dings — someone's coming up",
     ],
     cliffhanger: "The elevator was coming up. At midnight.",
+    flirts: ["working late again? me too. coincidence 😇", "the office is empty. you can stop pretending to work.", "i'll stay as late as you need me."],
   },
   {
     id: "festival",
@@ -396,6 +412,7 @@ const PREMISES: Premise[] = [
       "An after-party invite pressed into her hand",
     ],
     cliffhanger: "The invite says 'Villa. 4am.' She's going.",
+    flirts: ["lost my friends. found you. fair trade 🎶", "glitter everywhere. you'll be finding it for days.", "dance with me before the headliner. no excuses."],
   },
   {
     id: "spa-day",
@@ -419,6 +436,7 @@ const PREMISES: Premise[] = [
       "Knock on the door: 'Your 5pm is here'",
     ],
     cliffhanger: "She didn't book a 5pm. Someone did.",
+    flirts: ["robe on, phone off, you're the only notification i want.", "the masseuse cancelled. any volunteers? 🌿", "i'm so relaxed i might say something i shouldn't."],
   },
   {
     id: "second-opinion",
@@ -442,6 +460,7 @@ const PREMISES: Premise[] = [
       "She grabs her keys — then drops them: 'Actually… I'm not going.'",
     ],
     cliffhanger: "She cancelled the gala. Look number three is still on.",
+    flirts: ["pick the one you can't stop looking at 😏", "if you say the safe one i'm ignoring you.", "you're blushing. so it's number three."],
   },
   {
     id: "neighbor-balcony",
@@ -465,6 +484,7 @@ const PREMISES: Premise[] = [
       "A folded note slid under a door: 'Same time tomorrow. Your place.'",
     ],
     cliffhanger: "The note says 'your place.' She knows which door is yours.",
+    flirts: ["i know you watch. i like it.", "the curtains are open for one person. hi 👋", "borrow a cup of sugar? or just borrow me."],
   },
   {
     id: "reunion",
@@ -488,6 +508,7 @@ const PREMISES: Premise[] = [
       "Name tag peeled off and pressed to your jacket: 'Call me. For real this time.'",
     ],
     cliffhanger: "She wrote her number on her name tag. Ten years late.",
+    flirts: ["ten years and you got so much better. unfair.", "i was an idiot back then. let me make it up to you 🍸", "save me a dance. save me all of them."],
   },
   {
     id: "off-limits",
@@ -511,6 +532,7 @@ const PREMISES: Premise[] = [
       "A door creaks upstairs — she freezes, grins: 'Tomorrow. Same time.'",
     ],
     cliffhanger: "A door creaked upstairs. She said 'tomorrow.'",
+    flirts: ["he said i'm off-limits. i say we don't tell him 🤫", "rules are more fun when you break them together.", "it's 1 am and you're still up. thinking about me?"],
   },
   {
     id: "last-call",
@@ -534,6 +556,7 @@ const PREMISES: Premise[] = [
       "She hands you the keys: 'Lock up after me. Or don't.'",
     ],
     cliffhanger: "She handed you the keys to the bar. 'Or don't.'",
+    flirts: ["last call. last chance. your move 🍸", "i never flirt with customers. lucky you're not one anymore.", "stay till close. i'll make it worth the wait."],
   },
 ];
 
@@ -566,6 +589,13 @@ const OUTFITS: Record<Heat, string[]> = {
   Flirty: ["a sundress", "a fitted romper", "a crop top and denim", "a silk slip dress"],
   Spicy: ["black satin", "a backless dress", "a sheer-sleeve bodysuit", "a lace-trim camisole"],
   Sizzling: ["a lace bralette set under an open robe", "lingerie-inspired satin", "a sheer robe over a matching set", "a corset top and silk"],
+};
+
+/** Caption sign-offs: the tease rises with the heat, never explicit. */
+const SIGNOFFS: Record<Heat, string[]> = {
+  Flirty: ["Don't make me wait 😉", "Your vote, my move 💋", "Be honest… you'd say yes."],
+  Spicy: ["I picked this one with you in mind 😏", "Unlock it. I dare you.", "You'll want to see how this ends 🔥"],
+  Sizzling: ["I've never posted one like this. Only for you 🔥", "Lights low. Door locked. Your turn 😈", "The ending is the reason I made this."],
 };
 
 const PRICES: Record<Heat, number> = { Flirty: 7.99, Spicy: 12.99, Sizzling: 19.99 };
@@ -636,11 +666,16 @@ export function generateStory(options: StoryOptions): Partial<StoryArc> & { prem
   if (pov === "You POV") opening = fill(premise.you);
   else if (pov === "Diary") opening = `Dear diary — ${fill(premise.me)}`;
   else if (pov === "Her texts")
-    opening = `[11:47 PM] ${duo ? firstName(lead) : first}: ${fill(premise.me)}\n[11:48 PM] ${duo ? firstName(lead) : first}: vote below 👇`;
+    opening = `[11:47 PM] ${duo ? firstName(lead) : first}: ${fill(premise.me)}`;
   else opening = fill(premise.setup);
 
   const card = CARDS[premise.id] ?? { role: premise.label, tags: [] };
   const cardLine = `${first}: ${card.role} ${[...card.tags, heat].map((t) => `[${t}]`).join(" ")}`;
+
+  const flirt = fill(pick(premise.flirts, rand));
+  const signoff = pick(SIGNOFFS[heat], rand);
+  const speaker = duo ? firstName(lead) : first;
+  const flirtLine = pov === "Her texts" ? `[11:48 PM] ${speaker}: ${flirt}\n[11:49 PM] ${speaker}: vote below 👇` : `${speaker}: “${flirt}”`;
 
   const price = (PRICES[heat] + (duo ? 7 : 0)).toFixed(2);
   const frames = premise.frames.map((frame, i) => `Frame ${i + 1} · ${fill(frame)}`);
@@ -659,19 +694,19 @@ export function generateStory(options: StoryOptions): Partial<StoryArc> & { prem
       {
         title: "Part 1 · Free X hook + poll",
         channel: "X · Free",
-        copy: `${disclosure}\n\n${cardLine}\n\n${opening}\n\n${fill(premise.question)}`,
+        copy: `${disclosure}\n\n${cardLine}\n\n${opening}\n\n${flirtLine}\n\n${fill(premise.question)} ${signoff}`,
         poll: premise.poll.map(fill),
       },
       {
         title: "Part 2 · Fanvue wall teaser",
         channel: "Fanvue · Wall teaser",
-        copy: `AI-disclosed teaser. One frame: ${fill(premise.frames[2])}. No logos, no text on image.${duoNote}\nCaption: “${fill(pick(premise.teasers, rand))}”`,
+        copy: `AI-disclosed teaser. One frame: ${fill(premise.frames[2])}. No logos, no text on image.${duoNote}\nCaption: “${fill(pick(premise.teasers, rand))} ${signoff}”`,
       },
       {
         title: `Part 3 · Paid 5-photo Fanvue PPV · ${heat}`,
         channel: "Fanvue · PPV",
         price: `$${price}`,
-        copy: `Draft PPV for adult subscribers. Five frames that build, clearly adult, AI-disclosed, suggestive not explicit.${duoNote}\nCliffhanger caption: “${fill(premise.cliffhanger)}”`,
+        copy: `Draft PPV for adult subscribers. Five frames that build, clearly adult, AI-disclosed, suggestive not explicit.${duoNote}\nCliffhanger caption: “${fill(premise.cliffhanger)}”\nUnlock message: “${flirt}”`,
         photoSequence: frames,
       },
     ],
