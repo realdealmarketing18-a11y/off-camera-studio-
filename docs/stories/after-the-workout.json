@@ -1,0 +1,40 @@
+{
+  "title": "After the Workout",
+  "duo": true,
+  "modelIds": [
+    "marnie-harrow",
+    "leona-halden"
+  ],
+  "hook": "One more rep. One coffee. One question she'd been holding for weeks.",
+  "draftPrice": "$9.99",
+  "parts": [
+    {
+      "title": "Part 1 · Free X hook + poll",
+      "channel": "X · Free",
+      "copy": "Fictional AI personas · Marnie Harrow and Leona Halden, both late-20s adults. Same gym, same squat rack, every morning for a year. Today Marnie said “Coffee at mine? The house is empty.” Over two mugs on the counter, her hand found Leona's and stayed there. Then she asked: “Can I kiss you?” What did Leona say?",
+      "poll": [
+        "Yes.",
+        "Not yet.",
+        "She picked up her keys."
+      ]
+    },
+    {
+      "title": "Part 2 · Fanvue wall teaser",
+      "channel": "Fanvue · Wall teaser",
+      "copy": "AI-disclosed teaser. One kitchen frame: two matching orange sets, two coffees going cold, their hands resting together on the marble. Caption: “She said yes. The whole morning is on Fanvue.”"
+    },
+    {
+      "title": "Part 3 · Paid 5-photo Fanvue PPV",
+      "channel": "Fanvue · PPV",
+      "price": "$9.99",
+      "copy": "Draft PPV pack. Five cinematic romance frames, clearly adult, AI-disclosed. Ends on the kiss and the rings, not past it.",
+      "photoSequence": [
+        "Gym wide: Leona mid-squat, Marnie spotting behind her, “One more. I've got you.”",
+        "Doorway: both walking in with gym bags and keys, sunlit hall, the house empty",
+        "Kitchen close: two mugs, hands touching on the marble, neither pulling away",
+        "Profile two-shot: foreheads nearly touching, “Can I kiss you?”, golden window light",
+        "Closing still: two untouched coffees, two phones, two wedding rings left on the counter"
+      ]
+    }
+  ]
+}
