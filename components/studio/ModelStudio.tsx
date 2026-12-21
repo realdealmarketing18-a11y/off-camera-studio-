@@ -1,21 +1,24 @@
 "use client";
 
-import { Camera, Play, Shuffle, Smartphone, Sparkles, Square } from "lucide-react";
+import { Camera, Play, Shuffle, Sparkles, Square, User } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ETHNICITIES, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, NICHES, PERSONALITIES, SKIN_TONES, VOICES } from "@/lib/catalog";
 import {
   BODY_CARDS,
+  MALE_BODY_CARDS,
+  MALE_NAME_SUGGESTIONS,
+  MODEL_KINDS,
+  kindOf,
   ETHNICITY_TONES,
   HAIR_STYLE_HINTS,
   NAME_SUGGESTIONS,
   OUTFIT_VIBES,
-  PHOTO_STYLES,
   PRO_MAX_AGE,
   PRO_MIN_AGE,
-  agePhrase,
   lockProAge,
   voiceScript,
 } from "@/lib/pro";
+import { adultAgePhrase } from "@/lib/age";
 import { previewVoice, stopVoice } from "@/lib/voice";
 import { emptyDraft } from "@/lib/seed";
 import { PORTRAIT_LOOKS, type PortraitLook } from "@/lib/modelLook";
@@ -180,6 +183,23 @@ export function ModelStudio({
     void checkApi().then(setHfConnected);
   }, []);
 
+  const kind = kindOf(draft);
+  const male = kind === "male";
+  const her = male ? "his" : "her";
+
+  function pickKind(next: (typeof MODEL_KINDS)[number]["id"]) {
+    const maleBodies: string[] = MALE_BODY_CARDS.map((c) => c.id);
+    if (next === "male") {
+      patch({ gender: "Male", photoStyle: "Realistic Editorial", bodyType: maleBodies.includes(draft.bodyType) ? draft.bodyType : "Athletic", outfitVibe: "Niche default" });
+    } else {
+      patch({
+        gender: "Female",
+        photoStyle: next === "ai" ? "AI Look" : "Realistic Editorial",
+        bodyType: maleBodies.includes(draft.bodyType) ? "Curvy Hourglass" : draft.bodyType,
+      });
+    }
+  }
+
   const sendPortrait = hfConnected && autoPortrait && !draft.portraitUrl;
 
   async function generatePortraits(modelId: string): Promise<boolean> {
@@ -204,8 +224,8 @@ export function ModelStudio({
   }
 
   function clean(d: Draft): Draft {
-    // Wizard models are always adult women aged 23–45.
-    return { ...d, age: lockProAge(d.age), gender: "Female", style: d.style === "Anime" ? "Anime" : "Realistic" };
+    // Wizard models are always adults aged 23–45: a woman (realistic or AI look) or a man.
+    return { ...d, age: lockProAge(d.age), gender: d.gender === "Male" ? "Male" : "Female", style: d.style === "Anime" ? "Anime" : "Realistic" };
   }
 
   async function persistDraft() {
@@ -232,7 +252,7 @@ export function ModelStudio({
     setSpeaking(true);
     try {
       const first = draft.name.trim().split(" ")[0] || "your model";
-      await previewVoice(draft.voice, voiceScript({ ...(model as Model), ...draft, name: first } as Model));
+      await previewVoice(draft.voice, voiceScript({ ...(model as Model), ...draft, name: first } as Model), male);
     } catch (error) {
       toast(error instanceof Error ? error.message : "Voice preview failed");
     } finally {
@@ -247,13 +267,19 @@ export function ModelStudio({
 
       {step === 1 ? (
         <div className="space-y-4">
-          <StepTitle title="Style" hint="Each style changes her outfit, the camera, the lens, the light and the pose in every prompt." />
+          <StepTitle title="Model type" hint="Pick what you're making. It sets the look of every prompt." />
           <div className="grid gap-2 md:grid-cols-3 md:gap-3">
-            {PHOTO_STYLES.map((item) => {
-              const Icon = item.id === "Candid iPhone" ? Smartphone : item.id === "Glamour Film" ? Sparkles : Camera;
-              const on = draft.photoStyle === item.id;
+            {MODEL_KINDS.map((item) => {
+              const Icon = item.id === "ai" ? Sparkles : item.id === "male" ? User : Camera;
+              const on = kind === item.id;
+              const spec =
+                item.id === "ai"
+                  ? ["Golden sun through blinds", "Glowing, flawless skin", "Cinematic, shallow focus"]
+                  : item.id === "male"
+                    ? ["Adult man, 23–45", "Real photo look", "Athletic, muscular or lean"]
+                    : ["Real photo look", "Natural light, true colours", "Real skin texture"];
               return (
-                <Card key={item.id} active={on} onClick={() => patch({ photoStyle: item.id })} className="p-4">
+                <Card key={item.id} active={on} onClick={() => pickKind(item.id)} className="p-4">
                   <div className="flex items-center gap-3">
                     <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${on ? "bg-[#D4FF39] text-[#101013]" : "bg-[#1A1A20] text-[#D4FF39]"}`}>
                       <Icon size={20} />
@@ -263,22 +289,13 @@ export function ModelStudio({
                       <p className="mt-0.5 text-xs leading-4 text-[#9A9AA3]">{item.hint}</p>
                     </div>
                   </div>
-                  <dl className="mt-3 grid grid-cols-[64px_1fr] gap-x-2 gap-y-1 text-xs">
-                    {(
-                      [
-                        ["Outfit", item.card.outfit],
-                        ["Camera", item.card.camera],
-                        ["Lens", item.card.lens],
-                        ["Light", item.card.light],
-                        ["Pose", item.card.pose],
-                      ] as const
-                    ).map(([k, v]) => (
-                      <div key={k} className="contents">
-                        <dt className="text-[#9A9AA3]">{k}</dt>
-                        <dd className="text-[#E8E8EE]">{v}</dd>
-                      </div>
+                  <ul className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+                    {spec.map((x) => (
+                      <li key={x} className="rounded-full border border-[#2A2A32] px-2 py-0.5 text-[#C8C8D0]">
+                        {x}
+                      </li>
                     ))}
-                  </dl>
+                  </ul>
                 </Card>
               );
             })}
@@ -288,7 +305,7 @@ export function ModelStudio({
 
       {step === 2 ? (
         <div className="space-y-5">
-          <StepTitle title="Look" hint="Pick her heritage — the skin tone follows, and you can fine-tune it below." />
+          <StepTitle title="Look" hint={`Pick ${her} heritage — the skin tone follows, and you can fine-tune it below.`} />
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {ETHNICITIES.map((item) => {
               const tone = ETHNICITY_TONES[item];
@@ -306,7 +323,7 @@ export function ModelStudio({
             })}
           </div>
           {draft.ethnicity === "Custom" ? (
-            <TextInput placeholder="Describe her heritage" value={draft.customEthnicity} onChange={(e) => patch({ customEthnicity: e.target.value })} />
+            <TextInput placeholder={`Describe ${her} heritage`} value={draft.customEthnicity} onChange={(e) => patch({ customEthnicity: e.target.value })} />
           ) : null}
           <SectionBlock title="Skin tone">
             <div className="flex flex-wrap gap-1">
@@ -315,7 +332,7 @@ export function ModelStudio({
               ))}
             </div>
             {draft.skinTone === "Custom" ? (
-              <TextInput placeholder="Describe her skin tone" value={draft.customSkinTone} onChange={(e) => patch({ customSkinTone: e.target.value })} />
+              <TextInput placeholder={`Describe ${her} skin tone`} value={draft.customSkinTone} onChange={(e) => patch({ customSkinTone: e.target.value })} />
             ) : null}
           </SectionBlock>
         </div>
@@ -334,7 +351,7 @@ export function ModelStudio({
               ))}
             </div>
             {draft.hairStyle === "Custom" ? (
-              <TextInput placeholder="Describe her hair style" value={draft.customHairStyle} onChange={(e) => patch({ customHairStyle: e.target.value })} />
+              <TextInput placeholder={`Describe ${her} hair style`} value={draft.customHairStyle} onChange={(e) => patch({ customHairStyle: e.target.value })} />
             ) : null}
           </SectionBlock>
           <SectionBlock title="Hair colour">
@@ -344,7 +361,7 @@ export function ModelStudio({
               ))}
             </div>
             {draft.hairColor === "Custom" ? (
-              <TextInput placeholder="Describe her hair colour" value={draft.customHairColor} onChange={(e) => patch({ customHairColor: e.target.value })} />
+              <TextInput placeholder={`Describe ${her} hair colour`} value={draft.customHairColor} onChange={(e) => patch({ customHairColor: e.target.value })} />
             ) : null}
           </SectionBlock>
           <SectionBlock title="Eye colour">
@@ -354,7 +371,7 @@ export function ModelStudio({
               ))}
             </div>
             {draft.eyeColor === "Custom" ? (
-              <TextInput placeholder="Describe her eye colour" value={draft.customEyeColor} onChange={(e) => patch({ customEyeColor: e.target.value })} />
+              <TextInput placeholder={`Describe ${her} eye colour`} value={draft.customEyeColor} onChange={(e) => patch({ customEyeColor: e.target.value })} />
             ) : null}
           </SectionBlock>
         </div>
@@ -362,9 +379,9 @@ export function ModelStudio({
 
       {step === 4 ? (
         <div className="space-y-5">
-          <StepTitle title="Body & Silhouette" hint={`Every model is a fictional adult woman, ${PRO_MIN_AGE}–${PRO_MAX_AGE}.`} />
+          <StepTitle title="Body & Silhouette" hint={`Every model is a fictional adult ${male ? "man" : "woman"}, ${PRO_MIN_AGE}–${PRO_MAX_AGE}.`} />
           <div className="grid gap-2 sm:grid-cols-3">
-            {BODY_CARDS.map((item) => (
+            {(male ? MALE_BODY_CARDS : BODY_CARDS).map((item) => (
               <Card key={item.id} active={draft.bodyType === item.id} onClick={() => patch({ bodyType: item.id })} className="p-4">
                 <span className="block text-base font-semibold">{"label" in item ? item.label : item.id}</span>
                 <span className="mt-1 block text-xs text-[#9A9AA3]">{item.hint}</span>
@@ -384,7 +401,7 @@ export function ModelStudio({
               </button>
               <div className="flex-1 text-center">
                 <div className="display text-4xl">{lockProAge(draft.age)}</div>
-                <div className="text-xs text-[#9A9AA3]">{agePhrase(draft.age)}</div>
+                <div className="text-xs text-[#9A9AA3]">{adultAgePhrase(draft.age, male ? "Male" : "Female")}</div>
               </div>
               <button
                 type="button"
@@ -402,14 +419,14 @@ export function ModelStudio({
 
       {step === 5 ? (
         <div className="space-y-5">
-          <StepTitle title="Voice & Personality" hint="Name, niche and vibe — then listen to her voice." />
+          <StepTitle title="Voice & Personality" hint={`Name, niche and vibe — then listen to ${her} voice.`} />
           <SectionBlock title="Name">
             <div className="flex gap-2">
-              <TextInput value={draft.name} onChange={(e) => patch({ name: e.target.value })} placeholder="Her name" />
+              <TextInput value={draft.name} onChange={(e) => patch({ name: e.target.value })} placeholder={male ? "His name" : "Her name"} />
               <GhostButton
                 aria-label="Suggest a name"
                 onClick={() => {
-                  const options = NAME_SUGGESTIONS.filter((n) => n !== draft.name);
+                  const options = (male ? MALE_NAME_SUGGESTIONS : NAME_SUGGESTIONS).filter((n) => n !== draft.name);
                   patch({ name: options[Math.floor(Math.random() * options.length)] });
                 }}
               >
@@ -423,7 +440,7 @@ export function ModelStudio({
                 <Chip key={item} label={item} active={draft.niche === item} onClick={() => patch({ niche: item })} />
               ))}
             </div>
-            {draft.niche === "Custom" ? <TextInput placeholder="Her niche" value={draft.customNiche} onChange={(e) => patch({ customNiche: e.target.value })} /> : null}
+            {draft.niche === "Custom" ? <TextInput placeholder={male ? "His niche" : "Her niche"} value={draft.customNiche} onChange={(e) => patch({ customNiche: e.target.value })} /> : null}
           </SectionBlock>
           <SectionBlock title="Personality">
             <div className="flex flex-wrap gap-2">
@@ -432,17 +449,17 @@ export function ModelStudio({
               ))}
             </div>
             {draft.personality === "Custom" ? (
-              <TextInput placeholder="Her personality" value={draft.customPersonality} onChange={(e) => patch({ customPersonality: e.target.value })} />
+              <TextInput placeholder={male ? "His personality" : "Her personality"} value={draft.customPersonality} onChange={(e) => patch({ customPersonality: e.target.value })} />
             ) : null}
           </SectionBlock>
-          <SectionBlock title="Outfit vibe" hint="“Niche default” dresses her to match her niche.">
+          <SectionBlock title="Outfit vibe" hint={`“Niche default” dresses ${male ? "him" : "her"} to match ${her} niche.`}>
             <div className="flex flex-wrap gap-2">
-              {OUTFIT_VIBES.map((item) => (
+              {OUTFIT_VIBES.filter((v) => !male || v === "Niche default" || v === "Custom").map((item) => (
                 <Chip key={item} label={item} active={(draft.outfitVibe || "Niche default") === item} onClick={() => patch({ outfitVibe: item })} />
               ))}
             </div>
             {draft.outfitVibe === "Custom" ? (
-              <TextInput placeholder="Describe her outfit" value={draft.customOutfitVibe ?? ""} onChange={(e) => patch({ customOutfitVibe: e.target.value })} />
+              <TextInput placeholder={`Describe ${her} outfit`} value={draft.customOutfitVibe ?? ""} onChange={(e) => patch({ customOutfitVibe: e.target.value })} />
             ) : null}
           </SectionBlock>
           <SectionBlock title="Voice">
@@ -451,7 +468,7 @@ export function ModelStudio({
                 <Chip key={item} label={item} active={draft.voice === item} onClick={() => patch({ voice: item })} />
               ))}
             </div>
-            {draft.voice === "Custom" ? <TextInput placeholder="Describe her voice" value={draft.customVoice} onChange={(e) => patch({ customVoice: e.target.value })} /> : null}
+            {draft.voice === "Custom" ? <TextInput placeholder={`Describe ${her} voice`} value={draft.customVoice} onChange={(e) => patch({ customVoice: e.target.value })} /> : null}
             <button
               type="button"
               onClick={() => void playVoice()}

@@ -66,40 +66,81 @@ export const PHOTO_STYLES: PhotoStyle[] = [
     scene: (s) => s,
   },
   {
-    id: "Candid iPhone",
-    label: "Selfie (iPhone)",
-    hint: "She takes it herself: front camera at arm's length or a mirror selfie, phone look.",
-    card: { camera: "iPhone front camera", lens: "Wide selfie lens", light: "Room or window light", outfit: "Casual, as she'd wear it", pose: "Arm's-length or mirror selfie" },
-    camera: "iPhone front-facing camera (selfie), phone HDR and phone colour science, slight shadow noise",
-    lens: "wide selfie lens (about 24mm equivalent), slight wide-angle stretch near the frame edges, deep focus",
-    light: "whatever light is in the room: window light or warm indoor lamps, uneven and real",
-    framing: "selfie framing: face and upper body, camera held at arm's length slightly above eye level (or a mirror selfie with the phone visible in her hand)",
-    pose: "one arm extended holding the phone, head slightly tilted, looking into the phone screen",
-    finish: "matte-natural phone skin, no sheen, small imperfections left in",
-    avoid: "a second photographer, tripod or DSLR look, bokeh, studio lighting, perfect composition",
-    videoCamera: "selfie video: she holds the phone at arm's length with the front camera, small wobbles as she walks and talks",
-    wardrobe: (o) => `${o}, worn casually, the way she would really dress that day`,
-    action: (a) => `taking a selfie of herself while ${a}`,
-    scene: (s) => s,
-  },
-  {
-    id: "Glamour Film",
-    label: "Glamour",
-    hint: "A styled glamour shoot: evening wear, jewellery, studio light, 85mm portrait lens.",
-    card: { camera: "Medium-format camera", lens: "85mm f/1.4", light: "Studio strobe + rim light", outfit: "Gown, satin, jewellery, heels", pose: "Posed, fashion stance" },
-    camera: "medium-format digital camera, rich tonal range",
-    lens: "85mm portrait lens at f/1.4, creamy background separation, razor-sharp eyes",
-    light: "studio strobe with a beauty dish as key light, soft fill, warm rim light tracing her silhouette",
-    framing: "three-quarter to full-body glamour portrait, low-to-eye-level angle, triangular composition",
-    pose: "confident posed glamour stance: weight on one hip, shoulder toward the lens, chin slightly down, direct gaze",
-    finish: "polished glamour makeup, glossy lips, subtle dewy sheen on cheekbones and shoulders, still real skin texture",
-    avoid: "casual clothing, phone-camera look, flat light, messy background",
-    videoCamera: "smooth slow dolly-in on a stabiliser, studio-lit, cinematic",
-    wardrobe: () => "a glamour look: fitted satin or sequin evening dress, statement jewellery, strappy heels, polished makeup and styled hair",
-    action: () => "posing for a glamour portrait, one hand resting at her hip, shoulder turned toward the lens",
-    scene: (s) => `a glamour set styled after ${s}, dressed up with candles, soft drapes and warm practical lights`,
+    id: "AI Look",
+    label: "AI look",
+    hint: "The polished AI-render look: golden light, glowing skin, cinematic and picture-perfect.",
+    card: { camera: "Cinema camera look", lens: "50mm, shallow focus", light: "Golden sun through blinds", outfit: "Her niche outfit", pose: "Cinematic, mid-action" },
+    camera: "cinematic digital render look, ultra-clean 8K detail, warm amber colour grade",
+    lens: "50mm cinema lens, shallow depth of field, soft background bokeh",
+    light: "golden-hour sunlight streaming through window blinds, warm glow, soft bounce fill, glowing highlights on skin",
+    framing: "cinematic medium-wide frame, subject in sharp focus, softly blurred interior behind",
+    pose: "dynamic, mid-action, caught in a dramatic moment, expressive face",
+    finish: "flawless smooth glowing skin with a soft sheen, idealised toned definition, polished picture-perfect AI-render finish",
+    avoid: "phone-camera look, flat or harsh light, grain, noise, messy background",
+    videoCamera: "smooth cinematic glide with a slow push-in, golden light flaring gently",
+    wardrobe: (o) => o,
+    action: (a) => a,
+    scene: (s) => `${s}, bathed in warm golden light`,
   },
 ];
+
+/** Step 1 of the wizard: what kind of model this is. */
+export const MODEL_KINDS = [
+  { id: "realistic", label: "Realistic", hint: "A real-looking woman, shot like a real photo." },
+  { id: "ai", label: "AI look", hint: "A woman with the polished AI-render look: golden light, glowing skin, cinematic." },
+  { id: "male", label: "Male", hint: "A realistic adult man, shot like a real photo." },
+] as const;
+export type ModelKind = (typeof MODEL_KINDS)[number]["id"];
+
+export function kindOf(m: { gender?: string; photoStyle?: string }): ModelKind {
+  if (m.gender === "Male") return "male";
+  return m.photoStyle === "AI Look" ? "ai" : "realistic";
+}
+
+export function isMale(m: { gender?: string }) {
+  return m.gender === "Male";
+}
+
+/** Swap she/her wording for he/him/his in a finished prompt for a male model. */
+export function forGender(text: string, male: boolean): string {
+  if (!male) return text;
+  const keep = (src: string, rep: string) => (src[0] === src[0].toUpperCase() ? rep[0].toUpperCase() + rep.slice(1) : rep);
+  return text
+    .replace(/\b(herself)\b/gi, (w) => keep(w, "himself"))
+    .replace(/\b(her)\b(?=\s+(?!and\b|to\b|the\b|a\b|an\b|in\b|as\b|with\b|at\b|for\b|on\b|is\b|was\b|up\b|out\b|down\b|off\b|back\b|again\b|from\b|into\b|by\b|or\b|so\b|if\b|when\b|while\b|—)[a-z0-9'’-])/gi, (w) => keep(w, "his"))
+    .replace(/\b(her)\b/gi, (w) => keep(w, "him"))
+    .replace(/\b(hers)\b/gi, (w) => keep(w, "his"))
+    .replace(/\b(she)\b/gi, (w) => keep(w, "he"))
+    .replace(/\bwoman\b/g, "man")
+    .replace(/\bwomen\b/g, "men")
+    .replace(/\bgirl\b/g, "guy");
+}
+
+export const MALE_BODY_CARDS = [
+  { id: "Athletic", hint: "Fit and toned, natural proportions." },
+  { id: "Muscular", hint: "Broad shoulders, defined arms and abs." },
+  { id: "Lean", hint: "Slim, defined, long lines." },
+] as const;
+
+export const MALE_NAME_SUGGESTIONS = [
+  "Luca Moretti",
+  "Mateo Cruz",
+  "Julian Hayes",
+  "Theo Laurent",
+  "Kai Navarro",
+  "Rafael Costa",
+  "Elias Grant",
+  "Adrian Vale",
+];
+
+const MALE_OUTFIT: Record<string, string> = {
+  "Editorial Lingerie & Stockings": "an open black silk shirt with tailored black trousers, barefoot",
+  "Tiny Bikinis & Coastal Rocks": "fitted swim shorts with an open linen shirt",
+  "Fitted Gym Rompers (Mid-Squat)": "a sleeveless training tank and athletic shorts",
+  "Backless Satin & Penthouse": "a tailored black suit with an open-collar silk shirt",
+  "Festival & After-Hours": "an open printed shirt, fitted jeans and silver chains",
+  "Luxury Resort & Yacht": "a half-unbuttoned linen shirt with tailored swim shorts",
+};
 
 export function styleOf(id?: string): PhotoStyle {
   return PHOTO_STYLES.find((s) => s.id === id) ?? PHOTO_STYLES[0];
@@ -283,9 +324,15 @@ function niche(m: Model): NicheProfile & { name: string } {
 export function traits(m: Model) {
   const n = niche(m);
   const vibe = m.outfitVibe && m.outfitVibe !== "Niche default" ? m.outfitVibe : "";
-  const style = styleOf(m.photoStyle);
+  const male = isMale(m);
+  const style = styleOf(male ? "Realistic Editorial" : m.photoStyle);
+  const nicheOutfit = male ? MALE_OUTFIT[m.niche] ?? "a fitted plain t-shirt with tailored trousers" : n.outfit;
   const base =
-    vibe === "Custom" ? m.customOutfitVibe?.trim() || n.outfit : vibe ? OUTFIT_TEXT[vibe] ?? n.outfit : n.outfit;
+    vibe === "Custom"
+      ? m.customOutfitVibe?.trim() || nicheOutfit
+      : vibe && !male
+        ? OUTFIT_TEXT[vibe] ?? nicheOutfit
+        : nicheOutfit;
   const outfit = style.wardrobe(base);
   const voiceName = resolveVal(m.voice, m.customVoice);
   const voice = VOICE_PRESETS[m.voice] ?? VOICE_PRESETS.Custom;
@@ -293,13 +340,14 @@ export function traits(m: Model) {
   return {
     name: m.name,
     first: m.name.split(" ")[0],
-    age: agePhrase(m.age),
+    male,
+    age: adultAgePhrase(m.age, male ? "Male" : "Female").toLowerCase(),
     ethnicity: resolveVal(m.ethnicity, m.customEthnicity),
     skin: resolveVal(m.skinTone, m.customSkinTone),
     hairStyle: resolveVal(m.hairStyle, m.customHairStyle),
     hairColor: resolveVal(m.hairColor, m.customHairColor),
     eyes: resolveVal(m.eyeColor, m.customEyeColor),
-    body: `${body.toLowerCase()} build with a curvy hourglass silhouette`,
+    body: male ? `${body.toLowerCase()} masculine build` : `${body.toLowerCase()} build with a curvy hourglass silhouette`,
     bust: resolveVal(m.bustSize, m.customBustSize),
     hips: resolveVal(m.hipBuild, m.customHipBuild),
     face: m.customFaceDetails.trim(),
@@ -316,15 +364,24 @@ export function traits(m: Model) {
   };
 }
 
+function hairText(t: { hairColor: string; hairStyle: string }) {
+  const c = t.hairColor.trim().replace(/\s+hair$/i, "");
+  const st = t.hairStyle.trim().replace(/\s+hair$/i, "");
+  const h = (x: string) => (/\bhair\b/i.test(x) ? x : `${x} hair`);
+  if (!st || c.toLowerCase().includes(st.toLowerCase())) return h(c);
+  if (st.toLowerCase().includes(c.toLowerCase())) return h(st);
+  return h(`${c} ${st.toLowerCase()}`);
+}
+
 function look(t: ReturnType<typeof traits>) {
-  return `${t.name}, a fictional ${t.age} (${t.ethnicity}), ${t.skin} skin, ${t.hairColor} ${t.hairStyle.toLowerCase()} hair, ${t.eyes} eyes, ${t.body}${t.face ? `, ${t.face}` : ""}${t.details ? `, ${t.details}` : ""}`;
+  return `${t.name}, a fictional ${t.age} (${t.ethnicity}), ${t.skin} skin, ${hairText(t)}, ${t.eyes.replace(/\s+eyes$/i, "")} eyes, ${t.body}${t.face ? `, ${t.face}` : ""}${t.details ? `, ${t.details}` : ""}`;
 }
 
 const SAFE_NEG = "no nudity, nothing explicit, no teen or youthful features, no school or uniform framing, no text, no logos, no watermarks";
 
 /* ------------------------------------------------------- 1. character sheet */
 
-export function sheetPrompt(m: Model) {
+function sheetPrompt_(m: Model) {
   const t = traits(m);
   return [
     "Model: Nano Banana 3 (or Nano Banana Pro). Aspect ratio 16:9. One image, three panels side by side.",
@@ -344,7 +401,7 @@ export function sheetPrompt(m: Model) {
 
 /* -------------------------------------------------- 2. 12-section candid iPhone */
 
-export function candidPrompt(m: Model) {
+function candidPrompt_(m: Model) {
   const t = traits(m);
   const n = t.niche;
   return [
@@ -376,7 +433,7 @@ export function candidPrompt(m: Model) {
 
 /* ------------------------------------------------------ 3. 7-block editorial */
 
-export function prosePrompt(m: Model, aspect = "3:4") {
+function prosePrompt_(m: Model, aspect = "3:4") {
   const t = traits(m);
   const n = t.niche;
   const st = t.style;
@@ -409,7 +466,7 @@ export function prosePrompt(m: Model, aspect = "3:4") {
 
 /* ------------------------------------------------------- 4. structured JSON */
 
-export function jsonPrompt(m: Model, aspect = "3:4") {
+function jsonPrompt_(m: Model, aspect = "3:4") {
   const t = traits(m);
   const n = t.niche;
   return JSON.stringify(
@@ -425,9 +482,8 @@ export function jsonPrompt(m: Model, aspect = "3:4") {
         hair: { color: t.hairColor, style: t.hairStyle },
         eyes: t.eyes,
         body: t.body,
-        bust: t.bust,
-        hips: t.hips,
-        face: t.face || "full lips, defined brows, confident soft smile",
+        ...(t.male ? {} : { bust: t.bust, hips: t.hips }),
+        face: t.face || (t.male ? "strong jawline, defined brows, easy confident smile" : "full lips, defined brows, confident soft smile"),
         identity_lock: "Match her 3-panel character sheet exactly.",
       },
       outfit_details: { look: t.outfit, fit: "form-fitting, tailored", branding: "none" },
@@ -462,7 +518,7 @@ export function referenceMap(mode: RefMode, a: Model, b?: Model, clip = 2) {
   return slots;
 }
 
-export function videoPrompt(m: Model, opts: { mode: RefMode; partner?: Model; clip?: number; aspect?: string }) {
+function videoPrompt_(m: Model, opts: { mode: RefMode; partner?: Model; clip?: number; aspect?: string }) {
   const t = traits(m);
   const n = t.niche;
   const partner = opts.mode !== "one" ? opts.partner : undefined;
@@ -515,12 +571,12 @@ export function videoPrompt(m: Model, opts: { mode: RefMode; partner?: Model; cl
 
 /* --------------------------------------------- pipeline: voice + storyboard */
 
-export function voiceScript(m: Model) {
+function voiceScript_(m: Model) {
   const t = traits(m);
   return `Hi, I'm ${t.first}. This is my voice reference — read slowly, in one take, in a quiet room. I like long dinners, slow mornings and people who make me laugh. Let's keep this between us.`;
 }
 
-export function voiceLockText(m: Model) {
+function voiceLockText_(m: Model) {
   const t = traits(m);
   return [
     `Voice: ${t.voiceName} — ${t.timbre}.`,
@@ -532,7 +588,7 @@ export function voiceLockText(m: Model) {
   ].join("\n");
 }
 
-export function storyboardPrompt(m: Model, aspect = "9:16") {
+function storyboardPrompt_(m: Model, aspect = "9:16") {
   const t = traits(m);
   const n = t.niche;
   return [
@@ -559,7 +615,7 @@ export const CHAIN_STEPS = [
 
 /* ------------------------------------------------------- monetization kit */
 
-export function monetizationKit(m: Model) {
+function monetizationKit_(m: Model) {
   const t = traits(m);
   const n = t.niche;
   const x = [
@@ -579,4 +635,44 @@ export function monetizationKit(m: Model) {
   ];
   const welcome = `Hey, I'm ${t.first} 💋 You're in. I post ${n.name.toLowerCase()} sets every week, and I read every message. Tell me which look you want next. (I'm a fictional AI-generated persona.)`;
   return { x, reddit, ladder, welcome };
+}
+
+/* ------------------------- gender-correct wording for every finished prompt */
+
+export function sheetPrompt(m: Model) {
+  return forGender(sheetPrompt_(m), isMale(m));
+}
+
+export function candidPrompt(m: Model) {
+  return forGender(candidPrompt_(m), isMale(m));
+}
+
+export function prosePrompt(m: Model, aspect = "3:4") {
+  return forGender(prosePrompt_(m, aspect), isMale(m));
+}
+
+export function jsonPrompt(m: Model, aspect = "3:4") {
+  return forGender(jsonPrompt_(m, aspect), isMale(m));
+}
+
+export function videoPrompt(m: Model, opts: { mode: RefMode; partner?: Model; clip?: number; aspect?: string }) {
+  return forGender(videoPrompt_(m, opts), isMale(m));
+}
+
+export function voiceScript(m: Model) {
+  return forGender(voiceScript_(m), isMale(m));
+}
+
+export function voiceLockText(m: Model) {
+  return forGender(voiceLockText_(m), isMale(m));
+}
+
+export function storyboardPrompt(m: Model, aspect = "9:16") {
+  return forGender(storyboardPrompt_(m, aspect), isMale(m));
+}
+
+export function monetizationKit(m: Model) {
+  const k = monetizationKit_(m);
+  const g = (x: string) => forGender(x, isMale(m));
+  return { x: k.x.map(g), reddit: k.reddit.map(g), ladder: k.ladder.map((r) => ({ ...r, what: g(r.what) })), welcome: g(k.welcome) };
 }

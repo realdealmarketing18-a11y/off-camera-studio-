@@ -5,6 +5,11 @@ import { VOICE_PRESETS } from "./pro";
 
 type Tts = { speak(text: string, o?: { voice?: string; rate?: number; language?: string }): Promise<unknown>; stop(): Promise<void> };
 
+function maleVoice(): SpeechSynthesisVoice | undefined {
+  const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
+  return voices.find((v) => /daniel|alex|fred|aaron|arthur|oliver|tom|david|mark|guy|male|google uk english male/i.test(v.name) && !/female/i.test(v.name));
+}
+
 function femaleVoice(): SpeechSynthesisVoice | undefined {
   const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
   return (
@@ -14,14 +19,14 @@ function femaleVoice(): SpeechSynthesisVoice | undefined {
 }
 
 /** Speak a line in the preset's timbre. Resolves when done; rejects with a plain message. */
-export async function previewVoice(voice: string, text: string): Promise<void> {
+export async function previewVoice(voice: string, text: string, male = false): Promise<void> {
   const preset = VOICE_PRESETS[voice] ?? VOICE_PRESETS.Custom;
   if (typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.pitch = preset.pitch;
+    u.pitch = male ? Math.max(0.1, preset.pitch * 0.7) : preset.pitch;
     u.rate = preset.rate;
-    const v = femaleVoice();
+    const v = male ? maleVoice() ?? femaleVoice() : femaleVoice();
     if (v) u.voice = v;
     await new Promise<void>((resolve, reject) => {
       u.onend = () => resolve();

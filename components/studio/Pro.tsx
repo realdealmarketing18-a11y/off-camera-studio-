@@ -204,7 +204,7 @@ export function PipelinePanel({
               }
               setSpeaking(true);
               try {
-                await previewVoice(model.voice, voiceScript(model));
+                await previewVoice(model.voice, voiceScript(model), model.gender === "Male");
               } catch (e) {
                 toast(e instanceof Error ? e.message : "Voice preview failed");
               } finally {

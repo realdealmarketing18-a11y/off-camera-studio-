@@ -1,6 +1,6 @@
 import builtIn from "@/src/data/higgsfieldPresets.json";
 import type { Model } from "./types";
-import { traits } from "./pro";
+import { forGender, traits } from "./pro";
 
 export const PRESET_CATEGORIES = ["AI Model Photo", "15s Mini-Commercial", "Character Sheet", "UGC Talking Clip"] as const;
 export const PRESET_ASPECTS = ["9:16", "3:4", "16:9"] as const;
@@ -61,11 +61,11 @@ export function fillPreset(p: HiggsfieldPreset, m: Model): string {
   };
   let out = p.promptTemplate.replace(/\{\{\s*(\w+)\s*\}\}/g, (all, key: string) => map[key] ?? all);
   if (!out.includes(t.age)) out = `Subject: ${t.name}, a fictional ${t.age}.\n${out}`;
-  return out;
+  return forGender(out, t.male);
 }
 
 export function fillSteps(p: HiggsfieldPreset, m: Model): string[] {
-  return p.steps.map((s) => s.replace(/\{\{\s*name\s*\}\}/g, m.name));
+  return p.steps.map((s) => forGender(s.replace(/\{\{\s*name\s*\}\}/g, m.name), m.gender === "Male"));
 }
 
 /** Check pasted JSON. Returns the clean list, or a plain-English error. */

@@ -1,7 +1,7 @@
 "use client";
 
 const STEPS = [
-  { id: 1, desktop: "01 Style", mobile: "01 Style" },
+  { id: 1, desktop: "01 Type", mobile: "01 Type" },
   { id: 2, desktop: "02 Look", mobile: "02" },
   { id: 3, desktop: "03 Face & Hair", mobile: "03" },
   { id: 4, desktop: "04 Body", mobile: "04" },
