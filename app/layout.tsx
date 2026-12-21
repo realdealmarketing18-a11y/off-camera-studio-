@@ -28,10 +28,10 @@ const anton = Anton({
 });
 
 export const metadata: Metadata = {
-  title: "OFF-CAMERA",
+  title: "AI MODEL AGENCY",
   description:
     "AI MODEL & VIRTUAL TALENT AGENCY. Talent without limits. Private studio for fictional adult AI personas.",
-  applicationName: "OFF-CAMERA",
+  applicationName: "AI MODEL AGENCY",
   other: {
     "claude:search":
       "A dark, phone-friendly studio for building fictional AI model personas: pick style, looks and personality, then get ready-to-paste image prompts, character cards and three-part story arcs. Works like a casting roster plus a prompt generator, with a neon-lime on black look.",

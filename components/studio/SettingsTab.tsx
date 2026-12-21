@@ -20,7 +20,7 @@ export function SettingsTab({
       <h1 className="display text-5xl leading-none">Settings</h1>
       <SectionBlock title="Studio" hint="Private fictional adult roster. Ages 23–38. AI-disclosed.">
         <p className="text-sm leading-6 text-[#9A9AA3]">
-          OFF-CAMERA is a private talent studio. Sign-in is handled by the host app. No custom login form is used here.
+          AI Model Agency is a private talent studio. Sign-in is handled by the host app. No custom login form is used here.
         </p>
       </SectionBlock>
       <HiggsfieldSettings toast={toast} />

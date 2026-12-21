@@ -1,4 +1,4 @@
-# OFF-CAMERA
+# AI MODEL AGENCY
 
 Private dark studio for fictional adult AI personas.
 

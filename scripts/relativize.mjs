@@ -16,6 +16,8 @@ for (const file of walk(root)) {
   let s;
   if (/\.(html|txt)$/.test(file)) {
     s = readFileSync(file, "utf8").replaceAll('"/_next/', '"./next/').replaceAll('\\"/_next/', '\\"./next/');
+    // App icons (app/icon.svg, app/apple-icon.png) are linked from "/" too.
+    for (const icon of ["icon.svg", "apple-icon.png"]) s = s.replaceAll(`"/${icon}`, `"./${icon}`).replaceAll(`\\"/${icon}`, `\\"./${icon}`);
   } else if (file.endsWith(".css")) {
     s = readFileSync(file, "utf8").replaceAll("url(/_next/static/media/", "url(../media/");
   } else if (file.endsWith(".js")) {

@@ -9,7 +9,7 @@ async function GET_() {
   const [models, stories] = await Promise.all([listModels(), listStories()]);
   return NextResponse.json({
     ok: true,
-    brand: "OFF-CAMERA",
+    brand: "AI MODEL AGENCY",
     models: models.length,
     stories: stories.length,
     storage: storageStatus(),

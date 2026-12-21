@@ -268,7 +268,7 @@ async function route(method: string, path: string, body: unknown): Promise<[numb
     return [200, { presets: next }];
   }
 
-  if (kind === "health") return [200, { ok: true, brand: "OFF-CAMERA" }];
+  if (kind === "health") return [200, { ok: true, brand: "AI MODEL AGENCY" }];
 
   if (kind === "models") {
     if (!id) {

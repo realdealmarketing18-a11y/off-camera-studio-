@@ -1,4 +1,4 @@
-# Putting OFF-CAMERA on Vercel
+# Putting AI Model Agency on Vercel
 
 About 10 minutes, all clicks, no code. Vercel's screens change from time to time, so a
 button name may differ slightly from what's written here.

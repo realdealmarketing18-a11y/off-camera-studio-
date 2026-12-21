@@ -94,7 +94,7 @@ export function parsePresets(text: string): { presets: HiggsfieldPreset[] } | { 
     if (ids.has(r.id as string)) return { error: `${label}: id "${r.id}" is used twice.` };
     const all = [r.title, r.promptTemplate, ...(r.steps as string[])].join("\n");
     const bad = bannedTerm(all);
-    if (bad) return { error: `${label} contains "${bad}". OFF-CAMERA only makes late-20s adult, non-explicit content.` };
+    if (bad) return { error: `${label} contains "${bad}". AI Model Agency only makes late-20s adult, non-explicit content.` };
     ids.add(r.id as string);
     out.push({
       id: r.id as string,

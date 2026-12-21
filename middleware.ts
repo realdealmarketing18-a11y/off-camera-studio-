@@ -24,7 +24,7 @@ export function middleware(request: NextRequest) {
   }
   return new NextResponse("Password required", {
     status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="OFF-CAMERA", charset="UTF-8"' },
+    headers: { "WWW-Authenticate": 'Basic realm="AI MODEL AGENCY", charset="UTF-8"' },
   });
 }
 

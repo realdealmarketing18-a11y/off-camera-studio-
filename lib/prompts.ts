@@ -230,7 +230,7 @@ export function buildCharacterCard(model: Model): string {
     "## Physical lock",
     model.customPhysicalDetails || "—",
     "",
-    "_OFF-CAMERA · fictional adult talent roster_",
+    "_AI Model Agency · fictional adult talent roster_",
   ].join("\n");
 }
 
