@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { HEATS, POVS, availablePremises, generateStory, type Heat, type Pov } from "@/lib/storyEngine";
 import type { Campaign, Model, StoryArc, StoryPart } from "@/lib/types";
+import { StoryCover } from "./StoryCover";
 import { Chip, GhostButton, SectionBlock, TextArea, TextInput, VoltButton, copyText } from "./ui";
 
 function emptyParts(): StoryArc["parts"] {
@@ -133,6 +134,11 @@ export function CampaignTab({
             </VoltButton>
           </div>
         </SectionBlock>
+        {editing.title?.trim() ? (
+          <SectionBlock title="Cover" hint="Builds itself from the title and her photo. Saves as a 4:5 image.">
+            <StoryCover story={editing} models={models} toast={toast} />
+          </SectionBlock>
+        ) : null}
         <SectionBlock title="Story details">
           <div className="space-y-3">
             <TextInput value={editing.title ?? ""} onChange={(event) => setEditing({ ...editing, title: event.target.value })} placeholder="Story title" />
@@ -234,6 +240,7 @@ export function CampaignTab({
           title={story.title}
           hint={`${story.duo ? "Duo · adult best friends / travel partners" : "Solo arc"} · ${story.draftPrice}`}
         >
+          <StoryCover story={story} models={models} toast={toast} />
           <p className="text-sm leading-6 text-[#C8C8D0]">{story.hook}</p>
           <div className="space-y-3">
             {story.parts.map((part) => (

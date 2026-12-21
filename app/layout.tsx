@@ -1,10 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Inter } from "next/font/google";
+import { Anton, Inter, Kaushan_Script } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+});
+
+const script = Kaushan_Script({
+  variable: "--font-script",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 const anton = Anton({
@@ -37,7 +43,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${anton.variable} antialiased`}>{children}</body>
+      <body className={`${inter.variable} ${anton.variable} ${script.variable} antialiased`}>{children}</body>
     </html>
   );
 }
