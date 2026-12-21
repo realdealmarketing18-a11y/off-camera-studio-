@@ -1,6 +1,8 @@
 // Mini dramas: a story arc as a 3-episode vertical video series.
 // Each episode is one 30-second clip with four timed shots, spoken lines and a cliffhanger
-// into the next. Episode 1 is the free teaser; 2 and 3 are paid.
+// into the next. Episode 1 is the free teaser: an intimate POV tease with a hook in the first
+// 3 seconds that cuts to black at the cliffhanger and sends viewers to the pinned link for Part 2.
+// Episodes 2 and 3 are paid, still suggestive; anything beyond that is made outside this app.
 // Same hard lines as every story: fictional adults, AI-disclosed, suggestive, never explicit.
 
 import { SAFE_NEG, lookOf, traits } from "./pro";
@@ -43,23 +45,54 @@ interface Shot {
  * 3 the proof (what's at stake) · 4 the confidant · 5 the plan in motion ·
  * 6 the offer, said between two characters · 7 the payoff (the doubter notices; the opening moment comes back).
  */
+/** How the teaser hides what comes next: the move that ends the shot, matched to the place. */
+function closeMove(place: string, lead: string, pos: string) {
+  const p = place.toLowerCase();
+  if (/\b(pool|patio|villa|terrace|balcony|deck|yacht)\b/.test(p)) return `${lead} slides the glass door shut behind ${pos === "his" ? "him" : "her"}, eyes still on the lens`;
+  if (/\b(hallway|hotel|room|suite|office|apartment|loft|penthouse|club|bar)\b/.test(p)) return `${lead} takes the camera by the wrist, pulls it inside and the door clicks shut`;
+  return `${lead} reaches past the lens and switches off the lamp`;
+}
+
+/** The layer that comes off in the first 3 seconds, matched to the place. */
+function coverFor(place: string, male: boolean) {
+  const p = place.toLowerCase();
+  if (/\b(gym|fitness|iron|weights|locker|studio)\b/.test(p)) return male ? "an unzipped hoodie" : "an oversized unzipped hoodie";
+  if (/\b(pool|beach|surf|sand|shore|cabana|island|resort|yacht|boat|deck)\b/.test(p)) return male ? "an open linen shirt" : "a sheer cover-up";
+  if (/\b(club|bar|party|lounge|rooftop|afterparty|festival|office|tower|firm)\b/.test(p)) return male ? "a jacket" : "a cropped jacket";
+  if (/\b(snow|ski|cabin|mountain|lodge|chalet|winter)\b/.test(p)) return male ? "a heavy knit sweater" : "an oversized knit cardigan";
+  return male ? "an open jacket" : "a loose silk robe";
+}
+
 function shotsFor(n: number, s: ReturnType<typeof dramaSource>, lead: string, partner: string | undefined, male: boolean): Shot[] {
   const pos = male ? "his" : "her";
   const f = (i: number) => s.frames[Math.min(i, s.frames.length - 1)];
   const lines = s.flirts.length ? s.flirts : ["You came.", "Don't look at me like that.", "Stay a little longer."];
   const confidant = partner ? `${partner}, ${lead}'s best friend` : "the person filming";
-  if (n === 1)
+  if (n === 1) {
+    // The free teaser: intimate, POV (the viewer is the person filming), a hook in the first 3 seconds.
+    const outfit = s.outfit ?? "the outfit from the story";
+    // Never the same garment over itself (a shirt off to reveal a shirt): fall back to a jacket.
+    const cover = (m: boolean) => {
+      const c = coverFor(s.place, m);
+      const noun = c.split(" ").pop() ?? "";
+      return outfit.toLowerCase().includes(noun) ? (m ? "a light jacket" : "a cropped jacket") : c;
+    };
+    const reveal = male
+      ? `${lead} shrugs ${cover(true)} off ${pos} shoulders, revealing ${outfit}`
+      : `${lead} lets ${cover(false)} slip off one shoulder, revealing ${outfit}`;
+    const both = partner ? `${lead} and ${partner} lean in together` : `${lead} leans in close`;
     return [
-      { at: "0–6s", moment: "1 · The fight", kind: "Cold open mid-scene, handheld medium shot, no establishing shot", action: `${s.setup} ${f(0)}.`, line: s.problem, hold: true },
-      { at: "6–14s", moment: "3 · The stakes", kind: "Slow push-in", action: `${f(1)}. No words: we read it all on ${lead}'s face.` },
-      { at: "14–22s", moment: "2 · The turn", kind: "Close-up, shallow focus", action: `${lead} makes up ${pos} mind and looks straight at ${confidant}.`, line: s.decision ? `Fine. ${s.decision}.` : lines[0], hold: true },
-      { at: "22–30s", moment: "Cliffhanger", kind: "Medium-wide, the camera stops moving", action: `It starts: ${f(2)}. Cut on the moment just before the reveal.` },
+      { at: "0–3s", moment: "Hook · the reveal", kind: "First frame is an extreme close-up, POV, the lens inches from the face, no establishing shot", action: `Eyes locked on the lens. ${reveal}.`, line: lines[0] },
+      { at: "3–12s", moment: "The pull", kind: "Slow pull-back to a POV medium close-up", action: `${s.place} opens up around ${pos === "his" ? "him" : "her"}: ${f(0)}. ${both}, a slow look up and down at the viewer, a bitten-back smile. No words yet.` },
+      { at: "12–22s", moment: "The invitation", kind: "Close-up, shallow focus, warm and slow", action: `${lead} comes right up to the lens, close enough to whisper, as if the viewer just said yes.`, line: lines[1 % lines.length], hold: true },
+      { at: "22–30s", moment: "Cut to black", kind: "Handheld POV, then the screen cuts to black on the sound", action: `${closeMove(s.place, lead, pos)}. Cut to black right there, on the moment just before anything more.` },
     ];
+  }
   if (n === 2)
     return [
-      { at: "0–7s", moment: "Pick-up", kind: "Opens exactly where Episode 1 ended, medium-wide", action: `The reveal: ${f(2)}.` },
-      { at: "7–15s", moment: "4 · The confidant", kind: "Two-shot or over-the-shoulder", action: partner ? `${lead} and ${confidant}, heads close, low voices.` : `${lead} leans in close to the person filming, voice low, like telling a secret.`, line: lines[0], hold: true },
-      { at: "15–23s", moment: "5 · The plan in motion", kind: "Tracking shot", action: `${f(3)}.`, line: lines[1 % lines.length], hold: true },
+      { at: "0–7s", moment: "Pick-up", kind: "Opens exactly where Episode 1 cut to black, medium-wide", action: `The lights come back up: ${f(2)}.` },
+      { at: "7–15s", moment: "4 · The confidant", kind: "Two-shot or over-the-shoulder", action: partner ? `${lead} and ${confidant}, heads close, low voices.` : `${lead} leans in close to the person filming, voice low, like telling a secret.`, line: s.decision ? `Fine. ${s.decision}.` : lines[0], hold: true },
+      { at: "15–23s", moment: "5 · The plan in motion", kind: "Tracking shot", action: `${f(3)}. No words needed: it is all in the look.` },
       { at: "23–30s", moment: "Cliffhanger", kind: "Hold on the reaction", action: `${f(4)}. ${lead} reads it, a slow smile, and the screen cuts to black.` },
     ];
   return [
@@ -70,7 +103,7 @@ function shotsFor(n: number, s: ReturnType<typeof dramaSource>, lead: string, pa
   ];
 }
 
-const EP_TITLES = ["The Fight", "The Plan", "The Payoff"];
+const EP_TITLES = ["The Tease", "The Plan", "The Payoff"];
 
 /** The Seedance prompt for one episode. */
 type ArcBits = Pick<StoryArc, "title" | "premiseId" | "hook" | "parts" | "place" | "outfit">;
@@ -139,7 +172,7 @@ export function episodeSubtitles(arc: ArcBits, cast: Model[], n: number): string
 
 function caption(arc: Pick<StoryArc, "title" | "hook">, n: number, s: ReturnType<typeof dramaSource>) {
   const tag = "(AI-generated · fictional adult persona)";
-  if (n === 1) return `Ep 1/3 · ${arc.title} — ${arc.hook} Episode 2 is waiting. ${tag}`;
+  if (n === 1) return `Ep 1/3 · ${arc.title} — ${arc.hook} Part 2 is in the pinned link. ${tag}`;
   if (n === 2) return `Ep 2/3 · ${arc.title} — ${s.teaser} One more episode. ${tag}`;
   return `Ep 3/3 · ${arc.title} — ${s.cliffhanger} ${tag}`;
 }
@@ -278,7 +311,7 @@ export function titleMaterial(place: string): string {
     [/\b(gym|iron|weights|fitness|locker)\b/, "brushed steel with chalk dust on the edges"],
     [/\b(club|bar|party|festival|lounge|nightclub|rooftop|afterparty)\b/, "glowing neon tubes reflecting on the surfaces around them"],
     [/\b(office|tower|firm|studio|desk)\b/, "smoked glass with city lights reflected in it"],
-    [/\b(penthouse|suite|hotel|loft|apartment|gallery|launch)\b/, "black marble with thin gold veins"],
+    [/\b(penthouse|suite|hotel|loft|apartment|gallery|launch|spa|sauna|bath\w*)\b/, "black marble with thin gold veins"],
     [/\b(kitchen|coffee|bakery|caf[eé]|morning)\b/, "warm glazed ceramic"],
     [/\b(forest|garden|vineyard|park|campfire|firepit)\b/, "carved wood with soft moss in the grooves"],
   ];
