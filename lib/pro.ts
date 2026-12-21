@@ -68,26 +68,26 @@ export const PHOTO_STYLES: PhotoStyle[] = [
   {
     id: "AI Look",
     label: "AI look",
-    hint: "The polished AI-render look: golden light, glowing skin, cinematic and picture-perfect.",
-    card: { camera: "Cinema camera look", lens: "50mm, shallow focus", light: "Golden sun through blinds", outfit: "Her niche outfit", pose: "Cinematic, mid-action" },
-    camera: "cinematic digital render look, ultra-clean 8K detail, warm amber colour grade",
-    lens: "50mm cinema lens, shallow depth of field, soft background bokeh",
-    light: "golden-hour sunlight streaming through window blinds, warm glow, soft bounce fill, glowing highlights on skin",
-    framing: "cinematic medium-wide frame, subject in sharp focus, softly blurred interior behind",
-    pose: "dynamic, mid-action, caught in a dramatic moment, expressive face",
-    finish: "flawless smooth glowing skin with a soft sheen, idealised toned definition, polished picture-perfect AI-render finish",
-    avoid: "phone-camera look, flat or harsh light, grain, noise, messy background",
-    videoCamera: "smooth cinematic glide with a slow push-in, golden light flaring gently",
-    wardrobe: (o) => o,
+    hint: "The polished AI-influencer look: glossy flawless skin, sculpted glam makeup, dramatic sunset glow.",
+    card: { camera: "Ultra-sharp 8K look", lens: "85mm, creamy bokeh", light: "Dramatic sunset backlight", outfit: "Her niche outfit + statement jewellery", pose: "Head tilt, direct gaze" },
+    camera: "ultra-sharp 8K digital look, rich saturated colour, high-end AI-influencer finish",
+    lens: "85mm portrait lens at f/1.4, creamy bokeh, background melted into soft colour",
+    light: "dramatic golden-hour or sunset backlight with a warm rim glow, soft beauty fill on the face, glowing highlights on skin",
+    framing: "waist-up to three-quarter glamour portrait, slightly low angle, subject centred and dominant",
+    pose: "head tilted, chin slightly down, sultry direct gaze into the lens, one shoulder toward camera",
+    finish: "flawless glossy skin with a high sheen, sculpted contour and highlight, full glossy lips, defined brows, voluminous glossy hair, polished picture-perfect finish",
+    avoid: "phone-camera look, flat or harsh light, grain, noise, dull colour, messy background",
+    videoCamera: "smooth cinematic glide with a slow push-in, sunset glow flaring gently behind her",
+    wardrobe: (o) => `${o}, with statement jewellery`,
     action: (a) => a,
-    scene: (s) => `${s}, bathed in warm golden light`,
+    scene: (s) => `${s}, at sunset with a glowing sky behind her`,
   },
 ];
 
 /** Step 1 of the wizard: what kind of model this is. */
 export const MODEL_KINDS = [
   { id: "realistic", label: "Realistic", hint: "A real-looking woman, shot like a real photo." },
-  { id: "ai", label: "AI look", hint: "A woman with the polished AI-render look: golden light, glowing skin, cinematic." },
+  { id: "ai", label: "AI look", hint: "A woman with the polished AI-influencer look: glossy skin, glam makeup, sunset glow." },
   { id: "male", label: "Male", hint: "A realistic adult man, shot like a real photo." },
 ] as const;
 export type ModelKind = (typeof MODEL_KINDS)[number]["id"];

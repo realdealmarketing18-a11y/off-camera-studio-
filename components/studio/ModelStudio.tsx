@@ -43,6 +43,20 @@ export interface StarterPick {
   partnerId?: string;
 }
 
+/** Outline drawing until a real male example photo exists (needs Higgsfield credits). */
+function MaleExample() {
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-end bg-gradient-to-b from-[#23232B] to-[#121216]">
+      <svg viewBox="0 0 120 150" className="h-[82%] w-auto text-[#3A3A46]" aria-hidden="true">
+        <circle cx="60" cy="38" r="20" fill="currentColor" />
+        <path d="M14 150c2-38 18-62 46-62s44 24 46 62Z" fill="currentColor" />
+        <path d="M34 98c8 6 17 9 26 9s18-3 26-9" stroke="#4A4A58" strokeWidth="2" fill="none" />
+      </svg>
+      <p className="absolute bottom-1.5 px-1 text-center text-[9px] leading-3 text-[#9A9AA3]">Real example once Higgsfield has credits</p>
+    </div>
+  );
+}
+
 /** A tappable visual card. */
 function Card({ active, onClick, children, className = "" }: { active: boolean; onClick: () => void; children: ReactNode; className?: string }) {
   return (
@@ -274,28 +288,43 @@ export function ModelStudio({
               const on = kind === item.id;
               const spec =
                 item.id === "ai"
-                  ? ["Golden sun through blinds", "Glowing, flawless skin", "Cinematic, shallow focus"]
+                  ? ["Glossy, flawless skin", "Sculpted glam makeup", "Sunset glow, ultra-sharp"]
                   : item.id === "male"
                     ? ["Adult man, 23–45", "Real photo look", "Athletic, muscular or lean"]
                     : ["Real photo look", "Natural light, true colours", "Real skin texture"];
               return (
-                <Card key={item.id} active={on} onClick={() => pickKind(item.id)} className="p-4">
-                  <div className="flex items-center gap-3">
-                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${on ? "bg-[#D4FF39] text-[#101013]" : "bg-[#1A1A20] text-[#D4FF39]"}`}>
-                      <Icon size={20} />
+                <Card key={item.id} active={on} onClick={() => pickKind(item.id)} className="flex gap-3 p-3 md:flex-col">
+                  <div className="relative aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-xl bg-[#16161B] md:w-full">
+                    {item.id === "male" ? (
+                      <MaleExample />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.id === "ai" ? "examples/ai-look.jpg" : "examples/realistic.jpg"}
+                        alt={`${item.label} example`}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    )}
+                    <span className="absolute left-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">
+                      Example
                     </span>
-                    <div className="min-w-0">
-                      <p className="text-base font-semibold leading-5">{item.label}</p>
-                      <p className="mt-0.5 text-xs leading-4 text-[#9A9AA3]">{item.hint}</p>
-                    </div>
                   </div>
-                  <ul className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+                  <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${on ? "bg-[#D4FF39] text-[#101013]" : "bg-[#1A1A20] text-[#D4FF39]"}`}>
+                      <Icon size={16} />
+                    </span>
+                    <p className="text-base font-semibold leading-5">{item.label}</p>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-4 text-[#9A9AA3]">{item.hint}</p>
+                  <ul className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
                     {spec.map((x) => (
                       <li key={x} className="rounded-full border border-[#2A2A32] px-2 py-0.5 text-[#C8C8D0]">
                         {x}
                       </li>
                     ))}
                   </ul>
+                  </div>
                 </Card>
               );
             })}
