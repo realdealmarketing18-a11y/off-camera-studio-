@@ -17,11 +17,27 @@ import {
 } from "@/lib/pro";
 import { previewVoice, stopVoice } from "@/lib/voice";
 import { emptyDraft } from "@/lib/seed";
+import { PORTRAIT_LOOKS, type PortraitLook } from "@/lib/modelLook";
+import { STORY_TEMPLATES, getStoryTemplate } from "@/lib/storyTemplates";
 import type { Model } from "@/lib/types";
 import { ChevronBar } from "./ChevronBar";
+import { checkApi } from "./HiggsfieldPanel";
+import { PortraitPicker } from "./PortraitPicker";
 import { Chip, GhostButton, SectionBlock, TextInput, VoltButton } from "./ui";
 
 type Draft = ReturnType<typeof emptyDraft>;
+
+/** The starter story picked in step 5, created when the model is saved. */
+export interface SaveResult {
+  id?: string;
+  /** Title of the starter story it created, if any. */
+  story?: string;
+}
+
+export interface StarterPick {
+  templateId: string;
+  partnerId?: string;
+}
 
 /** A tappable visual card. */
 function Card({ active, onClick, children, className = "" }: { active: boolean; onClick: () => void; children: ReactNode; className?: string }) {
@@ -117,26 +133,68 @@ function draftFromModel(model: Model | null): Draft {
 
 export function ModelStudio({
   model,
+  models,
   step,
   onStep,
   onSave,
+  onRefresh,
   toast,
   hub,
 }: {
   model: Model | null;
+  /** The whole roster, to pick a partner for a two-person starter story. */
+  models: Model[];
   step: number;
   onStep: (step: number) => void;
-  onSave: (draft: Draft, id?: string) => Promise<void>;
+  /** Resolves to the saved id and the title of a starter story it created, if any. */
+  onSave: (draft: Draft, id?: string, starter?: StarterPick) => Promise<SaveResult>;
+  /** Reloads the roster. */
+  onRefresh: () => Promise<void>;
   toast: (message: string) => void;
   /** step 6: pipeline + backed prompts */
   hub: ReactNode;
 }) {
   const [draft, setDraft] = useState<Draft>(draftFromModel(model));
   const [speaking, setSpeaking] = useState(false);
+  const [starterId, setStarterId] = useState("");
+  const [partnerId, setPartnerId] = useState("");
+  const [hfConnected, setHfConnected] = useState(false);
+  // On by default for a model with no portrait yet: Save sends her master portrait to Higgsfield.
+  const [autoPortrait, setAutoPortrait] = useState(true);
+  const [portraitLook, setPortraitLook] = useState<PortraitLook>("editorial");
+  const starter = getStoryTemplate(starterId);
+  const partners = models.filter((other) => other.id !== model?.id);
 
   useEffect(() => {
     setDraft(draftFromModel(model));
   }, [model]);
+
+  // A different model was opened: its starter pick starts empty.
+  useEffect(() => {
+    setStarterId("");
+    setPartnerId("");
+  }, [model?.id]);
+
+  useEffect(() => {
+    void checkApi().then(setHfConnected);
+  }, []);
+
+  const sendPortrait = hfConnected && autoPortrait && !draft.portraitUrl;
+
+  async function generatePortraits(modelId: string): Promise<boolean> {
+    const response = await fetch("/api/higgsfield/portrait", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ modelId, look: portraitLook }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      toast(data.error || "Higgsfield didn't take the portrait job");
+      return false;
+    }
+    await onRefresh();
+    return true;
+  }
 
   useEffect(() => () => stopVoice(), []);
 
@@ -384,7 +442,67 @@ export function ModelStudio({
               {speaking ? "Stop preview" : "Play Voice Preview"}
             </button>
           </SectionBlock>
-          <SectionBlock title="Portrait (optional)" hint="Upload her best photo — it becomes her cover and reference.">
+          <SectionBlock title="Starter story · created when you save the model">
+            <div className="flex flex-wrap gap-2">
+              <Chip label="None" active={!starter} onClick={() => setStarterId("")} />
+              {STORY_TEMPLATES.map((template) => (
+                <Chip key={template.id} label={template.title} active={starterId === template.id} onClick={() => setStarterId(template.id)} />
+              ))}
+            </div>
+            {starter ? (
+              <div className="space-y-3">
+                <p className="text-sm leading-6 text-[#C8C8D0]">{starter.summary}</p>
+                <p className="text-sm text-[#9A9AA3]">
+                  {draft.name.trim() || "This model"}: {starter.leadRole}
+                </p>
+                {starter.duo ? (
+                  <div>
+                    <p className="mb-2 text-sm text-[#9A9AA3]">Partner model: {starter.partnerRole}</p>
+                    {partners.length ? (
+                      <div className="flex flex-wrap gap-2">
+                        {partners.map((other) => (
+                          <Chip key={other.id} label={other.name} active={partnerId === other.id} onClick={() => setPartnerId(other.id)} />
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-[#FF8A8A]">Add a second model to the roster first.</p>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </SectionBlock>
+          {hfConnected ? (
+            <SectionBlock title="Portrait · made in Higgsfield">
+              <div className="flex flex-wrap gap-2">
+                {PORTRAIT_LOOKS.map((option) => (
+                  <Chip key={option.id} label={option.label} active={portraitLook === option.id} onClick={() => setPortraitLook(option.id)} />
+                ))}
+              </div>
+              <p className="text-xs leading-5 text-[#9A9AA3]">
+                {PORTRAIT_LOOKS.find((option) => option.id === portraitLook)?.note}
+                {draft.style === "Anime" && portraitLook === "candid" ? " Anime models always use the editorial format." : ""}
+              </p>
+              <label className="flex items-start gap-3 text-sm leading-6 text-[#C8C8D0]">
+                <input type="checkbox" className="mt-1.5" checked={autoPortrait} onChange={(event) => setAutoPortrait(event.target.checked)} />
+                <span>
+                  When I save, send her portrait to Higgsfield: 4 options, built from every choice above. Uses Higgsfield
+                  credits. {draft.portraitUrl ? "Skipped while a portrait is attached." : ""}
+                </span>
+              </label>
+              {model ? (
+                <GhostButton
+                  onClick={async () => {
+                    await persistDraft();
+                    if (await generatePortraits(model.id)) toast("Sent to Higgsfield · 4 portraits on the way");
+                  }}
+                >
+                  Generate 4 portraits now
+                </GhostButton>
+              ) : null}
+            </SectionBlock>
+          ) : null}
+          <SectionBlock title={hfConnected ? "Or upload a portrait" : "Portrait (optional)"} hint="Upload her best photo — it becomes her cover and reference.">
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
@@ -410,6 +528,17 @@ export function ModelStudio({
 
       {step === 6 ? hub : null}
 
+      {model?.portraitJob && step >= 5 ? (
+        <PortraitPicker
+          model={model}
+          onChanged={onRefresh}
+          onRegenerate={async () => {
+            if (await generatePortraits(model.id)) toast("Sent to Higgsfield · 4 new portraits on the way");
+          }}
+          toast={toast}
+        />
+      ) : null}
+
       <div className="sticky bottom-[calc(68px+env(safe-area-inset-bottom))] z-30 -mx-4 flex gap-2 border-t border-[#2A2A32] bg-[#0D0D10]/95 px-4 py-3 backdrop-blur lg:bottom-0 lg:mx-0 lg:rounded-xl lg:border">
         {step > 1 ? (
           <GhostButton onClick={() => void goToStep(step - 1)}>← Back</GhostButton>
@@ -424,11 +553,26 @@ export function ModelStudio({
                 onStep(5);
                 return;
               }
-              await onSave(clean(draft), model?.id);
-              toast("Model saved");
+              if (starter?.duo && !partnerId) {
+                toast("Pick a partner model for the starter story");
+                onStep(5);
+                return;
+              }
+              const result = await onSave(
+                clean(draft),
+                model?.id,
+                starter ? { templateId: starter.id, partnerId: partnerId || undefined } : undefined,
+              );
+              const busy = model?.portraitJob?.requests.some((r) => !["completed", "failed", "nsfw", "canceled"].includes(r.status));
+              const sent = sendPortrait && result.id && !busy ? await generatePortraits(result.id) : false;
+              toast(
+                ["Model saved", result.story ? `story “${result.story}” created` : "", sent ? "4 portraits generating in Higgsfield" : ""]
+                  .filter(Boolean)
+                  .join(" · "),
+              );
             }}
           >
-            Save model
+            {sendPortrait ? "Save model & generate portraits" : "Save model"}
           </VoltButton>
         )}
       </div>

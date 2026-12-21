@@ -203,7 +203,10 @@ export function CampaignTab({
                 toast("Add a story title first");
                 return;
               }
-              await onSaveStory(editing);
+              // Generated images are saved as they finish; the form's copy may be older, so it isn't sent.
+              const { renders: _renders, ...text } = editing;
+              void _renders;
+              await onSaveStory(text);
               setEditing(null);
               toast("Story arc saved");
             }}
@@ -239,7 +242,7 @@ export function CampaignTab({
         <SectionBlock
           key={story.id}
           title={story.title}
-          hint={`${story.duo ? "Duo · adult best friends / travel partners" : "Solo arc"} · ${story.draftPrice}`}
+          hint={`${story.duo ? "Duo arc" : "Solo arc"} · ${story.draftPrice}`}
         >
           <StoryCover story={story} models={models} toast={toast} onCoverChange={(url) => onSaveStory({ id: story.id, coverUrl: url })} />
           <p className="text-sm leading-6 text-[#C8C8D0]">{story.hook}</p>

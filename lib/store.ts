@@ -2,7 +2,7 @@ import { clampAge } from "./age";
 import { slugify } from "./catalog";
 import { SEED_GPU, SEED_MODELS, SEED_STORIES } from "./seed";
 import { loadStoreText, saveStoreText } from "./storage";
-import type { Campaign, GpuSettings, Model, StoryArc, StudioStore } from "./types";
+import type { Campaign, GpuSettings, Model, StoryArc, StoryRender, StudioStore } from "./types";
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -184,6 +184,19 @@ export async function updateStory(id: string, patch: Partial<StoryArc>): Promise
     store.stories[index] = next;
     await persist(store);
     return next;
+  });
+}
+
+/** Records one generated frame (by its index in the paid photo set), replacing any earlier one for that frame. */
+export async function setRender(storyId: string, render: StoryRender): Promise<StoryArc | undefined> {
+  return withLock(async () => {
+    const store = await ensureStore();
+    const story = store.stories.find((item) => item.id === storyId);
+    if (!story) return undefined;
+    story.renders = [...(story.renders ?? []).filter((item) => item.index !== render.index), render].sort((x, y) => x.index - y.index);
+    story.updatedAt = new Date().toISOString();
+    await persist(store);
+    return story;
   });
 }
 

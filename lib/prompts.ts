@@ -1,5 +1,6 @@
 import { adultAgePhrase, adultAgeShort } from "./age";
 import { resolveVal, SCENES, type ScenePreset } from "./catalog";
+import { describeModel } from "./modelLook";
 import type { AspectRatio, Model } from "./types";
 
 export function getScene(id: string): ScenePreset {
@@ -22,16 +23,9 @@ export function buildEditorialProse(
   lookLock = true,
 ): string {
   const scene = getScene(sceneId);
-  const ethnicity = resolveVal(model.ethnicity, model.customEthnicity);
-  const skin = resolveVal(model.skinTone, model.customSkinTone);
-  const hairStyle = resolveVal(model.hairStyle, model.customHairStyle);
-  const hairColor = resolveVal(model.hairColor, model.customHairColor);
-  const eyes = resolveVal(model.eyeColor, model.customEyeColor);
-  const body = resolveVal(model.bodyType, model.customBodyType);
-  const bust = resolveVal(model.bustSize, model.customBustSize);
-  const hips = resolveVal(model.hipBuild, model.customHipBuild);
   const agePhrase = adultAgePhrase(model.age, model.gender);
   const ageShort = adultAgeShort(model.age);
+  const look = describeModel(model);
   const genderNoun =
     model.gender === "Male" ? "man" : model.gender === "Trans" ? "trans woman" : model.gender === "Non-binary" ? "person" : "woman";
   const styleLead =
@@ -64,10 +58,10 @@ export function buildEditorialProse(
         ]
       : []),
     "Subject:",
-    `Clearly adult ${ageShort} fictional ${ethnicity} ${genderNoun} (${model.name} — ${agePhrase} — anchored to ${model.masterRefPath || model.portraitUrl || "master reference"}) with a noticeably ${body.toLowerCase()} frame, ${bust.toLowerCase()} bust, narrow defined waist, and ${hips.toLowerCase()} hip/glute build, captured in a dynamic, high-impact pose.`,
+    `Clearly adult ${ageShort} fictional ${genderNoun} (${model.name} — ${agePhrase} — anchored to ${model.masterRefPath || model.portraitUrl || "master reference"}), ${look.ethnicity}, with ${look.figure}, captured in a dynamic, high-impact pose.`,
     "",
     "Person · Expression:",
-    `${eyes} holding an intense, confident gaze directly toward the camera; ${model.customFaceDetails.trim() || "full glossy lips, composed magnetic expression"}. ${hairColor}, ${hairStyle} hair with fine strand details catching warm light. ${skin} skin tone with visible pores, sub-surface scattering, and ${model.customPhysicalDetails.trim() || "dewy-hydrated glow"}.`,
+    `${look.eyes[0].toUpperCase()}${look.eyes.slice(1)} holding an intense, confident gaze directly toward the camera; ${look.expression}, ${look.presence}; ${model.customFaceDetails.trim() || "full glossy lips"}. ${look.hair[0].toUpperCase()}${look.hair.slice(1)}, fine strand details catching warm light. ${look.skin[0].toUpperCase()}${look.skin.slice(1)} with visible pores, sub-surface scattering, and ${model.customPhysicalDetails.trim() || "dewy-hydrated glow"}.`,
     "",
     "Clothing · Pose:",
     `Wearing ${scene.wardrobe} (${scene.topType} in ${scene.topColor}; ${scene.bottomType} in ${scene.bottomColor}), form-fitting and sculpted to highlight the silhouette, accented by ${scene.jewelry}. Pose: ${scene.pose}. Arms: ${scene.arms}.`,

@@ -75,6 +75,8 @@ export interface Model {
   customOutfitVibe?: string;
   /** Pipeline tab gates, saved per model */
   pipeline?: PipelineState;
+  /** Master portraits being made in Higgsfield, or the options it made, to pick from. */
+  portraitJob?: PortraitJob;
   createdAt: string;
   updatedAt: string;
 }
@@ -86,6 +88,20 @@ export interface PipelineState {
   mode: "one" | "two" | "chain";
   partnerId?: string;
   clip?: number;
+}
+
+/** One generated photo frame of a story's paid set (part 3), by its position in photoSequence. */
+export interface StoryRender {
+  index: number;
+  jobId: string;
+  status: string;
+  url?: string;
+  error?: string;
+  /** "api": the hosted app, with the Higgsfield API key from Settings. "connector": the Claude page, through Claude's Higgsfield connector. */
+  source?: "api" | "connector";
+  /** Which Higgsfield model made it. */
+  model?: string;
+  startedAt?: string;
 }
 
 export interface StoryPart {
@@ -112,7 +128,7 @@ export interface StoryArc {
   /** cover photo chosen for this story (else her portrait) */
   coverUrl?: string;
   /** Higgsfield renders of the PPV frames */
-  renders?: { index: number; jobId: string; status: string; url?: string; error?: string }[];
+  renders?: StoryRender[];
   createdAt: string;
   updatedAt: string;
 }
@@ -144,3 +160,13 @@ export interface StudioStore {
 }
 
 export type ModelDraft = Omit<Model, "id" | "locked" | "createdAt" | "updatedAt">;
+
+/** One portrait run in Higgsfield: one or more requests that together make the options to pick from. */
+export interface PortraitJob {
+  requests: { id: string; status: string; error?: string }[];
+  /** Finished options, copied into the studio's own storage. */
+  urls: string[];
+  model: string;
+  prompt: string;
+  startedAt: string;
+}

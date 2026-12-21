@@ -233,6 +233,10 @@ async function route(method: string, path: string, body: unknown): Promise<[numb
   const [kind, id, extra] = parts;
   const input = (body ?? {}) as Record<string, unknown>;
 
+  if (kind === "higgsfield") {
+    return [501, { error: "On this iPhone page, Higgsfield runs through your Claude connector, so no API key is needed here. The key in Settings is for the Vercel site." }];
+  }
+
   if (kind === "upload" && method === "POST") {
     const file = (body as FormData).get("file");
     if (!(file instanceof File)) return [400, { error: "Missing file" }];

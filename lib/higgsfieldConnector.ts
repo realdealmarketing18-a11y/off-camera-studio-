@@ -5,9 +5,7 @@
 // Only the iPhone / Claude build has this. On the Vercel build `available()` is
 // false and the app offers "Copy prompt" for pasting into higgsfield.ai instead.
 
-import { resolveVal } from "./catalog";
-import { adultAgeShort } from "./age";
-import type { Model } from "./types";
+import type { StoryRender } from "./types";
 
 const SERVER = "Higgsfield";
 
@@ -89,13 +87,7 @@ function firstUrl(data: unknown): string | undefined {
   return undefined;
 }
 
-export interface RenderJob {
-  index: number;
-  jobId: string;
-  status: string;
-  url?: string;
-  error?: string;
-}
+export type RenderJob = StoryRender;
 
 /** Submit one image per prompt (max 12). Spends credits. */
 export async function submit(prompts: string[]): Promise<RenderJob[]> {
@@ -113,6 +105,8 @@ export async function submit(prompts: string[]): Promise<RenderJob[]> {
       jobId: String(j.job_id ?? j.id ?? ""),
       status: String(j.status ?? "queued"),
       error: typeof j.error === "string" ? j.error : undefined,
+      source: "connector" as const,
+      startedAt: new Date().toISOString(),
     }))
     .filter((j) => j.jobId);
   if (!jobs.length) {
@@ -143,28 +137,4 @@ export async function wait(jobs: RenderJob[]): Promise<{ jobs: RenderJob[]; done
   });
   const done = data?.all_terminal ?? next.every((j) => DONE.test(j.status));
   return { jobs: next, done, again: Math.min(10, Math.max(1, Number(data?.poll_after_seconds ?? 2))) };
-}
-
-/** Text prompt for one story frame, built from her look. Suggestive, never explicit. */
-export function framePrompt(model: Model | undefined, frame: string) {
-  const beat = frame.replace(/^Frame \d+ · /, "");
-  if (!model) return `${beat}. Fictional adult woman, photorealistic editorial photo, tasteful and suggestive, no nudity, no text or logos.`;
-  const look = [
-    `${adultAgeShort(model.age)} ${resolveVal(model.ethnicity, model.customEthnicity)} woman`,
-    `${resolveVal(model.hairColor, model.customHairColor)} ${resolveVal(model.hairStyle, model.customHairStyle)} hair`,
-    `${resolveVal(model.eyeColor, model.customEyeColor)}`,
-    `${resolveVal(model.bodyType, model.customBodyType).toLowerCase()} figure`,
-    model.customFaceDetails.trim(),
-    model.customPhysicalDetails.trim(),
-  ]
-    .filter(Boolean)
-    .join(", ");
-  const anime = model.style === "Anime";
-  return [
-    anime ? "High-detail anime illustration." : "Hyper-photorealistic editorial photo, full-frame camera, 85mm, shallow depth of field, natural skin texture.",
-    `Scene: ${beat}.`,
-    `Her: ${model.name}, a fictional clearly adult ${look}. Keep her face and hair consistent with her character.`,
-    "Mood: flirty, confident, looking at camera. Tasteful and suggestive, fully clothed or in lingerie-style fashion, no nudity, nothing explicit.",
-    "Avoid: text, logos, watermarks, teen or youthful features, school uniforms, extra fingers.",
-  ].join(" ");
 }
