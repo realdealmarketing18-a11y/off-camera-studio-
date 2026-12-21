@@ -90,6 +90,10 @@ export interface StoryArc {
   hook: string;
   draftPrice: string;
   parts: [StoryPart, StoryPart, StoryPart];
+  /** set when the Story Engine wrote it */
+  premiseId?: string;
+  heat?: string;
+  pov?: string;
   createdAt: string;
   updatedAt: string;
 }
