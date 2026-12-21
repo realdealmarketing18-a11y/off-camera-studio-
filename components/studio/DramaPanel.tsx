@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import * as hf from "@/lib/higgsfieldConnector";
-import { DRAMA_EPISODES, DRAMA_SECONDS, buildDrama, keyframeBlock, keyframePrompts, posterPrompt, shotList, storyboard, titleMaterial } from "@/lib/miniDrama";
+import { DRAMA_EPISODES, DRAMA_SECONDS, TEASER_SECONDS, buildDrama, keyframeBlock, keyframePrompts, posterPrompt, shotList, storyboard, teaserClipPrompts, titleMaterial } from "@/lib/miniDrama";
 import { sheetPrompt } from "@/lib/pro";
 import { dramaSource } from "@/lib/storyEngine";
 import type { DramaEpisode, MiniDrama, Model, StoryArc, StoryRender } from "@/lib/types";
+import { PosterView } from "./PosterView";
 import { Storyboard } from "./Storyboard";
 import { copyText } from "./ui";
 
@@ -40,6 +41,8 @@ export function DramaPanel({
   const [showPlan, setShowPlan] = useState<number | null>(null);
   const [confirmKeys, setConfirmKeys] = useState<number | null>(null);
   const [confirmPoster, setConfirmPoster] = useState(false);
+  /** Price of both poster teaser clips, once asked; set means "waiting for Yes". */
+  const [confirmTeasers, setConfirmTeasers] = useState<number | null>(null);
 
   const cast = story.modelIds.map((id) => models.find((m) => m.id === id)).filter((m): m is Model => Boolean(m));
   useEffect(() => setDrama(story.drama), [story.drama]);
@@ -166,6 +169,65 @@ export function DramaPanel({
       setProblem(hf.explain(error));
     } finally {
       setBusy("");
+    }
+  }
+
+  // Poster teaser clips: 5-second loops for the corner photos, face locked to the character sheets.
+  const teaserOptions = (prompt: string) => ({ prompt, refs: readyRefs, duration: TEASER_SECONDS, resolution: "720p" as const });
+  const teaserPrompts = () => teaserClipPrompts(story, cast, readyRefs.length > 0);
+
+  async function priceTeasers() {
+    setProblem("");
+    setBusy("Pricing the teaser clips…");
+    try {
+      const p = teaserPrompts();
+      const [a, b] = await Promise.all([hf.estimateVideo(teaserOptions(p.next)), hf.estimateVideo(teaserOptions(p.locked))]);
+      setConfirmTeasers(a + b);
+    } catch (error) {
+      setProblem(hf.explain(error));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function makeTeasers() {
+    if (!drama) return;
+    setConfirmTeasers(null);
+    setProblem("");
+    setBusy("Sending the teaser clips to Higgsfield…");
+    try {
+      const p = teaserPrompts();
+      let current = drama;
+      const next = await hf.submitVideo(teaserOptions(p.next), 0);
+      const locked = await hf.submitVideo(teaserOptions(p.locked), 1);
+      current = { ...current, teasers: { next, locked } };
+      await save(current);
+      for (const slot of ["next", "locked"] as const) {
+        const start = current.teasers?.[slot];
+        if (!start) continue;
+        await poll(start, async (job) => {
+          current = { ...current, teasers: { ...(current.teasers ?? {}), [slot]: job } };
+          await save(current);
+        }, slot === "next" ? "Teaser clip 1" : "Teaser clip 2");
+      }
+      toast(current.teasers?.next?.url && current.teasers?.locked?.url ? "Teaser clips are on the poster" : "Still rendering — tap Check clips in a minute");
+    } catch (error) {
+      setProblem(hf.explain(error));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function checkTeasers() {
+    const jobs = (["next", "locked"] as const).map((slot) => drama?.teasers?.[slot]).filter((j): j is StoryRender => Boolean(j && pending(j)));
+    if (!drama || !jobs.length) return;
+    try {
+      const step = await hf.wait(jobs);
+      const byId = new Map(step.jobs.map((j) => [j.jobId, j]));
+      const t = drama.teasers ?? {};
+      await save({ ...drama, teasers: { next: t.next && (byId.get(t.next.jobId) ?? t.next), locked: t.locked && (byId.get(t.locked.jobId) ?? t.locked) } });
+    } catch (error) {
+      setProblem(hf.explain(error));
     }
   }
 
@@ -324,8 +386,7 @@ export function DramaPanel({
             <p className="text-xs font-semibold text-white">Poster · 3D title in {titleMaterial(dramaSource(story, cast).place).split(/ (?:with|reflecting) /)[0]}</p>
             {drama.poster?.url ? (
               <div className="space-y-1">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={drama.poster.url} alt="Drama poster" className="aspect-[9/16] w-full max-w-[200px] rounded-lg object-cover" />
+                <PosterView src={drama.poster.url} teasers={drama.teasers} alt="Drama poster" className="w-full max-w-[200px] rounded-lg" />
                 <div className="flex flex-wrap gap-3 text-xs">
                   <a href={drama.poster.url} target="_blank" rel="noreferrer" className="text-[#D4FF39] underline">
                     Open / save poster
@@ -380,6 +441,52 @@ export function DramaPanel({
                   </button>
                 )
               ) : null}
+            </div>
+
+            <div className="space-y-1 border-t border-[#2A2A32] pt-2" data-testid="teaser-clips">
+              <p className="text-xs font-semibold text-white">Teaser clips · {TEASER_SECONDS}s loops in the poster corners</p>
+              {(["next", "locked"] as const).map((slot) => {
+                const job = drama.teasers?.[slot];
+                const state = job?.url ? "Ready, playing on the poster" : job && pending(job) ? "Making…" : job ? `Failed${job.error ? `: ${job.error}` : ""}` : "Not made yet, the photo shows";
+                return (
+                  <p key={slot} className="text-[11px] text-[#9A9AA3]">
+                    {slot === "next" ? "Next episode (Episode 2)" : "Finale · locked (Episode 3, blurred)"}: {state}
+                  </p>
+                );
+              })}
+              <div className="flex flex-wrap gap-3 text-xs">
+                <button
+                  type="button"
+                  className="text-[#9A9AA3] underline"
+                  onClick={async () => {
+                    const p = teaserPrompts();
+                    await copyText(`EP 2 · NEXT\n${p.next}\n\nEP 3 · LOCKED\n${p.locked}`);
+                    toast("Teaser clip prompts copied");
+                  }}
+                >
+                  Copy clip prompts
+                </button>
+                {connector ? (
+                  (["next", "locked"] as const).some((slot) => drama.teasers?.[slot] && pending(drama.teasers[slot])) ? (
+                    <button type="button" className="text-[#D4FF39] underline" onClick={() => void checkTeasers()}>
+                      Check clips
+                    </button>
+                  ) : confirmTeasers !== null ? (
+                    <>
+                      <button type="button" className="rounded-full bg-[#D4FF39] px-3 py-1 font-semibold text-black" disabled={Boolean(busy)} onClick={() => void makeTeasers()}>
+                        Yes, {confirmTeasers} credits
+                      </button>
+                      <button type="button" className="text-[#9A9AA3] underline" onClick={() => setConfirmTeasers(null)}>
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="text-[#D4FF39] underline disabled:opacity-40" disabled={Boolean(busy)} onClick={() => void priceTeasers()}>
+                      {drama.teasers?.next?.url ? "Make clips again" : "Make teaser clips"}
+                    </button>
+                  )
+                ) : null}
+              </div>
             </div>
           </div>
 

@@ -349,6 +349,36 @@ export function keyframePrompts(arc: ArcBits, cast: Model[], n: number, hasSheet
   );
 }
 
+/** Seconds in each poster teaser clip. */
+export const TEASER_SECONDS = 5;
+
+/**
+ * Two short looping clips for the poster's corner photos: "EP 2 · NEXT" (the moment the plan is made)
+ * and "EP 3 · LOCKED" (the payoff, shown blurred behind a lock). Both stay suggestive, outfit on.
+ */
+export function teaserClipPrompts(arc: ArcBits, cast: Model[], hasSheet: boolean): { next: string; locked: string } {
+  const t = traits(cast[0]);
+  const clip = (n: number, pick: (shots: Planned["shots"]) => Planned["shots"][number], camera: string, mood: (male: boolean) => string) => {
+    const p = plan(arc, cast, n);
+    const s = pick(p.shots);
+    return [
+      `${TEASER_SECONDS}-second seamless looping clip, vertical 9:16, for a drama poster's corner preview. One continuous take, no cuts, no transitions; the last frame flows back into the first.`,
+      `Moment (Episode ${n}): ${s.records.replace(/([.!?]')\./g, "$1")}`,
+      `Camera: ${camera}, a slow, small push-in. ${mood(p.male)}`,
+      `Light: ${s.light}.`,
+      `${hasSheet ? "Face: identical to the attached character sheet. " : ""}${p.name}: ${p.face}. Wardrobe: ${p.wardrobe}. Location: ${p.place}.`,
+      `Look: ${t.style.camera}; ${t.style.lens}. Skin: ${t.style.finish}.`,
+      `No dialogue, no text on screen. ${p.name} is a fictional adult (AI-generated). Tasteful and suggestive, never explicit; the outfit stays on.`,
+      `Negative: ${t.style.avoid}, extra fingers, warped face, ${SAFE_NEG}.`,
+    ].join("\n");
+  };
+  return {
+    // The plan in motion (Episode 2's third shot) and Episode 3's pick-up on the cliffhanger: both are this story's own moments.
+    next: clip(2, (shots) => shots[Math.min(2, shots.length - 1)], "medium close-up at eye level", () => "A knowing glance to the lens, as if the plan was the viewer's idea."),
+    locked: clip(3, (shots) => shots[0], "close-up", (male) => `Slower and closer; ${male ? "he" : "she"} holds eye contact, then looks away with a smile.`),
+  };
+}
+
 /** The block added to the video prompt when the episode's keyframes are attached. */
 export function keyframeBlock(firstSlot: number, count: number): string {
   return [
@@ -379,13 +409,14 @@ export function titleMaterial(place: string): string {
 }
 
 /** A vertical movie poster for the drama: the scene, a big 3D title made of the setting's material, one tagline. */
-export function posterPrompt(arc: ArcBits & { hook: string }, cast: Model[], hasSheet: boolean): string {
+export function posterPrompt(arc: ArcBits & { hook: string; tagline?: string }, cast: Model[], hasSheet: boolean): string {
   const lead = cast[0];
   const t = traits(lead);
   const s = dramaSource(arc, cast);
   const name = first(lead);
   const partner = cast[1];
-  const tagline = spoken(s.teaser || arc.hook).replace(/^"|"$/g, "");
+  // The story's setup line, never the Fanvue caption: "on the wall" means nothing on a poster.
+  const tagline = spoken(arc.tagline || arc.hook).replace(/^"|"$/g, "");
   return [
     "Vertical 9:16 movie poster for a short drama, photoreal.",
     `Scene: ${s.place}. ${name} in the foreground, waist-up, looking straight into the lens with a knowing half-smile; ${s.frames[0] ? `${s.frames[0].toLowerCase()}.` : ""}`,

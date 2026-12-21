@@ -731,8 +731,8 @@ export function generateStory(options: StoryOptions): Partial<StoryArc> & { prem
     pov,
     place,
     outfit,
-    // Duo stories skip titles written for one person: she/her, or "{first} Picks / Doesn't".
-    title: fill(pick(duo ? premise.titles.filter((t) => !/\b(she|her)\b|\{first\} (Always )?(\w+s|Doesn't)\b/i.test(t)) : premise.titles, rand)),
+    // Duo stories skip titles written for one person: she/her, "{first} Picks / Doesn't", or one person losing a bet.
+    title: fill(pick(duo ? premise.titles.filter((t) => !/\b(she|her)\b|\{first\} (Always )?(\w+s|Doesn't)\b|Lost on Purpose/i.test(t)) : premise.titles, rand)),
     hook: fill(pick(premise.hooks, rand)),
     modelIds: models.map((m) => m.id),
     duo,

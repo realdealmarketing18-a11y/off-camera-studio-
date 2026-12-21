@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Model, StoryArc } from "@/lib/types";
+import { PosterView } from "./PosterView";
 
 const W = 1080;
 const H = 1350; // 4:5 — fits X, Fanvue and Instagram feeds
@@ -190,7 +191,8 @@ export function StoryCover({
   useEffect(() => {
     let live = true;
     setReady(false);
-    if (ref.current && title && !posterCover) renderCover(ref.current, title, portraits, font).then(() => live && setReady(true));
+    if (posterCover) setReady(true);
+    else if (ref.current && title) renderCover(ref.current, title, portraits, font).then(() => live && setReady(true));
     return () => {
       live = false;
     };
@@ -244,13 +246,12 @@ export function StoryCover({
 
   return (
     <div className="space-y-2">
-      {posterCover ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+      {posterCover && story.coverUrl ? (
+        <PosterView
           src={story.coverUrl}
+          teasers={story.drama?.teasers}
           alt={`Story cover: ${title}`}
-          onLoad={() => setReady(true)}
-          className="block aspect-[9/16] w-full max-w-[360px] rounded-xl border border-[#2A2A32] bg-[#0D0D10] object-cover"
+          className="block w-full max-w-[360px] rounded-xl border border-[#2A2A32] bg-[#0D0D10]"
         />
       ) : null}
       <canvas
@@ -290,8 +291,8 @@ export function StoryCover({
           </label>
         ) : null}
         {onCoverChange && story.coverUrl ? (
-          <button type="button" className="text-xs text-[#9A9AA3] underline" onClick={() => onCoverChange("")}>
-            {posterCover ? "Back to the photo cover" : "Back to her portrait"}
+          <button type="button" className="text-xs text-[#9A9AA3] underline" onClick={() => onCoverChange(posterCover && story.sceneUrl ? story.sceneUrl : "")}>
+            {posterCover && story.sceneUrl ? "Back to the photo cover" : "Back to her portrait"}
           </button>
         ) : null}
         {lead ? <span className="text-xs text-[#9A9AA3]">{lead.name.split(" ")[0]}&apos;s font · {font.name}</span> : null}

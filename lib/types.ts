@@ -142,6 +142,8 @@ export interface MiniDrama {
   resolution: "720p" | "1080p";
   /** The drama's poster (Nano Banana Pro): scene, 3D title, tagline. */
   poster?: StoryRender;
+  /** Short looping clips for the poster's corner photos: next = Episode 2, locked = Episode 3 (shown blurred). */
+  teasers?: { next?: StoryRender; locked?: StoryRender };
   /** Higgsfield character-sheet image job per model id, used as the face reference. */
   sheets?: Record<string, StoryRender>;
   createdAt: string;
@@ -162,6 +164,8 @@ export interface StoryArc {
   /** where the story happens and what the lead wears (Story Engine) */
   place?: string;
   outfit?: string;
+  /** One plain line under the poster title that sets the story up (else the hook). */
+  tagline?: string;
   /** cover photo chosen for this story (else her portrait) */
   coverUrl?: string;
   /** The scene photo the storyboard frames its shots from, when the cover is a poster. */
