@@ -48,3 +48,4 @@ next-env.d.ts
 # phone build scratch
 /.phone-build-aside
 /data/secret-*.json
+.tmp-gym/

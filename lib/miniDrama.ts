@@ -49,6 +49,7 @@ interface Shot {
 function closeMove(place: string, lead: string, pos: string) {
   const p = place.toLowerCase();
   if (/\b(pool|patio|villa|terrace|balcony|deck|yacht)\b/.test(p)) return `${lead} slides the glass door shut behind ${pos === "his" ? "him" : "her"}, eyes still on the lens`;
+  if (/\b(gym|fitness|studio|weights|weightlifting|locker)\b/.test(p)) return `${lead} hits the light switch by the door and the gym goes dark, one bank of lights at a time`;
   if (/\b(hallway|hotel|room|suite|office|apartment|loft|penthouse|club|bar)\b/.test(p)) return `${lead} takes the camera by the wrist, pulls it inside and the door clicks shut`;
   return `${lead} reaches past the lens and switches off the lamp`;
 }
@@ -115,8 +116,8 @@ export function episodePrompt(arc: ArcBits, cast: Model[], n: number, seconds = 
   const name = first(lead);
   const shots = shotsFor(n, s, name, cast[1] ? first(cast[1]) : undefined, cast[0].gender === "Male");
   const refs = cast.map((m, i) => `<<<image_${i + 1}>>> → ${first(m)}'s character sheet (face, hair and build reference)`);
-  // The lead wears the story's outfit when the Story Engine picked one; a partner wears her or his own look.
-  const people = cast.map((m, i) => `${first(m)} — ${lookOf(m)}; wearing ${i === 0 && s.outfit ? s.outfit : traits(m).outfit}.`);
+  // The story's outfit when the Story Engine picked one: a duo wears it as a matching set.
+  const people = cast.map((m, i) => `${first(m)} — ${lookOf(m)}; wearing ${s.outfit ? (i === 0 ? s.outfit : `the matching ${s.outfit.replace(/^(an?|the)\s+/i, "")}`) : traits(m).outfit}.`);
   // Realistic: the light is the story location's own real light, not the model's usual niche light.
   const light =
     t.style.id === "Realistic Editorial"

@@ -81,16 +81,41 @@ function Sketch({ shot, duo }: { shot: PlannedShot; duo: boolean }) {
 const ZOOM: Record<Size, number> = { ECU: 2.6, CU: 1.75, MCU: 1.3, MS: 1, WIDE: 1 };
 
 /** The model's own photo, cropped to the shot's framing, until a keyframe for that shot is rendered. */
-function PhotoFrame({ shot, photos }: { shot: PlannedShot; photos: string[] }) {
+type Face = { x: number; y: number };
+
+function PhotoFrame({ shot, photos, cover, faces }: { shot: PlannedShot; photos: string[]; cover?: string; faces?: Face[] }) {
   const size = sizeOf(shot.camera);
-  const shown = size === "ECU" ? photos.slice(0, 1) : photos;
   const black = /black/i.test(shot.moment);
+  // A cover with known face positions: every shot comes from it, close-ups zoomed on each face.
+  if (cover && faces?.length) {
+    const close = size === "ECU" || size === "CU";
+    const crops: (Face | null)[] = !close ? [null] : size === "ECU" ? [faces[0]] : faces;
+    return (
+      <div className="flex h-full w-full">
+        {crops.map((face, i) => (
+          <div key={i} className="relative h-full flex-1 overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={cover}
+              alt=""
+              className="h-full w-full object-cover"
+              style={face ? { objectPosition: `${face.x}% ${face.y}%`, transform: `scale(${size === "ECU" ? 3 : 2.4})`, transformOrigin: `${face.x}% ${face.y}%` } : undefined}
+            />
+          </div>
+        ))}
+        {black ? <div className="absolute inset-y-0 right-0 flex w-1/2 items-center justify-center bg-black text-[10px] tracking-[0.2em] text-[#9A9AA3]">CUT</div> : null}
+      </div>
+    );
+  }
+  // The story's own cover photo (already the right scene and outfit) for the wider shots; faces for close-ups.
+  const wide = size === "MS" || size === "WIDE" || size === "MCU";
+  const shown = cover && (wide || !photos.length) ? [cover] : size === "ECU" ? photos.slice(0, 1) : photos;
   return (
     <div className="flex h-full w-full">
       {shown.map((src, i) => (
         <div key={i} className="relative h-full flex-1 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt="" className="h-full w-full object-cover" style={{ transform: `scale(${ZOOM[size]})`, transformOrigin: "52% 22%" }} />
+          <img src={src} alt="" className="h-full w-full object-cover" style={{ transform: `scale(${src === cover ? 1 : ZOOM[size]})`, transformOrigin: "52% 22%" }} />
         </div>
       ))}
       {black ? (
@@ -107,6 +132,8 @@ export function Storyboard({
   wardrobe,
   place,
   photos = [],
+  cover,
+  faces,
 }: {
   shots: PlannedShot[];
   keyframes?: StoryRender[];
@@ -115,6 +142,10 @@ export function Storyboard({
   place: string;
   /** The cast's own portraits, lead first: shown cropped to each shot until keyframes are rendered. */
   photos?: string[];
+  /** The story's cover photo, used for the wider shots when there is one. */
+  cover?: string;
+  /** Face positions in the cover, lead first, so close-ups can be cut from it. */
+  faces?: Face[];
 }) {
   const frame = (i: number) => keyframes?.find((k) => k.index === i && k.url);
   return (
@@ -122,8 +153,8 @@ export function Storyboard({
       <p className="text-[11px] leading-4 text-[#9A9AA3]">
         {place} · wardrobe in every shot: {wardrobe}
       </p>
-      {photos.length && !keyframes?.some((k) => k.url) ? (
-        <p className="text-[11px] leading-4 text-[#9A9AA3]">Showing the model&apos;s own photo, framed for each shot. Render keyframes to see the real scene, outfit and light.</p>
+      {(photos.length || cover) && !keyframes?.some((k) => k.url) ? (
+        <p className="text-[11px] leading-4 text-[#9A9AA3]">Showing your photos, framed for each shot. Render keyframes to see the real scene, outfit and light.</p>
       ) : null}
       <div className="grid grid-cols-2 gap-2">
         {shots.map((shot, i) => {
@@ -134,8 +165,8 @@ export function Storyboard({
                 {key?.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={key.url} alt={`Shot ${shot.n}`} className="h-full w-full object-cover" />
-                ) : photos.length ? (
-                  <PhotoFrame shot={shot} photos={photos} />
+                ) : photos.length || cover ? (
+                  <PhotoFrame shot={shot} photos={photos} cover={cover} faces={faces} />
                 ) : (
                   <Sketch shot={shot} duo={duo} />
                 )}
