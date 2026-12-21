@@ -162,7 +162,7 @@ export function CampaignTab({
         <SectionBlock
           key={story.id}
           title={story.title}
-          hint={`${story.duo ? "Duo · adult best friends / travel partners" : "Solo arc"} · ${story.draftPrice}`}
+          hint={`${story.duo ? "Duo arc" : "Solo arc"} · ${story.draftPrice}`}
         >
           <p className="text-sm leading-6 text-[#C8C8D0]">{story.hook}</p>
           <div className="space-y-3">

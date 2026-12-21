@@ -27,7 +27,8 @@ portraits in Vercel Blob (`lib/storage.ts`), and the studio sits behind `STUDIO_
 - Adult ages 23–38
 - Prompts use “Late 20s adult woman” or “Early 30s adult woman”
 - AI-disclosed
-- Duo arcs for Marnie Harrow and Leona Halden are adult best friends / travel partners
+- Duo arcs for Marnie Harrow and Leona Halden are adult best friends / travel partners, except the
+  romance arc "After the Workout": a kiss, nothing more explicit. Any other romance arc for them is a new decision.
 - Sign-in: on Vercel, a browser password prompt (`STUDIO_PASSWORD`). No custom login form.
 
 ## iPhone version (Claude page)
