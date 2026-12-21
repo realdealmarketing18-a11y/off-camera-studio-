@@ -1,0 +1,148 @@
+{
+ "language_code": "en",
+ "text": "Phone off, door locked, you're the only notification I want. The masseuse cancelled. Any volunteers? Phone off, door locked.",
+ "words": [
+  {
+   "text": "Phone",
+   "start": 0.0,
+   "end": 0.82,
+   "type": "word",
+   "p": 0.468
+  },
+  {
+   "text": "off,",
+   "start": 0.82,
+   "end": 1.22,
+   "type": "word",
+   "p": 0.911
+  },
+  {
+   "text": "door",
+   "start": 1.28,
+   "end": 1.5,
+   "type": "word",
+   "p": 0.985
+  },
+  {
+   "text": "locked,",
+   "start": 1.5,
+   "end": 1.88,
+   "type": "word",
+   "p": 0.997
+  },
+  {
+   "text": "you're",
+   "start": 2.08,
+   "end": 2.18,
+   "type": "word",
+   "p": 0.953
+  },
+  {
+   "text": "the",
+   "start": 2.18,
+   "end": 2.32,
+   "type": "word",
+   "p": 0.998
+  },
+  {
+   "text": "only",
+   "start": 2.32,
+   "end": 2.54,
+   "type": "word",
+   "p": 0.996
+  },
+  {
+   "text": "notification",
+   "start": 2.54,
+   "end": 3.1,
+   "type": "word",
+   "p": 0.994
+  },
+  {
+   "text": "I",
+   "start": 3.1,
+   "end": 3.36,
+   "type": "word",
+   "p": 0.985
+  },
+  {
+   "text": "want.",
+   "start": 3.36,
+   "end": 4.0,
+   "type": "word",
+   "p": 0.999
+  },
+  {
+   "text": "The",
+   "start": 15.02,
+   "end": 15.26,
+   "type": "word",
+   "p": 0.732
+  },
+  {
+   "text": "masseuse",
+   "start": 15.26,
+   "end": 16.12,
+   "type": "word",
+   "p": 0.926
+  },
+  {
+   "text": "cancelled.",
+   "start": 16.12,
+   "end": 17.08,
+   "type": "word",
+   "p": 0.705
+  },
+  {
+   "text": "Any",
+   "start": 18.32,
+   "end": 19.14,
+   "type": "word",
+   "p": 0.99
+  },
+  {
+   "text": "volunteers?",
+   "start": 19.14,
+   "end": 20.4,
+   "type": "word",
+   "p": 0.94
+  },
+  {
+   "text": "Phone",
+   "start": 30.76,
+   "end": 30.9,
+   "type": "word",
+   "p": 0.0
+  },
+  {
+   "text": "off,",
+   "start": 30.9,
+   "end": 30.92,
+   "type": "word",
+   "p": 0.0
+  },
+  {
+   "text": "door",
+   "start": 31.04,
+   "end": 31.04,
+   "type": "word",
+   "p": 0.001
+  },
+  {
+   "text": "locked.",
+   "start": 31.04,
+   "end": 31.04,
+   "type": "word",
+   "p": 0.009
+  }
+ ],
+ "source": "spa-saylor-ep1.mp4",
+ "source_identity": {
+  "path": "/home/user/off-camera-studio-/public/stories/episodes/spa-saylor-ep1.mp4",
+  "size": 8086298,
+  "mtime_ns": 1797892034007200220
+ },
+ "model": "faster-whisper medium int8",
+ "timeline": "video",
+ "audio_offset": 0.0
+}

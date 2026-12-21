@@ -1,0 +1,127 @@
+{
+ "language_code": "en",
+ "text": "Your 5 p.m. is here. I'm so relaxed, I might say something I shouldn't. You",
+ "words": [
+  {
+   "text": "Your",
+   "start": 1.08,
+   "end": 1.8,
+   "type": "word",
+   "p": 0.461
+  },
+  {
+   "text": "5",
+   "start": 1.8,
+   "end": 2.2,
+   "type": "word",
+   "p": 0.755
+  },
+  {
+   "text": "p",
+   "start": 2.2,
+   "end": 2.4,
+   "type": "word",
+   "p": 0.457
+  },
+  {
+   "text": ".m.",
+   "start": 2.4,
+   "end": 2.52,
+   "type": "word",
+   "p": 0.998
+  },
+  {
+   "text": "is",
+   "start": 2.56,
+   "end": 2.7,
+   "type": "word",
+   "p": 0.953
+  },
+  {
+   "text": "here.",
+   "start": 2.7,
+   "end": 3.06,
+   "type": "word",
+   "p": 0.999
+  },
+  {
+   "text": "I'm",
+   "start": 8.08,
+   "end": 8.38,
+   "type": "word",
+   "p": 0.981
+  },
+  {
+   "text": "so",
+   "start": 8.38,
+   "end": 8.76,
+   "type": "word",
+   "p": 0.998
+  },
+  {
+   "text": "relaxed,",
+   "start": 8.76,
+   "end": 9.56,
+   "type": "word",
+   "p": 0.997
+  },
+  {
+   "text": "I",
+   "start": 9.94,
+   "end": 10.3,
+   "type": "word",
+   "p": 0.995
+  },
+  {
+   "text": "might",
+   "start": 10.3,
+   "end": 10.6,
+   "type": "word",
+   "p": 0.999
+  },
+  {
+   "text": "say",
+   "start": 10.6,
+   "end": 10.86,
+   "type": "word",
+   "p": 0.999
+  },
+  {
+   "text": "something",
+   "start": 10.86,
+   "end": 11.22,
+   "type": "word",
+   "p": 0.999
+  },
+  {
+   "text": "I",
+   "start": 11.22,
+   "end": 11.54,
+   "type": "word",
+   "p": 0.994
+  },
+  {
+   "text": "shouldn't.",
+   "start": 11.54,
+   "end": 12.0,
+   "type": "word",
+   "p": 1.0
+  },
+  {
+   "text": "You",
+   "start": 30.0,
+   "end": 30.22,
+   "type": "word",
+   "p": 0.042
+  }
+ ],
+ "source": "spa-saylor-ep3.mp4",
+ "source_identity": {
+  "path": "/home/user/off-camera-studio-/public/stories/episodes/spa-saylor-ep3.mp4",
+  "size": 7004156,
+  "mtime_ns": 1797892055615157164
+ },
+ "model": "faster-whisper medium int8",
+ "timeline": "video",
+ "audio_offset": 0.0
+}
