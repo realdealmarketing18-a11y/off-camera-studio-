@@ -1,0 +1,86 @@
+{
+ "duration": 11.267,
+ "segments": [
+  {
+   "i": 0,
+   "source": "ep2",
+   "src_start": 7.467,
+   "src_end": 12.267,
+   "out_start": 0.0,
+   "out_dur": 4.8,
+   "speed": 1.0,
+   "beat": "steam room"
+  },
+  {
+   "i": 1,
+   "source": "ep2",
+   "src_start": 15.0,
+   "src_end": 18.067,
+   "out_start": 4.8,
+   "out_dur": 3.067,
+   "speed": 1.0,
+   "beat": "the chaise"
+  },
+  {
+   "i": 2,
+   "source": "ep2",
+   "src_start": 23.4,
+   "src_end": 26.8,
+   "out_start": 7.867,
+   "out_dur": 3.4,
+   "speed": 1.0,
+   "beat": "the knock"
+  }
+ ],
+ "words": [
+  {
+   "text": "Fine,",
+   "src": 7.82,
+   "start": 0.353,
+   "end": 1.753,
+   "seg": 0
+  },
+  {
+   "text": "steam",
+   "src": 10.56,
+   "start": 3.093,
+   "end": 3.373,
+   "seg": 0
+  },
+  {
+   "text": "room.",
+   "src": 10.84,
+   "start": 3.373,
+   "end": 4.253,
+   "seg": 0
+  },
+  {
+   "text": "Your",
+   "src": 24.12,
+   "start": 8.587,
+   "end": 9.027,
+   "seg": 2
+  },
+  {
+   "text": "5pm",
+   "src": 24.56,
+   "start": 9.027,
+   "end": 9.307,
+   "seg": 2
+  },
+  {
+   "text": "is",
+   "src": 25.16,
+   "start": 9.627,
+   "end": 9.747,
+   "seg": 2
+  },
+  {
+   "text": "here.",
+   "src": 25.28,
+   "start": 9.747,
+   "end": 9.967,
+   "seg": 2
+  }
+ ]
+}

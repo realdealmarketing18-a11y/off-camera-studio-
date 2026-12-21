@@ -1,0 +1,63 @@
+{
+ "slug": "ai-model-agency",
+ "name": "AI MODEL AGENCY",
+ "tagline": "AI-generated · fictional adults",
+ "colors": {
+  "primary": "#0B0B0F",
+  "accent": "#D4FF39",
+  "light": "#FFFFFF",
+  "text_on_primary": "#FFFFFF",
+  "text_on_accent": "#0B0B0F",
+  "extra": {}
+ },
+ "fonts": {
+  "heading": {
+   "family": "Inter",
+   "weights": [
+    600,
+    700,
+    800
+   ],
+   "source": "google"
+  },
+  "body": {
+   "family": "Inter",
+   "weights": [
+    500,
+    600,
+    700
+   ],
+   "source": "google"
+  }
+ },
+ "logos": {},
+ "motion": "energetic",
+ "tone": {
+  "preset": "bold",
+  "label": "Bold, with humor",
+  "loudness": "loud",
+  "overshoot": true,
+  "shake": true,
+  "scene_tone": "punchy",
+  "scene_tones": [
+   "punchy",
+   "hype",
+   "parody",
+   "cinematic",
+   "deadpan"
+  ],
+  "full_scenes_max": 3,
+  "transitions": [
+   "cut",
+   "fade",
+   "whip",
+   "slide",
+   "flash"
+  ],
+  "flash_max": 3,
+  "whip_max": 6,
+  "sfx": "dense"
+ },
+ "subtitles_default": "accent",
+ "style_default": "marker"
+}

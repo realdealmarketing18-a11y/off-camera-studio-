@@ -1,0 +1,40 @@
+{
+ "sources": {
+  "ep1": {
+   "file": "/home/user/off-camera-studio-/public/stories/episodes/spa-saylor-ep1.mp4",
+   "transcript": "/home/user/off-camera-studio-/reels/edit/spa-ep1/transcripts/spa-saylor-ep1.json"
+  },
+  "pov": {
+   "file": "/home/user/off-camera-studio-/reels/edit/spa-ep1/pov-hand-example.mp4",
+   "transcript": "/home/user/off-camera-studio-/reels/edit/spa-ep1/transcripts/pov-hand-example.json"
+  }
+ },
+ "ranges": [
+  {
+   "source": "ep1",
+   "start": 0.0,
+   "end": 4.3,
+   "beat": "hook"
+  },
+  {
+   "source": "ep1",
+   "start": 14.7,
+   "end": 20.9,
+   "beat": "the invitation"
+  },
+  {
+   "source": "pov",
+   "start": 0.0,
+   "end": 4.5,
+   "beat": "she takes his hand"
+  }
+ ],
+ "fix": {
+  "Thanks": "",
+  "for": "",
+  "watching!": ""
+ },
+ "fps": 30,
+ "speed": 1.0,
+ "scale": "auto"
+}

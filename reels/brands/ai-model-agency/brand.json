@@ -1,0 +1,72 @@
+{
+ "schema": 2,
+ "slug": "ai-model-agency",
+ "name": "AI MODEL AGENCY",
+ "description": "",
+ "language": "en",
+ "colors": {
+  "primary": "#0B0B0F",
+  "accent": "#D4FF39",
+  "light": "#FFFFFF",
+  "text_on_primary": "#FFFFFF",
+  "text_on_accent": "#0B0B0F",
+  "extra": {}
+ },
+ "fonts": {
+  "heading": {
+   "family": "Inter",
+   "weights": [
+    600,
+    700,
+    800
+   ],
+   "source": "google"
+  },
+  "body": {
+   "family": "Inter",
+   "weights": [
+    500,
+    600,
+    700
+   ],
+   "source": "google"
+  }
+ },
+ "logos": {},
+ "lut": null,
+ "tagline": "AI-generated · fictional adults",
+ "guide": null,
+ "rules": "rules.md",
+ "styles": {
+  "default": "marker",
+  "allowed": [
+   "marker",
+   "brand",
+   "minimal",
+   "editorial",
+   "bold"
+  ]
+ },
+ "subtitles_default": "accent",
+ "motion": null,
+ "tone": {
+  "preset": "bold"
+ },
+ "voice": "",
+ "forbidden_imagery": [],
+ "forbidden_imagery_en": [],
+ "cta_library": null,
+ "asset_verdicts": null,
+ "approver": "Fabian",
+ "account": "creator",
+ "music_policy": "do not burn in without a commercial license; pick the track in the app when publishing",
+ "memes_policy": "normal",
+ "inserts": {},
+ "brandbook": [],
+ "fonts_found": null,
+ "examples": [],
+ "derived": [],
+ "created": "2026-12-21",
+ "updated": "2026-12-21",
+ "last_used": "2026-12-21"
+}

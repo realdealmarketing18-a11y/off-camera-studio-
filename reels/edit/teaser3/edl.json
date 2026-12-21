@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "sources": {
+  "ep3": "/home/user/off-camera-studio-/public/stories/episodes/spa-saylor-ep3.mp4"
+ },
+ "speed": 1.0,
+ "speeds": {
+  "ep3": 1.0
+ },
+ "grade": "none",
+ "ranges": [
+  {
+   "source": "ep3",
+   "start": 0.733,
+   "end": 3.4,
+   "speed": 1.0,
+   "beat": "your 5pm"
+  },
+  {
+   "source": "ep3",
+   "start": 7.9,
+   "end": 13.3,
+   "speed": 1.0,
+   "beat": "the offer, hold"
+  }
+ ],
+ "total_duration_s": 8.067
+}

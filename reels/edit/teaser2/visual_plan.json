@@ -1,0 +1,187 @@
+{
+ "schema": 1,
+ "id": "teaser2",
+ "created": "2026-12-21T23:25",
+ "duration": 11.267,
+ "segments": [
+  {
+   "id": "s01",
+   "start": 0.0,
+   "end": 8.587,
+   "text": "Fine, steam room.",
+   "cut_segs": [
+    0
+   ],
+   "main": "main shot",
+   "camera": "",
+   "graphics": "",
+   "hints": [
+    "hook: the first 1.5 s decide whether people keep watching",
+    "ending/CTA: no memes here",
+    "scene:hook - a weak start (a filler word, or > 2 s without a number or a question) -> a hook scene"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "s02",
+   "start": 8.587,
+   "end": 11.267,
+   "text": "Your 5pm is here.",
+   "cut_segs": [
+    2
+   ],
+   "main": "main shot",
+   "camera": "",
+   "graphics": "",
+   "hints": [
+    "pointing at an object -> B-roll of the object",
+    "ending/CTA: no memes here"
+   ],
+   "notes": ""
+  }
+ ],
+ "inserts": [],
+ "keep_clear": [],
+ "captions_id": "e6d4d42b9615",
+ "brand": "ai-model-agency",
+ "settings": {
+  "brand": "ai-model-agency",
+  "style": "bold",
+  "subtitles": "typewriter",
+  "subtitles_shade": null,
+  "intensity": "active",
+  "use_broll": false,
+  "use_project_footage": true,
+  "use_local_footage": true,
+  "use_generated_footage": true,
+  "use_memes": false,
+  "use_local_memes": true,
+  "broll_priority": [
+   "project",
+   "local",
+   "generated"
+  ],
+  "meme_priority": [
+   "local"
+  ],
+  "footage_dirs": [
+   "footage",
+   "broll"
+  ],
+  "memes_dirs": [
+   "memes"
+  ],
+  "generation_engines": [
+   "code"
+  ],
+  "library_dirs": [],
+  "meme_size": "m",
+  "scene_tone": "punchy",
+  "use_scenes": false,
+  "brand_tone": {
+   "label": "Bold, with humor",
+   "for": "entertainment, events, provocative and humorous content",
+   "intensity": "active",
+   "motion": "energetic",
+   "loudness": "loud",
+   "memes": {
+    "allowed": true,
+    "default": true,
+    "max": 4,
+    "size_max": "l",
+    "cutaway": true
+   },
+   "broll_default": true,
+   "transitions": [
+    "cut",
+    "fade",
+    "whip",
+    "slide",
+    "flash"
+   ],
+   "flash_max": 3,
+   "whip_max": 6,
+   "shake": true,
+   "overshoot": true,
+   "full_scenes_max": 3,
+   "scene_tones": [
+    "punchy",
+    "hype",
+    "parody",
+    "cinematic",
+    "deadpan"
+   ],
+   "scene_tone": "punchy",
+   "sfx": "dense",
+   "preset": "bold"
+  }
+ },
+ "provenance": {
+  "brand": "reel.json",
+  "style": "reel.json",
+  "subtitles": "reel.json",
+  "subtitles_shade": "defaults",
+  "intensity": "tone:bold",
+  "use_broll": "reel.json",
+  "use_project_footage": "defaults",
+  "use_local_footage": "defaults",
+  "use_generated_footage": "defaults",
+  "use_memes": "reel.json",
+  "use_local_memes": "defaults",
+  "broll_priority": "defaults",
+  "meme_priority": "defaults",
+  "footage_dirs": "defaults",
+  "memes_dirs": "defaults",
+  "generation_engines": "defaults",
+  "library_dirs": "defaults",
+  "meme_size": "tone:bold",
+  "scene_tone": "tone:bold",
+  "use_scenes": "reel.json",
+  "brand_tone": "brand:ai-model-agency"
+ },
+ "effective": {
+  "broll": false,
+  "project_footage": false,
+  "local_footage": false,
+  "generated_code": false,
+  "memes": false,
+  "local_memes": false,
+  "scenes": false,
+  "online_footage": false,
+  "generated_prompts": false,
+  "generate_now": false,
+  "online_memes": false,
+  "online_footage_providers": [],
+  "online_meme_providers": []
+ },
+ "fallback": {
+  "broll": "use_broll=false",
+  "project_footage": "off",
+  "local_footage": "off",
+  "generated_code": "off",
+  "memes": "use_memes=false",
+  "local_memes": "off",
+  "scenes": "use_scenes=false",
+  "online_footage": "off",
+  "generated_prompts": "off",
+  "generate_now": "off",
+  "online_memes": "off"
+ },
+ "budget": {
+  "label": "active",
+  "broll_per_30s": 6,
+  "memes_max": 4,
+  "coverage_max": 0.4,
+  "min_gap_s": 2.0,
+  "broll_max": 3,
+  "coverage_max_s": 4.51
+ },
+ "subtitles_band": [
+  1290,
+  1427
+ ],
+ "end_card": {
+  "kind": "card",
+  "seconds": 2.6
+ }
+}

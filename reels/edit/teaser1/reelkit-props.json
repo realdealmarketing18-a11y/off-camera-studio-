@@ -1,0 +1,223 @@
+{
+ "video": "teaser1/video.mp4",
+ "captions": {
+  "duration": 15.0,
+  "segments": [
+   {
+    "i": 0,
+    "source": "ep1",
+    "src_start": 0.0,
+    "src_end": 4.3,
+    "out_start": 0.0,
+    "out_dur": 4.3,
+    "speed": 1.0,
+    "beat": "hook"
+   },
+   {
+    "i": 1,
+    "source": "ep1",
+    "src_start": 14.7,
+    "src_end": 20.9,
+    "out_start": 4.3,
+    "out_dur": 6.2,
+    "speed": 1.0,
+    "beat": "the invitation"
+   },
+   {
+    "i": 2,
+    "source": "pov",
+    "src_start": 0.0,
+    "src_end": 4.5,
+    "out_start": 10.5,
+    "out_dur": 4.5,
+    "speed": 1.0,
+    "beat": "she takes his hand"
+   }
+  ],
+  "words": [
+   {
+    "text": "Phone",
+    "src": 0.0,
+    "start": 0.0,
+    "end": 0.82,
+    "seg": 0
+   },
+   {
+    "text": "off,",
+    "src": 0.82,
+    "start": 0.82,
+    "end": 1.22,
+    "seg": 0
+   },
+   {
+    "text": "door",
+    "src": 1.28,
+    "start": 1.28,
+    "end": 1.5,
+    "seg": 0
+   },
+   {
+    "text": "locked,",
+    "src": 1.5,
+    "start": 1.5,
+    "end": 1.88,
+    "seg": 0
+   },
+   {
+    "text": "you're",
+    "src": 2.08,
+    "start": 2.08,
+    "end": 2.18,
+    "seg": 0
+   },
+   {
+    "text": "the",
+    "src": 2.18,
+    "start": 2.18,
+    "end": 2.32,
+    "seg": 0
+   },
+   {
+    "text": "only",
+    "src": 2.32,
+    "start": 2.32,
+    "end": 2.54,
+    "seg": 0
+   },
+   {
+    "text": "notification",
+    "src": 2.54,
+    "start": 2.54,
+    "end": 3.1,
+    "seg": 0
+   },
+   {
+    "text": "I",
+    "src": 3.1,
+    "start": 3.1,
+    "end": 3.36,
+    "seg": 0
+   },
+   {
+    "text": "want.",
+    "src": 3.36,
+    "start": 3.36,
+    "end": 4.0,
+    "seg": 0
+   },
+   {
+    "text": "The",
+    "src": 15.02,
+    "start": 4.62,
+    "end": 4.86,
+    "seg": 1
+   },
+   {
+    "text": "masseuse",
+    "src": 15.26,
+    "start": 4.86,
+    "end": 5.72,
+    "seg": 1
+   },
+   {
+    "text": "cancelled.",
+    "src": 16.12,
+    "start": 5.72,
+    "end": 6.68,
+    "seg": 1
+   },
+   {
+    "text": "Any",
+    "src": 18.32,
+    "start": 7.92,
+    "end": 8.74,
+    "seg": 1
+   },
+   {
+    "text": "volunteers?",
+    "src": 19.14,
+    "start": 8.74,
+    "end": 10.0,
+    "seg": 1
+   }
+  ]
+ },
+ "brand": {
+  "slug": "ai-model-agency",
+  "name": "AI MODEL AGENCY",
+  "tagline": "AI-generated · fictional adults",
+  "colors": {
+   "primary": "#0B0B0F",
+   "accent": "#D4FF39",
+   "light": "#FFFFFF",
+   "text_on_primary": "#FFFFFF",
+   "text_on_accent": "#0B0B0F",
+   "extra": {}
+  },
+  "fonts": {
+   "heading": {
+    "family": "Inter",
+    "weights": [
+     600,
+     700,
+     800
+    ],
+    "source": "google"
+   },
+   "body": {
+    "family": "Inter",
+    "weights": [
+     500,
+     600,
+     700
+    ],
+    "source": "google"
+   }
+  },
+  "logos": {},
+  "motion": "energetic",
+  "tone": {
+   "preset": "bold",
+   "label": "Bold, with humor",
+   "loudness": "loud",
+   "overshoot": true,
+   "shake": true,
+   "scene_tone": "punchy",
+   "scene_tones": [
+    "punchy",
+    "hype",
+    "parody",
+    "cinematic",
+    "deadpan"
+   ],
+   "full_scenes_max": 3,
+   "transitions": [
+    "cut",
+    "fade",
+    "whip",
+    "slide",
+    "flash"
+   ],
+   "flash_max": 3,
+   "whip_max": 6,
+   "sfx": "dense"
+  },
+  "subtitles_default": "accent",
+  "style_default": "marker"
+ },
+ "inserts": [],
+ "subtitles": "typewriter",
+ "style": "bold",
+ "hideSubtitles": [],
+ "drift": true,
+ "hook": null,
+ "corner": false,
+ "endCard": {
+  "line1": "THE SPA CLOSED FOR ONE GUEST",
+  "line2": "Episode 2 · in the pinned link",
+  "seconds": 2.6
+ },
+ "subtitlesTop": 1290,
+ "scenes": [],
+ "sceneTone": "punchy"
+}

@@ -1,0 +1,37 @@
+{
+ "version": 1,
+ "sources": {
+  "ep1": "/home/user/off-camera-studio-/public/stories/episodes/spa-saylor-ep1.mp4",
+  "pov": "/home/user/off-camera-studio-/reels/edit/spa-ep1/pov-hand-example.mp4"
+ },
+ "speed": 1.0,
+ "speeds": {
+  "ep1": 1.0,
+  "pov": 1.0
+ },
+ "grade": "none",
+ "ranges": [
+  {
+   "source": "ep1",
+   "start": 0.0,
+   "end": 4.3,
+   "speed": 1.0,
+   "beat": "hook"
+  },
+  {
+   "source": "ep1",
+   "start": 14.7,
+   "end": 20.9,
+   "speed": 1.0,
+   "beat": "the invitation"
+  },
+  {
+   "source": "pov",
+   "start": 0.0,
+   "end": 4.5,
+   "speed": 1.0,
+   "beat": "she takes his hand"
+  }
+ ],
+ "total_duration_s": 15.0
+}

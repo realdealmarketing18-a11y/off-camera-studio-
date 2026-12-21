@@ -1,0 +1,35 @@
+{
+ "version": 1,
+ "sources": {
+  "ep2": "/home/user/off-camera-studio-/public/stories/episodes/spa-saylor-ep2.mp4"
+ },
+ "speed": 1.0,
+ "speeds": {
+  "ep2": 1.0
+ },
+ "grade": "none",
+ "ranges": [
+  {
+   "source": "ep2",
+   "start": 7.467,
+   "end": 12.267,
+   "speed": 1.0,
+   "beat": "steam room"
+  },
+  {
+   "source": "ep2",
+   "start": 15.0,
+   "end": 18.067,
+   "speed": 1.0,
+   "beat": "the chaise"
+  },
+  {
+   "source": "ep2",
+   "start": 23.4,
+   "end": 26.8,
+   "speed": 1.0,
+   "beat": "the knock"
+  }
+ ],
+ "total_duration_s": 11.267
+}

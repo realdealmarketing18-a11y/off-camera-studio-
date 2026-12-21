@@ -1,0 +1,36 @@
+{
+ "language_code": "en",
+ "text": "Thanks for watching!",
+ "words": [
+  {
+   "text": "Thanks",
+   "start": 0.0,
+   "end": 1.74,
+   "type": "word",
+   "p": 0.002
+  },
+  {
+   "text": "for",
+   "start": 1.74,
+   "end": 5.8,
+   "type": "word",
+   "p": 0.905
+  },
+  {
+   "text": "watching!",
+   "start": 5.8,
+   "end": 5.82,
+   "type": "word",
+   "p": 0.945
+  }
+ ],
+ "source": "pov-hand-example.mp4",
+ "source_identity": {
+  "path": "/home/user/off-camera-studio-/reels/edit/spa-ep1/pov-hand-example.mp4",
+  "size": 2361316,
+  "mtime_ns": 1797895329283693580
+ },
+ "model": "faster-whisper medium int8",
+ "timeline": "video",
+ "audio_offset": 0.0
+}
