@@ -43,20 +43,6 @@ export interface StarterPick {
   partnerId?: string;
 }
 
-/** Outline drawing until a real male example photo exists (needs Higgsfield credits). */
-function MaleExample() {
-  return (
-    <div className="flex h-full w-full flex-col items-center justify-end bg-gradient-to-b from-[#23232B] to-[#121216]">
-      <svg viewBox="0 0 120 150" className="h-[82%] w-auto text-[#3A3A46]" aria-hidden="true">
-        <circle cx="60" cy="38" r="20" fill="currentColor" />
-        <path d="M14 150c2-38 18-62 46-62s44 24 46 62Z" fill="currentColor" />
-        <path d="M34 98c8 6 17 9 26 9s18-3 26-9" stroke="#4A4A58" strokeWidth="2" fill="none" />
-      </svg>
-      <p className="absolute bottom-1.5 px-1 text-center text-[9px] leading-3 text-[#9A9AA3]">Real example once Higgsfield has credits</p>
-    </div>
-  );
-}
-
 /** A tappable visual card. */
 function Card({ active, onClick, children, className = "" }: { active: boolean; onClick: () => void; children: ReactNode; className?: string }) {
   return (
@@ -290,21 +276,19 @@ export function ModelStudio({
                 item.id === "ai"
                   ? ["Plastic-smooth skin, no pores", "Glossy sheen, heavy glam", "Dramatic glow, ultra-sharp"]
                   : item.id === "male"
-                    ? ["Adult man, 23–45", "Real photo look", "Athletic, muscular or lean"]
-                    : ["Real skin: pores, freckles", "Soft window daylight", "Natural makeup, no shine"];
+                    ? ["Adult man, 23–45", "Warm lamp light, city bokeh", "Real camera, real skin"]
+                    : ["Real light: window or lamps", "Real camera: 35–50mm, soft bokeh", "Real skin: pores, no shine"];
               return (
                 <Card key={item.id} active={on} onClick={() => pickKind(item.id)} className="flex gap-3 p-3 md:flex-col">
                   <div className="relative aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-xl bg-[#16161B] md:w-full">
-                    {item.id === "male" ? (
-                      <MaleExample />
-                    ) : (
+                    {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={item.id === "ai" ? "examples/ai-look.jpg" : "examples/realistic.jpg"}
+                        src={item.id === "ai" ? "examples/ai-look.jpg" : item.id === "male" ? "examples/male.jpg" : "examples/realistic.jpg"}
                         alt={`${item.label} example`}
                         className="h-full w-full object-cover object-top"
                       />
-                    )}
+                    }
                     <span className="absolute left-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">
                       Example
                     </span>

@@ -51,16 +51,17 @@ export const PHOTO_STYLES: PhotoStyle[] = [
   {
     id: "Realistic Editorial",
     label: "Realistic",
-    hint: "Looks like a real photo of a real person: real skin, soft daylight, natural makeup.",
-    card: { camera: "Full-frame camera", lens: "50mm f/4", light: "Soft window daylight", outfit: "Her real everyday outfit", pose: "Relaxed, natural stance" },
-    camera: "full-frame camera, true-to-life colour, no filters, no heavy retouching",
-    lens: "50mm lens at f/4, natural perspective, everything in clean focus",
-    light: "soft natural window daylight, gentle shadows, a patch of sunlight on the floor or wall, no studio flash",
-    framing: "full body or three-quarter body at eye level, simple uncluttered background",
-    pose: "relaxed natural stance, arms loose at her sides, calm direct look into the lens",
-    finish: "real skin: visible pores, light freckles, fine texture and natural colour variation, matte with no shine, natural minimal makeup, slightly imperfect real hair",
-    avoid: "glossy or oily skin, airbrushed or plastic skin, heavy contour, glam makeup, beauty filter, CGI or AI-render polish, dramatic lighting, oversaturated colour",
-    videoCamera: "steady handheld at eye level, natural daylight, no effects",
+    hint: "Looks like a real photo: real light from the room, a real camera and lens, real skin.",
+    card: { camera: "Full-frame camera, slight grain", lens: "35–50mm f/2, soft real bokeh", light: "Real light: window by day, lamps at night", outfit: "Her real everyday outfit", pose: "Relaxed, natural stance" },
+    camera: "full-frame camera, natural colour, slight film grain, no filters, no heavy retouching",
+    lens: "35mm or 50mm lens at f/2, natural perspective, subject sharp, background softly out of focus with real bokeh",
+    light:
+      "real light from the scene only: soft window daylight by day, or warm table lamps with city lights glowing through the window at night; natural falloff and real shadows on the face and body; no studio flash, no ring light, no beauty light",
+    framing: "eye-level, waist-up to three-quarter body, with the room softly visible around her",
+    pose: "relaxed natural stance, calm direct look into the lens",
+    finish: "real skin: visible pores, light freckles, fine hair and texture, natural colour variation, matte with no shine, natural minimal makeup, slightly imperfect real hair",
+    avoid: "glossy or oily skin, airbrushed or plastic skin, heavy contour, glam makeup, beauty filter, CGI or AI-render polish, flat even lighting, studio flash, oversaturated colour",
+    videoCamera: "steady handheld at eye level, lit only by the real light in the room, no effects",
     wardrobe: (o) => o,
     action: (a) => a,
     scene: (s) => s,
@@ -86,9 +87,9 @@ export const PHOTO_STYLES: PhotoStyle[] = [
 
 /** Step 1 of the wizard: what kind of model this is. */
 export const MODEL_KINDS = [
-  { id: "realistic", label: "Realistic", hint: "Looks like a real woman: real skin with pores and freckles, soft daylight, natural makeup." },
+  { id: "realistic", label: "Realistic", hint: "Looks like a real woman: real light from the room, a real camera and lens, real skin." },
   { id: "ai", label: "AI look", hint: "A woman with the plastic-perfect AI look: airbrushed glossy skin, heavy glam, dramatic glow." },
-  { id: "male", label: "Male", hint: "A realistic adult man, shot like a real photo." },
+  { id: "male", label: "Male", hint: "A realistic adult man: real lamp or window light, real camera, real skin." },
 ] as const;
 export type ModelKind = (typeof MODEL_KINDS)[number]["id"];
 
