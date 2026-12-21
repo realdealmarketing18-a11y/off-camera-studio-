@@ -17,7 +17,7 @@ const FAILED = /fail|nsfw|ip_detected|cancel|error/i;
 
 // One settings check per page load, shared by every story card.
 let apiConnected: Promise<boolean> | null = null;
-function checkApi(): Promise<boolean> {
+export function checkApi(): Promise<boolean> {
   apiConnected ??= fetch("/api/higgsfield/settings")
     .then(async (response) => (response.ok ? Boolean((await response.json()).settings?.connected) : false))
     .catch(() => false);

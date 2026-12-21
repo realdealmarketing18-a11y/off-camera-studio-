@@ -4,24 +4,11 @@
 
 import { adultAgeShort } from "./age";
 import { resolveVal } from "./catalog";
+import { lookLine } from "./modelLook";
 import type { Model } from "./types";
 
 export const NEGATIVES =
   "nudity, explicit content, teen or youthful features, school uniform, cartoon, low resolution, text, logos, watermarks, extra fingers, deformed limbs, plastic airbrushed skin";
-
-function look(model: Model): string {
-  return [
-    `${adultAgeShort(model.age)} ${resolveVal(model.ethnicity, model.customEthnicity)} woman`,
-    `${resolveVal(model.skinTone, model.customSkinTone)} skin`,
-    `${resolveVal(model.hairColor, model.customHairColor)} ${resolveVal(model.hairStyle, model.customHairStyle)} hair`,
-    resolveVal(model.eyeColor, model.customEyeColor),
-    `${resolveVal(model.bodyType, model.customBodyType).toLowerCase()} figure`,
-    model.customFaceDetails.trim(),
-    model.customPhysicalDetails.trim(),
-  ]
-    .filter(Boolean)
-    .join(", ");
-}
 
 export interface FramePromptOptions {
   /** True when each model's portrait goes along as a reference image, in cast order. */
@@ -38,8 +25,8 @@ export function framePrompt(frame: string, cast: Model[], options: FramePromptOp
   const people = cast.length
     ? cast.map((model, index) =>
         options.withRefs
-          ? `The woman in reference image ${index + 1} is ${model.name}, a fictional clearly adult ${look(model)}.`
-          : `${duo ? model.name : "Her"}: ${model.name}, a fictional clearly adult ${look(model)}.`,
+          ? `The woman in reference image ${index + 1} is ${model.name}, ${lookLine(model)}.`
+          : `${duo ? model.name : "Her"}: ${model.name}, ${lookLine(model)}.`,
       )
     : ["A fictional clearly adult woman."];
 

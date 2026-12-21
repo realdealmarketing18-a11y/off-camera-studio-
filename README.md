@@ -56,6 +56,22 @@ story's `renders` list and share one prompt builder (`lib/framePrompt.ts`).
   its fields aren't verified here, and Higgsfield's error shows on the frame.
 - Face references: portraits are copied to Higgsfield's storage (temporary, public link), as its API requires.
 - Server code: `lib/higgsfieldApi.ts`, `app/api/higgsfield/*`; settings UI: `components/studio/HiggsfieldSettings.tsx`.
+
+### Model portraits
+
+When the API key is connected, saving a model in the wizard sends her master portrait to Higgsfield
+(**Save model & generate portraits**; untick it in step 4 to skip). Four options come back, and the one you tap becomes
+her portrait and face reference (`portraitUrl` / `masterRefPath`), which every story frame then copies.
+
+- Every wizard option has its exact prompt wording in **`lib/modelLook.ts`**: one map per category (ethnicity, skin,
+  hair, eyes, body, bust, hips, personality → expression, voice → presence, relationship → gaze, occupation → styling,
+  niche → outfit and mood, hobby → location). A "Custom" pick sends the typed text as-is. Edit wording there only.
+- Two portrait formats, picked in step 4: **Editorial · 85mm** (the 7-Block Editorial Prose: Theme, Composition ·
+  Camera, Background · Light, Texture · Style, Subject, Person · Expression, Clothing · Pose, Avoid) and
+  **iPhone candid** (the 12-section iPhone realism format with its negative prompt). Anime uses editorial.
+- Portrait model is its own setting (Settings → Higgsfield): Soul 2 with 4 options in one request (default),
+  Qwen Image 3 or Z-Image Turbo (4 requests), or any endpoint from your console.
+- The same wording also feeds the Prompt Lab's editorial prose and the story frame prompts.
 - Local testing against a stand-in server: set `HIGGSFIELD_API_BASE`. Leave it unset everywhere else.
 
 ## iPhone version (Claude page)

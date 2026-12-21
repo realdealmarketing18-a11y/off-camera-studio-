@@ -69,6 +69,8 @@ export interface Model {
   tags: string[];
   categories: ExploreCategory[];
   masterRefPath: string;
+  /** Master portraits being made in Higgsfield, or the options it made, to pick from. */
+  portraitJob?: PortraitJob;
   createdAt: string;
   updatedAt: string;
 }
@@ -141,3 +143,13 @@ export interface StudioStore {
 }
 
 export type ModelDraft = Omit<Model, "id" | "locked" | "createdAt" | "updatedAt">;
+
+/** One portrait run in Higgsfield: one or more requests that together make the options to pick from. */
+export interface PortraitJob {
+  requests: { id: string; status: string; error?: string }[];
+  /** Finished options, copied into the studio's own storage. */
+  urls: string[];
+  model: string;
+  prompt: string;
+  startedAt: string;
+}

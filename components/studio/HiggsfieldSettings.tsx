@@ -10,6 +10,8 @@ interface PublicSettings {
   model: string;
   customEndpoint: string;
   customRefs: boolean;
+  portraitModel: string;
+  portraitEndpoint: string;
 }
 
 interface ModelOption {
@@ -24,6 +26,8 @@ const CUSTOM = "custom";
 export function HiggsfieldSettings({ toast }: { toast: (message: string) => void }) {
   const [settings, setSettings] = useState<PublicSettings | null>(null);
   const [models, setModels] = useState<ModelOption[]>([]);
+  const [portraitModels, setPortraitModels] = useState<ModelOption[]>([]);
+  const [portraitDraft, setPortraitDraft] = useState("");
   const [unavailable, setUnavailable] = useState("");
   const [keyDraft, setKeyDraft] = useState("");
   const [customDraft, setCustomDraft] = useState("");
@@ -40,6 +44,8 @@ export function HiggsfieldSettings({ toast }: { toast: (message: string) => void
       }
       setSettings(data.settings);
       setModels(data.models);
+      setPortraitModels(data.portraitModels ?? []);
+      setPortraitDraft(data.settings.portraitEndpoint ?? "");
       setCustomDraft(data.settings.customEndpoint);
     })();
   }, []);
@@ -146,7 +152,7 @@ export function HiggsfieldSettings({ toast }: { toast: (message: string) => void
         </div>
 
         <div className="space-y-2">
-          <p className="text-sm text-[#C8C8D0]">Image model</p>
+          <p className="text-sm text-[#C8C8D0]">Image model · story frames</p>
           <div className="flex flex-wrap gap-2">
             {models.map((option) => (
               <Chip
@@ -203,6 +209,48 @@ export function HiggsfieldSettings({ toast }: { toast: (message: string) => void
               />
               Send portraits as face references (for models that edit from reference images)
             </label>
+          ) : null}
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-sm text-[#C8C8D0]">Portrait model · a new model&apos;s first photos</p>
+          <div className="flex flex-wrap gap-2">
+            {portraitModels.map((option) => (
+              <Chip
+                key={option.id}
+                label={option.label}
+                active={settings.portraitModel === option.id}
+                onClick={async () => {
+                  await save({ portraitModel: option.id });
+                  toast(`Portraits use ${option.label}`);
+                }}
+              />
+            ))}
+            <Chip
+              label="Other model from my console"
+              active={settings.portraitModel === CUSTOM}
+              onClick={async () => {
+                await save({ portraitModel: CUSTOM });
+              }}
+            />
+          </div>
+          <p className="text-xs leading-5 text-[#9A9AA3]">
+            {settings.portraitModel === CUSTOM
+              ? "A text-to-image model from your Higgsfield console, such as Nano Banana Pro: paste its endpoint ID. It gets 4 requests per run."
+              : portraitModels.find((option) => option.id === settings.portraitModel)?.note}
+          </p>
+          {settings.portraitModel === CUSTOM ? (
+            <div className="flex gap-2">
+              <TextInput value={portraitDraft} onChange={(event) => setPortraitDraft(event.target.value)} placeholder="publisher/model/workflow" />
+              <GhostButton
+                onClick={async () => {
+                  await save({ portraitEndpoint: portraitDraft });
+                  toast("Portrait endpoint saved");
+                }}
+              >
+                Save
+              </GhostButton>
+            </div>
           ) : null}
         </div>
       </div>

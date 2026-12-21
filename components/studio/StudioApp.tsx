@@ -290,6 +290,7 @@ export function StudioApp() {
                   onStep={setStep}
                   toast={showToast}
                   promptPanel={promptPanel}
+                  onRefresh={refresh}
                   onSave={async (draft, id, starter) => {
                     let saved: Model;
                     if (id) {
@@ -323,7 +324,7 @@ export function StudioApp() {
                       }
                     }
                     await refresh();
-                    return created;
+                    return { id: saved?.id, story: created };
                   }}
                 />
               ) : null}

@@ -10,8 +10,9 @@
 
 import { randomUUID } from "crypto";
 import { NEGATIVES, framePrompt } from "./framePrompt";
+import { portraitNegatives, portraitPrompt, type PortraitLook } from "./modelLook";
 import { loadSecret, saveSecret, saveUpload } from "./storage";
-import type { Model, StoryArc, StoryRender } from "./types";
+import type { Model, PortraitJob, StoryArc, StoryRender } from "./types";
 
 // HIGGSFIELD_API_BASE exists only to point local tests at a stand-in server; production leaves it unset.
 const API = process.env.HIGGSFIELD_API_BASE || "https://api.higgsfield.ai";
@@ -65,6 +66,49 @@ export const HIGGSFIELD_MODELS: HiggsfieldModelOption[] = [
 
 export const CUSTOM_MODEL_ID = "custom";
 
+export interface PortraitModelOption {
+  id: string;
+  label: string;
+  note: string;
+  endpoint: string;
+  /** Requests sent per portrait run. Soul 2 returns four options from one request. */
+  requests: number;
+  maxPrompt?: number;
+  /** True when it takes a separate negative_prompt field; otherwise the Avoid list goes inside the prompt. */
+  negativeField?: boolean;
+  body: (prompt: string, negatives: string) => Record<string, unknown>;
+}
+
+/** Text-to-image models for a new model's master portrait: no reference exists yet. Four options every run. */
+export const PORTRAIT_MODELS: PortraitModelOption[] = [
+  {
+    id: "soul-2",
+    label: "Higgsfield Soul 2 · 4 options in one go",
+    note: "Higgsfield's own model for people and fashion. Recommended for portraits.",
+    endpoint: "higgsfield-ai/soul/v2/standard",
+    requests: 1,
+    body: (prompt) => ({ prompt, aspect_ratio: "3:4", resolution: "1080p", batch_size: 4, enhance_prompt: false }),
+  },
+  {
+    id: "qwen-image-3",
+    label: "Qwen Image 3 · 2K",
+    note: "Sharp 2K detail. Four separate images.",
+    endpoint: "alibaba/qwen-image-3/text-to-image",
+    requests: 4,
+    negativeField: true,
+    body: (prompt, negatives) => ({ prompt, aspect_ratio: "3:4", resolution: "2k", negative_prompt: negatives }),
+  },
+  {
+    id: "z-image-turbo",
+    label: "Z-Image Turbo · fastest",
+    note: "Quick drafts at 2K. Shorter prompt (800 characters).",
+    endpoint: "z-image/turbo",
+    requests: 4,
+    maxPrompt: 800,
+    body: (prompt) => ({ prompt, aspect_ratio: "3:4", resolution: "2k" }),
+  },
+];
+
 export interface HiggsfieldSettings {
   apiKey: string;
   model: string;
@@ -72,6 +116,10 @@ export interface HiggsfieldSettings {
   customEndpoint: string;
   /** Send the portraits to the custom model as image_urls, the field Higgsfield's image-edit models use. */
   customRefs: boolean;
+  /** Model for new models' master portraits. */
+  portraitModel: string;
+  /** Endpoint ID for portraits when portraitModel is "custom". */
+  portraitEndpoint: string;
 }
 
 /** What the browser is allowed to see: never the key itself. */
@@ -82,9 +130,18 @@ export interface HiggsfieldPublicSettings {
   model: string;
   customEndpoint: string;
   customRefs: boolean;
+  portraitModel: string;
+  portraitEndpoint: string;
 }
 
-const DEFAULTS: HiggsfieldSettings = { apiKey: "", model: HIGGSFIELD_MODELS[0].id, customEndpoint: "", customRefs: false };
+const DEFAULTS: HiggsfieldSettings = {
+  apiKey: "",
+  model: HIGGSFIELD_MODELS[0].id,
+  customEndpoint: "",
+  customRefs: false,
+  portraitModel: PORTRAIT_MODELS[0].id,
+  portraitEndpoint: "",
+};
 
 export async function loadSettings(): Promise<HiggsfieldSettings & { fromEnvironment: boolean }> {
   const raw = await loadSecret("higgsfield");
@@ -101,6 +158,8 @@ export function publicSettings(settings: HiggsfieldSettings & { fromEnvironment:
     model: settings.model,
     customEndpoint: settings.customEndpoint,
     customRefs: settings.customRefs,
+    portraitModel: settings.portraitModel,
+    portraitEndpoint: settings.portraitEndpoint,
   };
 }
 
@@ -112,6 +171,9 @@ export async function saveSettings(patch: Partial<HiggsfieldSettings>): Promise<
     model: patch.model ?? current.model,
     customEndpoint: patch.customEndpoint !== undefined ? patch.customEndpoint.trim().replace(/^\/+|\/+$/g, "") : current.customEndpoint,
     customRefs: patch.customRefs ?? current.customRefs,
+    portraitModel: patch.portraitModel ?? current.portraitModel,
+    portraitEndpoint:
+      patch.portraitEndpoint !== undefined ? patch.portraitEndpoint.trim().replace(/^\/+|\/+$/g, "") : current.portraitEndpoint,
   };
   await saveSecret("higgsfield", JSON.stringify(next));
   return publicSettings(await loadSettings());
@@ -279,4 +341,73 @@ export async function checkFrame(render: StoryRender, storyId: string): Promise<
   if (status === "nsfw") return { ...render, status, error: "Higgsfield's content filter blocked this frame (not charged)." };
   if (status === "failed") return { ...render, status, error: String(data.error ?? "Generation failed (not charged).") };
   return { ...render, status };
+}
+
+export function resolvePortraitModel(settings: HiggsfieldSettings): PortraitModelOption {
+  if (settings.portraitModel === CUSTOM_MODEL_ID && settings.portraitEndpoint) {
+    return {
+      id: CUSTOM_MODEL_ID,
+      label: settings.portraitEndpoint,
+      note: "",
+      endpoint: settings.portraitEndpoint,
+      requests: 4,
+      body: (prompt) => ({ prompt, aspect_ratio: "3:4" }),
+    };
+  }
+  return PORTRAIT_MODELS.find((option) => option.id === settings.portraitModel) ?? PORTRAIT_MODELS[0];
+}
+
+/** Sends a model's master portrait to Higgsfield. The prompt is built from every wizard choice. */
+export async function startPortrait(model: Model, look: PortraitLook = "editorial"): Promise<PortraitJob> {
+  const settings = await loadSettings();
+  if (!settings.apiKey) throw new HiggsfieldError("Connect your Higgsfield API key in Settings first.", 400);
+  const option = resolvePortraitModel(settings);
+  const prompt = portraitPrompt(model, { look, maxLength: option.maxPrompt, inlineNegatives: !option.negativeField });
+  const negatives = portraitNegatives(look);
+  const requests = await Promise.all(
+    Array.from({ length: option.requests }, async () => {
+      const submitted = await call(settings.apiKey, "POST", option.endpoint, option.body(prompt, negatives), { "Idempotency-Key": randomUUID() });
+      const id = String(submitted.request_id ?? "");
+      if (!id) throw new HiggsfieldError("Higgsfield accepted the job but returned no request ID.", 502);
+      return { id, status: String(submitted.status ?? "queued") };
+    }),
+  );
+  return { requests, urls: [], model: option.label, prompt, startedAt: new Date().toISOString() };
+}
+
+export function portraitPending(job: PortraitJob | undefined): boolean {
+  return Boolean(job?.requests.some((request) => !TERMINAL.has(request.status)));
+}
+
+/** Checks each unfinished request once and copies finished images into the studio's storage. */
+export async function checkPortrait(job: PortraitJob, modelId: string): Promise<PortraitJob> {
+  if (!portraitPending(job)) return job;
+  const settings = await loadSettings();
+  if (!settings.apiKey) throw new HiggsfieldError("Connect your Higgsfield API key in Settings first.", 400);
+  const urls = [...job.urls];
+  const requests = await Promise.all(
+    job.requests.map(async (request) => {
+      if (TERMINAL.has(request.status)) return request;
+      const data = await call(settings.apiKey, "GET", `requests/${request.id}/status`);
+      const status = String(data.status ?? request.status);
+      if (status === "completed") {
+        const images = ((data.images as { url?: string }[] | undefined) ?? []).map((image) => image.url).filter(Boolean) as string[];
+        if (!images.length) return { ...request, status: "failed", error: "Higgsfield finished but sent no image." };
+        for (const [index, source] of images.entries()) {
+          const download = await fetch(source, { cache: "no-store" });
+          if (!download.ok) continue;
+          const type = (download.headers.get("content-type") || "image/png").split(";")[0];
+          const ext = type === "image/jpeg" ? "jpg" : type === "image/webp" ? "webp" : "png";
+          const name = `portrait-${modelId}-${Date.now()}-${index + 1}.${ext}`;
+          await saveUpload(name, Buffer.from(await download.arrayBuffer()), type);
+          urls.push(`/api/uploads/${name}`);
+        }
+        return { id: request.id, status };
+      }
+      if (status === "nsfw") return { ...request, status, error: "Higgsfield's content filter blocked this one (not charged)." };
+      if (status === "failed") return { ...request, status, error: String(data.error ?? "Generation failed (not charged).") };
+      return { ...request, status };
+    }),
+  );
+  return { ...job, requests, urls };
 }
