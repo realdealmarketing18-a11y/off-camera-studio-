@@ -105,8 +105,43 @@ function coverFor(place: string, male: boolean) {
   return male ? "an open jacket" : "a short, loosely tied sheer black silk robe";
 }
 
+/**
+ * POV touch, the thread through all three episodes: the camera is the viewer's eyes, the viewer's hand
+ * reaches into frame and the lead reaches back. Touch stays on hands, wrist, jaw and collar; outfit on.
+ * One beat per shot, building from fingertips (Ep 1) to laced hands (Ep 2) to being pulled in (Ep 3).
+ */
+export const POV_RULE =
+  "POV THROUGHOUT: the camera is the viewer's own eyes, handheld like a phone at arm's length, close and a little unsteady. The viewer's hand and forearm enter from the bottom edge of the frame (never a face, no mirror); the lead looks into the lens and reaches back. Touch stays on hands, wrists, jaw, collar and shoulder; slow, tasteful, never explicit.";
+
+function touchBeat(n: number, i: number, lead: string, him: string): string {
+  const beats: Record<number, string[]> = {
+    1: [
+      `The viewer's hand reaches into frame toward ${lead}; ${lead} catches it by the fingertips and holds on`,
+      `${lead} leads the viewer by the hand, walking a step ahead, the joined hands in the bottom of the frame`,
+      `${lead} takes the viewer's hand and lays the palm against ${him === "him" ? "his" : "her"} own cheek, eyes on the lens`,
+      `${lead}'s fingers slide slowly out of the viewer's hand`,
+    ],
+    2: [
+      `The viewer's hand reaches out; ${lead} laces ${him === "him" ? "his" : "her"} fingers through it`,
+      `while talking, ${lead} straightens the viewer's collar with both hands, close to the lens`,
+      `the viewer's hand rests beside ${him}; ${lead} traces one fingertip slowly along the back of it`,
+      `the viewer's hand reaches for ${him}; ${lead} stops it with one finger on the knuckles, smiling, then leans in until ${him === "him" ? "his" : "her"} face fills the lens, eyes half-closed, and blows one slow kiss right into it`,
+    ],
+    3: [
+      `the viewer's hand is on the door handle; ${lead}'s hand closes over it`,
+      `${lead} touches the viewer's jaw with two fingers and turns the viewer's gaze back to ${him}`,
+      `${lead} takes the viewer by the collar and pulls the lens in close`,
+      `${lead} lifts the viewer's hand, presses ${him === "him" ? "his" : "her"} lips to the knuckles and lets go`,
+    ],
+  };
+  const list = beats[n] ?? beats[3];
+  return list[Math.min(i, list.length - 1)];
+}
+
 function shotsFor(n: number, s: ReturnType<typeof dramaSource>, lead: string, partner: string | undefined, male: boolean): Shot[] {
-  return withTransitions(n, baseShots(n, s, lead, partner, male), lead, male);
+  const him = male ? "him" : "her";
+  const withTouch = baseShots(n, s, lead, partner, male).map((shot, i) => ({ ...shot, action: `POV touch: ${touchBeat(n, i, lead, him)}. ${shot.action}` }));
+  return withTransitions(n, withTouch, lead, male);
 }
 
 function baseShots(n: number, s: ReturnType<typeof dramaSource>, lead: string, partner: string | undefined, male: boolean): Shot[] {
@@ -184,6 +219,8 @@ export function episodePrompt(arc: ArcBits, cast: Model[], n: number, seconds = 
     "",
     `SETTING: ${s.place}.`,
     `LOOK: ${t.photoStyle}. ${t.style.camera}; ${t.style.lens}. Lighting: ${light}. Skin: ${t.style.finish}.`,
+    "",
+    POV_RULE,
     "",
     "SHOTS (one continuous story; every cut is hidden inside a hand or body move that fills the lens, then the next shot pulls back out of it):",
     ...shots.map(
@@ -342,6 +379,7 @@ export function keyframePrompts(arc: ArcBits, cast: Model[], n: number, hasSheet
       `The camera records: ${s.records}${s.line ? ` ${p.name} is mid-line, saying "${s.line}"` : ""}`,
       `Light: ${s.light}.`,
       `${hasSheet ? "Face: identical to the attached character sheet. " : ""}${p.name}: ${realFace(p.face, t)}. Keep the face identical across every frame. Do not invent new features.`,
+      POV_RULE,
       `Wardrobe: ${p.wardrobe}. Location: ${p.place}.`,
       `Look: ${t.style.camera}; ${t.style.lens}. Skin: ${t.style.finish}.`,
       `${p.name} is a fictional adult (AI-generated). Tasteful and suggestive, never explicit; the outfit stays on.`,
@@ -374,6 +412,7 @@ export function teaserClipPrompts(arc: ArcBits, cast: Model[], hasSheet: boolean
       `Camera: ${camera}, a slow, small push-in. ${mood(p.male)}`,
       `Light: ${s.light}.`,
       `${hasSheet ? "Face: identical to the attached character sheet. " : ""}${p.name}: ${realFace(p.face, t)}. Wardrobe: ${p.wardrobe}. Location: ${p.place}.`,
+      POV_RULE,
       `Look: ${t.style.camera}; ${t.style.lens}. Skin: ${t.style.finish}.`,
       `No dialogue, no text on screen. ${p.name} is a fictional adult (AI-generated). Tasteful and suggestive, never explicit; the outfit stays on.`,
       `Negative: ${t.style.avoid}, extra fingers, warped face, ${SAFE_NEG}.`,

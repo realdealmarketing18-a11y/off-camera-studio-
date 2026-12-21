@@ -51,3 +51,6 @@ next-env.d.ts
 .tmp-gym/
 .tmp-spicy/
 .tmp-posters/
+reels/remotion/node_modules/
+reels/remotion/out/
+reels/remotion/public/
