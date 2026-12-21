@@ -1,6 +1,6 @@
 "use client";
 
-import { Play, Shuffle, Square } from "lucide-react";
+import { Camera, Play, Shuffle, Smartphone, Sparkles, Square } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ETHNICITIES, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, NICHES, PERSONALITIES, SKIN_TONES, VOICES } from "@/lib/catalog";
 import {
@@ -240,8 +240,6 @@ export function ModelStudio({
     }
   }
 
-  const sample = model?.portraitUrl || "models/saylor.png";
-
   return (
     <div className="space-y-4">
       <h1 className="display hidden text-5xl leading-none lg:block">Create your model</h1>
@@ -249,22 +247,42 @@ export function ModelStudio({
 
       {step === 1 ? (
         <div className="space-y-4">
-          <StepTitle title="Style" hint="How her photos should feel. Tap one — you can change it any time." />
-          <div className="grid grid-cols-3 gap-2 md:gap-3">
-            {PHOTO_STYLES.map((item) => (
-              <Card key={item.id} active={draft.photoStyle === item.id} onClick={() => patch({ photoStyle: item.id })}>
-                <div className="relative h-[150px] bg-[#0D0D10] md:h-[260px]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={sample} alt="" className={`h-full w-full object-cover object-top ${item.filter}`} />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0D0D10] via-[#0D0D10]/80 to-transparent p-2.5 pt-8 md:p-3">
-                    <p className="text-sm font-semibold leading-4">{item.id}</p>
-                    <p className="mt-1 hidden text-xs text-[#C8C8D0] md:block">{item.hint}</p>
+          <StepTitle title="Style" hint="Each style changes her outfit, the camera, the lens, the light and the pose in every prompt." />
+          <div className="grid gap-2 md:grid-cols-3 md:gap-3">
+            {PHOTO_STYLES.map((item) => {
+              const Icon = item.id === "Candid iPhone" ? Smartphone : item.id === "Glamour Film" ? Sparkles : Camera;
+              const on = draft.photoStyle === item.id;
+              return (
+                <Card key={item.id} active={on} onClick={() => patch({ photoStyle: item.id })} className="p-4">
+                  <div className="flex items-center gap-3">
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${on ? "bg-[#D4FF39] text-[#101013]" : "bg-[#1A1A20] text-[#D4FF39]"}`}>
+                      <Icon size={20} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-base font-semibold leading-5">{item.label}</p>
+                      <p className="mt-0.5 text-xs leading-4 text-[#9A9AA3]">{item.hint}</p>
+                    </div>
                   </div>
-                </div>
-              </Card>
-            ))}
+                  <dl className="mt-3 grid grid-cols-[64px_1fr] gap-x-2 gap-y-1 text-xs">
+                    {(
+                      [
+                        ["Outfit", item.card.outfit],
+                        ["Camera", item.card.camera],
+                        ["Lens", item.card.lens],
+                        ["Light", item.card.light],
+                        ["Pose", item.card.pose],
+                      ] as const
+                    ).map(([k, v]) => (
+                      <div key={k} className="contents">
+                        <dt className="text-[#9A9AA3]">{k}</dt>
+                        <dd className="text-[#E8E8EE]">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </Card>
+              );
+            })}
           </div>
-          <p className="text-xs text-[#9A9AA3] md:hidden">{PHOTO_STYLES.find((s) => s.id === draft.photoStyle)?.hint}</p>
         </div>
       ) : null}
 

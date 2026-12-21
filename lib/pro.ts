@@ -21,11 +21,89 @@ export const lockProAge = clampAge;
 
 /* ------------------------------------------------------------------ wizard */
 
-export const PHOTO_STYLES = [
-  { id: "Realistic Editorial", hint: "Magazine-sharp, styled light, polished but real skin.", filter: "" },
-  { id: "Candid iPhone", hint: "Phone-camera realism: natural light, tiny imperfections.", filter: "saturate-[0.85] brightness-[1.06] contrast-[0.92]" },
-  { id: "Glamour Film", hint: "Warm 35mm film glow, grain, rich contrast.", filter: "sepia-[0.35] contrast-125 saturate-[1.25]" },
-] as const;
+/**
+ * A photo style is a full recipe, not a filter: it changes her outfit, the camera, the lens,
+ * the light and the pose in every prompt. Ids stay as saved on older models.
+ */
+export interface PhotoStyle {
+  id: string;
+  label: string;
+  hint: string;
+  /** short labels for the wizard card */
+  card: { camera: string; lens: string; light: string; outfit: string; pose: string };
+  camera: string;
+  lens: string;
+  light: string;
+  framing: string;
+  pose: string;
+  finish: string;
+  avoid: string;
+  /** how the video camera behaves */
+  videoCamera: string;
+  wardrobe: (nicheOutfit: string) => string;
+  /** what she is doing in the shot */
+  action: (nicheAction: string) => string;
+  /** where the shot is */
+  scene: (nicheSetting: string) => string;
+}
+
+export const PHOTO_STYLES: PhotoStyle[] = [
+  {
+    id: "Realistic Editorial",
+    label: "Realistic",
+    hint: "A real photo of a real moment: true colours, natural light, her everyday outfit.",
+    card: { camera: "Full-frame camera", lens: "50mm f/2.8", light: "Natural daylight", outfit: "Her real everyday outfit", pose: "Natural, mid-moment" },
+    camera: "full-frame mirrorless camera, true-to-life colour",
+    lens: "50mm lens at f/2.8, natural perspective, background readable but softly out of focus",
+    light: "natural available light only, no studio lights, no fill",
+    framing: "three-quarter body at eye level, photographed by someone a few steps away",
+    pose: "natural and relaxed, caught mid-moment, not posing for the camera",
+    finish: "unretouched real skin: visible pores, fine baby hairs, natural colour variation, matte",
+    avoid: "studio lighting, heavy makeup, glossy retouching, posed fashion stances",
+    videoCamera: "handheld by a friend standing a few steps away, natural sway",
+    wardrobe: (o) => o,
+    action: (a) => a,
+    scene: (s) => s,
+  },
+  {
+    id: "Candid iPhone",
+    label: "Selfie (iPhone)",
+    hint: "She takes it herself: front camera at arm's length or a mirror selfie, phone look.",
+    card: { camera: "iPhone front camera", lens: "Wide selfie lens", light: "Room or window light", outfit: "Casual, as she'd wear it", pose: "Arm's-length or mirror selfie" },
+    camera: "iPhone front-facing camera (selfie), phone HDR and phone colour science, slight shadow noise",
+    lens: "wide selfie lens (about 24mm equivalent), slight wide-angle stretch near the frame edges, deep focus",
+    light: "whatever light is in the room: window light or warm indoor lamps, uneven and real",
+    framing: "selfie framing: face and upper body, camera held at arm's length slightly above eye level (or a mirror selfie with the phone visible in her hand)",
+    pose: "one arm extended holding the phone, head slightly tilted, looking into the phone screen",
+    finish: "matte-natural phone skin, no sheen, small imperfections left in",
+    avoid: "a second photographer, tripod or DSLR look, bokeh, studio lighting, perfect composition",
+    videoCamera: "selfie video: she holds the phone at arm's length with the front camera, small wobbles as she walks and talks",
+    wardrobe: (o) => `${o}, worn casually, the way she would really dress that day`,
+    action: (a) => `taking a selfie of herself while ${a}`,
+    scene: (s) => s,
+  },
+  {
+    id: "Glamour Film",
+    label: "Glamour",
+    hint: "A styled glamour shoot: evening wear, jewellery, studio light, 85mm portrait lens.",
+    card: { camera: "Medium-format camera", lens: "85mm f/1.4", light: "Studio strobe + rim light", outfit: "Gown, satin, jewellery, heels", pose: "Posed, fashion stance" },
+    camera: "medium-format digital camera, rich tonal range",
+    lens: "85mm portrait lens at f/1.4, creamy background separation, razor-sharp eyes",
+    light: "studio strobe with a beauty dish as key light, soft fill, warm rim light tracing her silhouette",
+    framing: "three-quarter to full-body glamour portrait, low-to-eye-level angle, triangular composition",
+    pose: "confident posed glamour stance: weight on one hip, shoulder toward the lens, chin slightly down, direct gaze",
+    finish: "polished glamour makeup, glossy lips, subtle dewy sheen on cheekbones and shoulders, still real skin texture",
+    avoid: "casual clothing, phone-camera look, flat light, messy background",
+    videoCamera: "smooth slow dolly-in on a stabiliser, studio-lit, cinematic",
+    wardrobe: () => "a glamour look: fitted satin or sequin evening dress, statement jewellery, strappy heels, polished makeup and styled hair",
+    action: () => "posing for a glamour portrait, one hand resting at her hip, shoulder turned toward the lens",
+    scene: (s) => `a glamour set styled after ${s}, dressed up with candles, soft drapes and warm practical lights`,
+  },
+];
+
+export function styleOf(id?: string): PhotoStyle {
+  return PHOTO_STYLES.find((s) => s.id === id) ?? PHOTO_STYLES[0];
+}
 
 export const ETHNICITY_TONES: Record<string, { hex: string; skin: string }> = {
   Asian: { hex: "#EED0B8", skin: "Light Warm" },
@@ -205,8 +283,10 @@ function niche(m: Model): NicheProfile & { name: string } {
 export function traits(m: Model) {
   const n = niche(m);
   const vibe = m.outfitVibe && m.outfitVibe !== "Niche default" ? m.outfitVibe : "";
-  const outfit =
+  const style = styleOf(m.photoStyle);
+  const base =
     vibe === "Custom" ? m.customOutfitVibe?.trim() || n.outfit : vibe ? OUTFIT_TEXT[vibe] ?? n.outfit : n.outfit;
+  const outfit = style.wardrobe(base);
   const voiceName = resolveVal(m.voice, m.customVoice);
   const voice = VOICE_PRESETS[m.voice] ?? VOICE_PRESETS.Custom;
   const body = resolveVal(m.bodyType, m.customBodyType);
@@ -227,8 +307,11 @@ export function traits(m: Model) {
     personality: resolveVal(m.personality, m.customPersonality),
     voiceName,
     timbre: voice.timbre,
-    photoStyle: m.photoStyle || "Realistic Editorial",
+    photoStyle: style.label,
+    style,
     outfit,
+    action: style.action(n.action),
+    setting: style.scene(n.setting),
     niche: n,
   };
 }
@@ -265,29 +348,29 @@ export function candidPrompt(m: Model) {
   const t = traits(m);
   const n = t.niche;
   return [
-    `Scene: ${t.first} ${n.action}, in ${n.setting}. A real moment caught by a friend on an iPhone, not a photoshoot.`,
+    `Scene: ${t.first} ${t.action}, in ${t.setting}. ${t.style.id === "Candid iPhone" ? "Front camera, held by her." : t.style.id === "Glamour Film" ? "A styled glamour shoot on location." : "A real moment, photographed by someone with her."}`,
     "",
     `Outfit Design: ${t.outfit}. Real fabric with small creases and natural drape; unbranded.`,
     "",
-    `Character Appearance: ${look(t)}. ${t.personality} energy, looking at the phone with a half-smile.`,
+    `Character Appearance: ${look(t)}. ${t.personality} energy. Pose: ${t.style.pose}.`,
     "",
-    `Environment: ${n.setting}; lived-in details, slightly imperfect framing, ordinary background objects.`,
+    `Environment: ${t.setting}; lived-in details, slightly imperfect framing, ordinary background objects.`,
     "",
-    "Art Style: candid smartphone photo, documentary realism, zero retouching.",
+    `Art Style: ${t.photoStyle} — ${t.style.hint}`,
     "",
-    "Photographic Treatment: iPhone 15 Pro main camera, 24mm, deep focus (everything reasonably sharp), mild HDR, slight noise in shadows, natural phone colour science, a little motion softness at the edges.",
+    `Photographic Treatment: ${t.style.camera}; ${t.style.lens}.`,
     "",
-    `Lighting: ${n.light}; available light only, natural falloff, no fill light.`,
+    `Lighting: ${t.style.light}; setting light: ${n.light}.`,
     "",
-    "Human Realism: visible pores, fine baby hairs, slight under-eye texture, natural skin colour variation, tiny asymmetry, real hands with correct fingers.",
+    `Human Realism: ${t.style.finish}; tiny asymmetry, real hands with correct fingers.`,
     "",
-    "Composition: vertical 9:16, subject slightly off-centre, casual tilt, cropped like a quick snapshot.",
+    `Composition: vertical 9:16, ${t.style.framing}.`,
     "",
-    "Overall Aesthetic: authentic, warm, effortless — feels like a real post from her camera roll.",
+    `Overall Aesthetic: ${t.style.id === "Glamour Film" ? "luxurious, confident, magazine-cover glamour" : "authentic, warm, effortless — feels like a real post from her camera roll"}.`,
     "",
     `Important: fictional ${t.age}, clearly adult; keep her face, hair and body exactly as the character sheet; tasteful and suggestive, never explicit.`,
     "",
-    `Negative Prompt: bokeh, blurred background, studio softboxes, ring light, glossy or waxy skin, plastic skin, CGI polish, over-sharpening, beauty filter, ${SAFE_NEG}.`,
+    `Negative Prompt: ${t.style.avoid}, waxy or plastic skin, CGI polish, over-sharpening, beauty filter, ${SAFE_NEG}.`,
   ].join("\n");
 }
 
@@ -296,19 +379,19 @@ export function candidPrompt(m: Model) {
 export function prosePrompt(m: Model, aspect = "3:4") {
   const t = traits(m);
   const n = t.niche;
-  const film = t.photoStyle === "Glamour Film";
+  const st = t.style;
   return [
     "Theme:",
-    `${film ? "Glamour film editorial shot on 35mm, warm grain and rich contrast" : "High-end editorial fashion photography with a scroll-stopping, sun-drenched mood"} (Aspect ${aspect}). Fictional AI persona, AI-disclosed.`,
+    `${st.label} photo — ${st.hint} (Aspect ${aspect}). Fictional AI persona, AI-disclosed.`,
     "",
     "Composition · Camera:",
-    `Three-quarter to full-body portrait in a dynamic triangular composition, eye level. ${film ? "35mm film camera, 50mm lens, f/2" : "Full-frame camera, 85mm lens, f/1.8"}; razor-sharp eyes.`,
+    `${st.framing}. ${st.camera}; ${st.lens}.`,
     "",
     "Background · Light:",
-    `Set in ${n.setting}. ${n.light}, soft rim light tracing the silhouette, crisp natural shadows.`,
+    `Set in ${t.setting}. ${st.light}. Setting light: ${n.light}.`,
     "",
     "Texture · Style:",
-    `${film ? "Fine film grain, halation on highlights, true-to-life skin" : "Hyper-real magazine detail: fabric weave, skin pores, subtle dewy sheen"}; no plastic retouching.`,
+    `${st.finish}; fabric weave visible; no plastic retouching.`,
     "",
     "Subject:",
     `${look(t)}. Keep identity locked to her character sheet.`,
@@ -317,10 +400,10 @@ export function prosePrompt(m: Model, aspect = "3:4") {
     `${t.personality}, confident gaze straight into the lens, ${t.eyes} eyes catching the light, ${t.hairColor} hair with fine strand detail.`,
     "",
     "Clothing · Pose:",
-    `Wearing ${t.outfit}. Pose: ${n.action}.`,
+    `Wearing ${t.outfit}. Pose: ${st.pose}, while ${t.action}.`,
     "",
     "Avoid:",
-    `slim or flat build, stiff stock poses, bad hands, plastic airbrushed skin, flat overcast light, ${SAFE_NEG}.`,
+    `${st.avoid}, slim or flat build, bad hands, plastic airbrushed skin, ${SAFE_NEG}.`,
   ].join("\n");
 }
 
@@ -332,11 +415,9 @@ export function jsonPrompt(m: Model, aspect = "3:4") {
   return JSON.stringify(
     {
       meta: { aspect_ratio: aspect, character: t.name, disclosure: "Fictional AI-generated adult persona. Not a real person.", style: t.photoStyle },
-      camera: t.photoStyle === "Candid iPhone"
-        ? { device: "iPhone 15 Pro", lens: "24mm main", focus: "deep focus", treatment: "natural phone HDR, light shadow noise" }
-        : { device: "full-frame camera", lens: "85mm", aperture: "f/1.8", focus: "razor-sharp eyes", angle: "eye level" },
-      lighting: { description: n.light, rim_light: "soft, tracing the silhouette", shadows: "crisp and natural" },
-      scene: { location: n.setting, action: n.action, mood: `${t.personality}, flirty, confident` },
+      camera: { style: t.photoStyle, device: t.style.camera, lens: t.style.lens, framing: t.style.framing },
+      lighting: { setup: t.style.light, setting_light: n.light },
+      scene: { location: t.setting, action: t.action, pose: t.style.pose, mood: `${t.personality}, flirty, confident` },
       subject: {
         age: t.age,
         ethnicity: t.ethnicity,
@@ -352,10 +433,10 @@ export function jsonPrompt(m: Model, aspect = "3:4") {
       outfit_details: { look: t.outfit, fit: "form-fitting, tailored", branding: "none" },
       skin_effects: {
         texture: "visible pores, fine baby hairs, natural colour variation",
-        finish: t.photoStyle === "Candid iPhone" ? "matte-natural, no sheen" : "subtle dewy sheen on cheekbones and shoulders",
+        finish: t.style.finish,
         details: t.details || "none",
       },
-      negatives: `plastic or waxy skin, CGI polish, extra fingers, deformed limbs, ${SAFE_NEG}`,
+      negatives: `${t.style.avoid}, plastic or waxy skin, CGI polish, extra fingers, deformed limbs, ${SAFE_NEG}`,
     },
     null,
     2,
@@ -397,7 +478,8 @@ export function videoPrompt(m: Model, opts: { mode: RefMode; partner?: Model; cl
     `Voice rule: match ONLY the voice timbre, pitch and pace of <<<audio_1>>> (${t.timbre}). Do NOT speak, repeat or quote any words from the audio sample.`,
     "",
     "GLOBAL RULES:",
-    "- One single continuous candid handheld take. No cuts, no scene changes, no slow motion.",
+    `- One single continuous take. Camera: ${t.style.videoCamera}. No cuts, no scene changes, no slow motion.`,
+    `- Look: ${t.photoStyle} — ${t.style.light}.`,
     `- Aspect ratio ${aspect}${opts.mode === "chain" ? ", identical to the previous clip" : ""}.`,
     `- Character A = <<<image_2>>> (${t.name}, fictional ${t.age}). Face, hair, body and outfit stay identical to the sheet for the whole clip.`,
     ...(pt
@@ -407,7 +489,7 @@ export function videoPrompt(m: Model, opts: { mode: RefMode; partner?: Model; cl
     `- Outfit stays on: ${t.outfit}. Tasteful and suggestive, never explicit, no nudity.`,
     "",
     "PART 1 — TIMED SHOT BREAKDOWN:",
-    `0–6s (Opening): handheld medium shot in ${n.setting}. ${t.first} is ${n.action}. She notices the camera and says: "${l1}" Camera: slight sway, slow push-in.`,
+    `0–6s (Opening): handheld medium shot in ${t.setting}. ${t.first} is ${t.action}. She notices the camera and says: "${l1}" Camera: slight sway, slow push-in.`,
     `6–11s (Build): she steps closer${pt ? `; ${pt.first} leans into frame laughing` : ""}. She says: "${l2}" Camera: delayed follow-pan as she moves, autofocus briefly hunts then locks on her eyes.`,
     `11–13s (Turn): she turns her shoulder toward the lens with a teasing look and says: "${l3}" Camera: quick micro-jolt, warm lens flare crosses frame.`,
     `13–15s (Resolution / reveal): she holds eye contact, smiles and says: "${l4}" Camera: settles, gentle pull-back to reveal the full look and ${n.light}.`,
@@ -455,15 +537,15 @@ export function storyboardPrompt(m: Model, aspect = "9:16") {
   const n = t.niche;
   return [
     `4-panel storyboard sheet (2×2 grid), each panel ${aspect}, simple numbered panels, photoreal frames.`,
-    `Character: ${look(t)}. Outfit: ${t.outfit}. Setting: ${n.setting}, ${n.light}.`,
-    `Panel 1 (0–6s): medium handheld shot, she is ${n.action}, noticing the camera.`,
+    `Character: ${look(t)}. Outfit: ${t.outfit}. Setting: ${t.setting}, ${n.light}.`,
+    `Panel 1 (0–6s): medium handheld shot, she is ${t.action}, noticing the camera.`,
     "Panel 2 (6–11s): she steps closer, playful smile, camera following a beat late.",
     "Panel 3 (11–13s): shoulder turn toward the lens, teasing look, warm lens flare.",
     "Panel 4 (13–15s): steady eye contact, slight pull-back revealing the full look.",
     `Negative: ${SAFE_NEG}.`,
     "",
     "OPENING FIRST-FRAME KEYFRAME (single image, becomes <<<image_1>>>):",
-    `Photoreal ${aspect} frame, handheld phone-camera look. ${look(t)}, wearing ${t.outfit}, ${n.action} in ${n.setting}, ${n.light}. Natural skin, no bokeh. Negative: ${SAFE_NEG}.`,
+    `Photoreal ${aspect} frame, ${t.photoStyle} style: ${t.style.camera}, ${t.style.lens}, ${t.style.light}. ${look(t)}, wearing ${t.outfit}, ${t.action} in ${t.setting}. ${t.style.framing}. ${t.style.finish}. Negative: ${t.style.avoid}, ${SAFE_NEG}.`,
   ].join("\n");
 }
 
