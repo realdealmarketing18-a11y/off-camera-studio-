@@ -51,16 +51,16 @@ export const PHOTO_STYLES: PhotoStyle[] = [
   {
     id: "Realistic Editorial",
     label: "Realistic",
-    hint: "A real photo of a real moment: true colours, natural light, her everyday outfit.",
-    card: { camera: "Full-frame camera", lens: "50mm f/2.8", light: "Natural daylight", outfit: "Her real everyday outfit", pose: "Natural, mid-moment" },
-    camera: "full-frame mirrorless camera, true-to-life colour",
-    lens: "50mm lens at f/2.8, natural perspective, background readable but softly out of focus",
-    light: "natural available light only, no studio lights, no fill",
-    framing: "three-quarter body at eye level, photographed by someone a few steps away",
-    pose: "natural and relaxed, caught mid-moment, not posing for the camera",
-    finish: "unretouched real skin: visible pores, fine baby hairs, natural colour variation, matte",
-    avoid: "studio lighting, heavy makeup, glossy retouching, posed fashion stances",
-    videoCamera: "handheld by a friend standing a few steps away, natural sway",
+    hint: "Looks like a real photo of a real person: real skin, soft daylight, natural makeup.",
+    card: { camera: "Full-frame camera", lens: "50mm f/4", light: "Soft window daylight", outfit: "Her real everyday outfit", pose: "Relaxed, natural stance" },
+    camera: "full-frame camera, true-to-life colour, no filters, no heavy retouching",
+    lens: "50mm lens at f/4, natural perspective, everything in clean focus",
+    light: "soft natural window daylight, gentle shadows, a patch of sunlight on the floor or wall, no studio flash",
+    framing: "full body or three-quarter body at eye level, simple uncluttered background",
+    pose: "relaxed natural stance, arms loose at her sides, calm direct look into the lens",
+    finish: "real skin: visible pores, light freckles, fine texture and natural colour variation, matte with no shine, natural minimal makeup, slightly imperfect real hair",
+    avoid: "glossy or oily skin, airbrushed or plastic skin, heavy contour, glam makeup, beauty filter, CGI or AI-render polish, dramatic lighting, oversaturated colour",
+    videoCamera: "steady handheld at eye level, natural daylight, no effects",
     wardrobe: (o) => o,
     action: (a) => a,
     scene: (s) => s,
@@ -68,15 +68,15 @@ export const PHOTO_STYLES: PhotoStyle[] = [
   {
     id: "AI Look",
     label: "AI look",
-    hint: "The polished AI-influencer look: glossy flawless skin, sculpted glam makeup, dramatic sunset glow.",
+    hint: "The obvious AI look: smooth plastic-perfect skin, glossy sheen, heavy glam makeup, dramatic glow.",
     card: { camera: "Ultra-sharp 8K look", lens: "85mm, creamy bokeh", light: "Dramatic sunset backlight", outfit: "Her niche outfit + statement jewellery", pose: "Head tilt, direct gaze" },
     camera: "ultra-sharp 8K digital look, rich saturated colour, high-end AI-influencer finish",
     lens: "85mm portrait lens at f/1.4, creamy bokeh, background melted into soft colour",
     light: "dramatic golden-hour or sunset backlight with a warm rim glow, soft beauty fill on the face, glowing highlights on skin",
     framing: "waist-up to three-quarter glamour portrait, slightly low angle, subject centred and dominant",
     pose: "head tilted, chin slightly down, sultry direct gaze into the lens, one shoulder toward camera",
-    finish: "flawless glossy skin with a high sheen, sculpted contour and highlight, full glossy lips, defined brows, voluminous glossy hair, polished picture-perfect finish",
-    avoid: "phone-camera look, flat or harsh light, grain, noise, dull colour, messy background",
+    finish: "smooth plastic-perfect airbrushed skin with no pores, high glossy sheen, sculpted contour and highlight, full glossy lips, defined brows, voluminous glossy hair, flawless mannequin-smooth AI-render polish",
+    avoid: "visible pores, freckles, skin texture, matte skin, phone-camera look, flat or harsh light, grain, noise, dull colour, messy background",
     videoCamera: "smooth cinematic glide with a slow push-in, sunset glow flaring gently behind her",
     wardrobe: (o) => `${o}, with statement jewellery`,
     action: (a) => a,
@@ -86,8 +86,8 @@ export const PHOTO_STYLES: PhotoStyle[] = [
 
 /** Step 1 of the wizard: what kind of model this is. */
 export const MODEL_KINDS = [
-  { id: "realistic", label: "Realistic", hint: "A real-looking woman, shot like a real photo." },
-  { id: "ai", label: "AI look", hint: "A woman with the polished AI-influencer look: glossy skin, glam makeup, sunset glow." },
+  { id: "realistic", label: "Realistic", hint: "Looks like a real woman: real skin with pores and freckles, soft daylight, natural makeup." },
+  { id: "ai", label: "AI look", hint: "A woman with the plastic-perfect AI look: airbrushed glossy skin, heavy glam, dramatic glow." },
   { id: "male", label: "Male", hint: "A realistic adult man, shot like a real photo." },
 ] as const;
 export type ModelKind = (typeof MODEL_KINDS)[number]["id"];
@@ -427,7 +427,7 @@ function candidPrompt_(m: Model) {
     "",
     `Important: fictional ${t.age}, clearly adult; keep her face, hair and body exactly as the character sheet; tasteful and suggestive, never explicit.`,
     "",
-    `Negative Prompt: ${t.style.avoid}, waxy or plastic skin, CGI polish, over-sharpening, beauty filter, ${SAFE_NEG}.`,
+    `Negative Prompt: ${t.style.avoid}, ${t.style.id === "AI Look" ? "" : "waxy or plastic skin, CGI polish, over-sharpening, beauty filter, "}${SAFE_NEG}.`,
   ].join("\n");
 }
 
@@ -448,7 +448,7 @@ function prosePrompt_(m: Model, aspect = "3:4") {
     `Set in ${t.setting}. ${st.light}. Setting light: ${n.light}.`,
     "",
     "Texture · Style:",
-    `${st.finish}; fabric weave visible; no plastic retouching.`,
+    `${st.finish}; fabric weave visible${st.id === "AI Look" ? "" : "; no plastic retouching"}.`,
     "",
     "Subject:",
     `${look(t)}. Keep identity locked to her character sheet.`,
@@ -460,7 +460,7 @@ function prosePrompt_(m: Model, aspect = "3:4") {
     `Wearing ${t.outfit}. Pose: ${st.pose}, while ${t.action}.`,
     "",
     "Avoid:",
-    `${st.avoid}, slim or flat build, bad hands, plastic airbrushed skin, ${SAFE_NEG}.`,
+    `${st.avoid}, slim or flat build, bad hands, ${st.id === "AI Look" ? "" : "plastic airbrushed skin, "}${SAFE_NEG}.`,
   ].join("\n");
 }
 
@@ -492,7 +492,7 @@ function jsonPrompt_(m: Model, aspect = "3:4") {
         finish: t.style.finish,
         details: t.details || "none",
       },
-      negatives: `${t.style.avoid}, plastic or waxy skin, CGI polish, extra fingers, deformed limbs, ${SAFE_NEG}`,
+      negatives: `${t.style.avoid}, ${t.style.id === "AI Look" ? "" : "plastic or waxy skin, CGI polish, "}extra fingers, deformed limbs, ${SAFE_NEG}`,
     },
     null,
     2,

@@ -288,10 +288,10 @@ export function ModelStudio({
               const on = kind === item.id;
               const spec =
                 item.id === "ai"
-                  ? ["Glossy, flawless skin", "Sculpted glam makeup", "Sunset glow, ultra-sharp"]
+                  ? ["Plastic-smooth skin, no pores", "Glossy sheen, heavy glam", "Dramatic glow, ultra-sharp"]
                   : item.id === "male"
                     ? ["Adult man, 23–45", "Real photo look", "Athletic, muscular or lean"]
-                    : ["Real photo look", "Natural light, true colours", "Real skin texture"];
+                    : ["Real skin: pores, freckles", "Soft window daylight", "Natural makeup, no shine"];
               return (
                 <Card key={item.id} active={on} onClick={() => pickKind(item.id)} className="flex gap-3 p-3 md:flex-col">
                   <div className="relative aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-xl bg-[#16161B] md:w-full">
