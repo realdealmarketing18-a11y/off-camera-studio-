@@ -110,10 +110,20 @@ function coverFor(place: string, male: boolean) {
  * reaches into frame and the lead reaches back. Touch stays on hands, wrist, jaw and collar; outfit on.
  * One beat per shot, building from fingertips (Ep 1) to laced hands (Ep 2) to being pulled in (Ep 3).
  */
+/** Where the finale's lean happens, by location: the knee goes on something that is really there. */
+export function seatFor(place = "") {
+  const p = place.toLowerCase();
+  if (/gym|studio|fitness|pilates|yoga/.test(p)) return { many: "a padded bench", one: "the bench" };
+  if (/yacht|boat|charter/.test(p)) return { many: "the deck cushions", one: "the cushion" };
+  if (/beach|cabo|malibu|pool|villa|resort/.test(p)) return { many: "a daybed", one: "the daybed" };
+  if (/bar|speakeasy|lounge|club/.test(p)) return { many: "a leather booth", one: "the booth seat" };
+  return { many: "the cushions", one: "the cushion" };
+}
+
 export const POV_RULE =
   "POV THROUGHOUT: the camera is the viewer's own eyes, handheld like a phone at arm's length and close; it moves a little, except in a shot that says the lens is steady. Only the viewer's hand and forearm ever enter the frame, from the bottom edge: never the viewer's head, hair, face, shoulder or body, no second person leaning into frame, no mirror; the lead looks into the lens and reaches back. Touch stays on hands, wrists, jaw, collar and shoulder; slow, tasteful, never explicit.";
 
-function touchBeat(n: number, i: number, lead: string, him: string): string {
+function touchBeat(n: number, i: number, lead: string, him: string, place = ""): string {
   const beats: Record<number, string[]> = {
     1: [
       `The viewer's hand reaches into frame toward ${lead}; ${lead} catches it by the fingertips and holds on`,
@@ -131,7 +141,7 @@ function touchBeat(n: number, i: number, lead: string, him: string): string {
       `the viewer's hand is on the door handle; ${lead}'s hand closes over it`,
       `${lead} touches the viewer's jaw with two fingers and turns the viewer's gaze back to ${him}`,
       `${lead} takes the viewer by the collar and pulls the lens in close`,
-      `${lead} lets go of the viewer's collar and slides one hand to the viewer's shoulder, easing the viewer back onto the cushions`,
+      `${lead} lets go of the viewer's collar and slides one hand to the viewer's shoulder, easing the viewer back onto ${seatFor(place).many}`,
     ],
   };
   const list = beats[n] ?? beats[3];
@@ -140,7 +150,7 @@ function touchBeat(n: number, i: number, lead: string, him: string): string {
 
 function shotsFor(n: number, s: ReturnType<typeof dramaSource>, lead: string, partner: string | undefined, male: boolean): Shot[] {
   const him = male ? "him" : "her";
-  const withTouch = baseShots(n, s, lead, partner, male).map((shot, i) => ({ ...shot, action: `POV touch: ${touchBeat(n, i, lead, him)}. ${shot.action}` }));
+  const withTouch = baseShots(n, s, lead, partner, male).map((shot, i) => ({ ...shot, action: `POV touch: ${touchBeat(n, i, lead, him, s.place)}. ${shot.action}` }));
   return withTransitions(n, withTouch, lead, male);
 }
 
@@ -181,7 +191,7 @@ function baseShots(n: number, s: ReturnType<typeof dramaSource>, lead: string, p
     { at: "7–16s", moment: "6 · The offer, in character", kind: "Across-the-room two-shot", action: `${lead} says it straight to the other person in the story, not to the camera.`, line: lines[2 % lines.length], hold: true },
     { at: "16–24s", moment: "7 · The payoff", kind: "Slow push-in on the other person, then back to the lead", action: `The person who doubted ${lead} finally notices. The opening moment comes back, reversed: ${f(0).charAt(0).toLowerCase() + f(0).slice(1)}, but this time ${lead} is the one smiling.` },
     // The finale hints where it goes and shows nothing: a knee on the cushion, a lean over the lens, cut to black.
-    { at: "24–30s", moment: "Close", kind: "POV from low on the cushions, looking up, the lens steady", action: `${lead} rises, puts one knee on the cushion right beside the lens and leans over it; ${pos} hair falls around the edges of the frame and ${lead} gives a slow smile down at the viewer. Cut to black on the smile.` },
+    { at: "24–30s", moment: "Close", kind: `POV from low on ${seatFor(s.place).many}, looking up, the lens steady`, action: `${lead} rises, puts one knee on ${seatFor(s.place).one} right beside the lens and leans over it; ${pos} hair falls around the edges of the frame and ${lead} gives a slow smile down at the viewer. Cut to black on the smile.` },
   ];
 }
 
