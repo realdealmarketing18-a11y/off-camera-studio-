@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Campaign, Model, StoryArc, StoryPart } from "@/lib/types";
+import { FrameGenerator } from "./FrameGenerator";
 import { Chip, GhostButton, SectionBlock, TextArea, TextInput, VoltButton, copyText } from "./ui";
 
 function emptyParts(): StoryArc["parts"] {
@@ -166,7 +167,7 @@ export function CampaignTab({
         >
           <p className="text-sm leading-6 text-[#C8C8D0]">{story.hook}</p>
           <div className="space-y-3">
-            {story.parts.map((part) => (
+            {story.parts.map((part, partIndex) => (
               <div key={part.title} className="rounded-xl border border-[#2A2A32] bg-[#0D0D10] p-3">
                 <div className="mb-2 flex items-center justify-between">
                   <p className="text-xs uppercase tracking-[0.16em] text-[#9A9AA3]">{part.title}</p>
@@ -182,6 +183,7 @@ export function CampaignTab({
                   </button>
                 </div>
                 <p className="text-sm leading-6">{part.copy}</p>
+                {partIndex === 2 ? <FrameGenerator story={story} toast={toast} /> : null}
               </div>
             ))}
           </div>

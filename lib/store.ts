@@ -2,7 +2,7 @@ import { clampAge } from "./age";
 import { slugify } from "./catalog";
 import { SEED_GPU, SEED_MODELS, SEED_STORIES } from "./seed";
 import { loadStoreText, saveStoreText } from "./storage";
-import type { Campaign, GpuSettings, Model, StoryArc, StudioStore } from "./types";
+import type { Campaign, FrameImage, GpuSettings, Model, StoryArc, StudioStore } from "./types";
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -173,9 +173,16 @@ export async function updateStory(id: string, patch: Partial<StoryArc>): Promise
     const index = store.stories.findIndex((story) => story.id === id);
     if (index < 0) return undefined;
     const current = store.stories[index];
+    // Generated frame images belong to the server: a story edit keeps them, whatever the form sent.
+    const parts = (patch.parts ?? current.parts).map((part, partIndex) => {
+      const images = current.parts[partIndex]?.frameImages;
+      if (!images) return { ...part, frameImages: undefined };
+      return { ...part, frameImages: images.slice(0, part.photoSequence?.length ?? 0) };
+    }) as StoryArc["parts"];
     const next: StoryArc = {
       ...current,
       ...patch,
+      parts,
       id: current.id,
       duo: Boolean(patch.duo ?? ((patch.modelIds ?? current.modelIds).length > 1)),
       updatedAt: new Date().toISOString(),
@@ -183,6 +190,22 @@ export async function updateStory(id: string, patch: Partial<StoryArc>): Promise
     store.stories[index] = next;
     await persist(store);
     return next;
+  });
+}
+
+/** Records one generated frame of a story's paid photo set (part 3). */
+export async function setFrameImage(storyId: string, frameIndex: number, image: FrameImage | null): Promise<StoryArc | undefined> {
+  return withLock(async () => {
+    const store = await ensureStore();
+    const story = store.stories.find((item) => item.id === storyId);
+    const part = story?.parts[2];
+    if (!story || !part?.photoSequence || frameIndex < 0 || frameIndex >= part.photoSequence.length) return undefined;
+    const images = Array.from({ length: part.photoSequence.length }, (_, i) => part.frameImages?.[i] ?? null);
+    images[frameIndex] = image;
+    part.frameImages = images;
+    story.updatedAt = new Date().toISOString();
+    await persist(store);
+    return story;
   });
 }
 

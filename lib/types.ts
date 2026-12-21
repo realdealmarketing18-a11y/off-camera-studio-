@@ -73,12 +73,24 @@ export interface Model {
   updatedAt: string;
 }
 
+/** One photo frame sent to Higgsfield. `url` is set once the finished image is saved in the studio. */
+export interface FrameImage {
+  status: "queued" | "in_progress" | "completed" | "failed" | "nsfw" | "canceled";
+  requestId: string;
+  model: string;
+  url?: string;
+  error?: string;
+  startedAt: string;
+}
+
 export interface StoryPart {
   title: string;
   channel: string;
   copy: string;
   poll?: string[];
   photoSequence?: string[];
+  /** Same order as photoSequence; empty slots are frames not generated yet. */
+  frameImages?: (FrameImage | null)[];
   price?: string;
 }
 

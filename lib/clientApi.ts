@@ -215,6 +215,10 @@ async function route(method: string, path: string, body: unknown): Promise<[numb
   const [kind, id, extra] = parts;
   const input = (body ?? {}) as Record<string, unknown>;
 
+  if (kind === "higgsfield") {
+    return [501, { error: "Higgsfield generation runs on the Vercel version of OFF-CAMERA, not this iPhone page." }];
+  }
+
   if (kind === "upload" && method === "POST") {
     const file = (body as FormData).get("file");
     if (!(file instanceof File)) return [400, { error: "Missing file" }];

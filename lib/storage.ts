@@ -4,7 +4,7 @@
 // and portraits are private files in Blob. Running on your own computer (neither is
 // connected): the store is data/store.json and portraits go in data/uploads/.
 
-import { mkdir, readFile, writeFile } from "fs/promises";
+import { mkdir, readFile, rm, writeFile } from "fs/promises";
 import path from "path";
 import { Redis } from "@upstash/redis";
 import { get, put } from "@vercel/blob";
@@ -70,6 +70,37 @@ export async function loadUpload(name: string): Promise<ReadableStream<Uint8Arra
   } catch {
     return null;
   }
+}
+
+// Secrets live under their own key, never inside the studio store that the browser loads.
+const SECRET_PREFIX = "off-camera:secret:";
+
+export async function loadSecret(name: string): Promise<string | null> {
+  if (redis) {
+    const value = await redis.get<unknown>(SECRET_PREFIX + name);
+    if (value == null) return null;
+    return typeof value === "string" ? value : JSON.stringify(value);
+  }
+  if (onVercel) throw new Error("No database connected: add Upstash Redis to this Vercel project.");
+  try {
+    return await readFile(path.join(DATA_DIR, `secret-${name}.json`), "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+export async function saveSecret(name: string, text: string | null): Promise<void> {
+  if (redis) {
+    if (text == null) await redis.del(SECRET_PREFIX + name);
+    else await redis.set(SECRET_PREFIX + name, text);
+    return;
+  }
+  if (onVercel) throw new Error("No database connected: add Upstash Redis to this Vercel project.");
+  await mkdir(DATA_DIR, { recursive: true });
+  const file = path.join(DATA_DIR, `secret-${name}.json`);
+  if (text == null) await rm(file, { force: true });
+  else await writeFile(file, text, { encoding: "utf8", mode: 0o600 });
 }
 
 export function storageStatus() {
