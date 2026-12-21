@@ -421,23 +421,23 @@ const PREMISES: Premise[] = [
     scene: "lingerie-lamp",
     duoOk: true,
     places: ["a Beverly Hills spa", "a Bali villa", "a Swiss lake retreat"],
-    titles: ["The Spa Closed for One Guest", "Robe Off. Phone Off. Door Locked.", "Do Not Disturb Means Do Not Disturb"],
-    hooks: ["The spa closed to everyone but {first}.", "Robe on. Phone on silent. 'Do not disturb' on the door."],
-    setup: "{first} booked out {place} for an afternoon. Robe, steam, cucumber water, and a 'do not disturb' sign.",
-    me: "booked the whole spa for myself. robe on, do not disturb. what's first?",
+    titles: ["The Spa Closed for One Guest", "Phone Off. Door Locked. Spa Closed.", "Do Not Disturb Means Do Not Disturb"],
+    hooks: ["The spa closed to everyone but {first}.", "Phone on silent. 'Do not disturb' on the door. Nobody else booked."],
+    setup: "{first} booked out {place} for an afternoon. Steam, candles, cucumber water, and a 'do not disturb' sign.",
+    me: "booked the whole spa for myself. phone off, do not disturb. what's first?",
     you: "{first} slips you the key card to {place}: 'Private spa. 3pm. Don't be late.'",
     question: "What's first?",
     poll: ["Steam room", "Rooftop pool", "Massage table"],
     teasers: ["Do not disturb. Unless you subscribe.", "Hour two of the spa day — on the wall."],
     frames: [
-      "Robe, slippers, hair up, walking the stone corridor",
+      "Walking the candle-lit stone corridor in {outfit}, glancing back",
       "Steam room, soft focus, droplets on glass",
       "Poolside in {outfit}, sunlight on water",
-      "Lamp-lit lounge, robe loose, relaxed smile",
+      "Lamp-lit lounge in {outfit}, stretched out on the chaise, relaxed smile",
       "Knock on the door: 'Your 5pm is here'",
     ],
     cliffhanger: "She didn't book a 5pm. Someone did.",
-    flirts: ["robe on, phone off, you're the only notification i want.", "the masseuse cancelled. any volunteers? 🌿", "i'm so relaxed i might say something i shouldn't."],
+    flirts: ["phone off, door locked, you're the only notification i want.", "the masseuse cancelled. any volunteers? 🌿", "i'm so relaxed i might say something i shouldn't."],
   },
   {
     id: "second-opinion",
@@ -588,8 +588,21 @@ const CARDS: Record<string, { role: string; tags: string[] }> = {
 
 const OUTFITS: Record<Heat, string[]> = {
   Flirty: ["a sundress", "a fitted romper", "a crop top and denim", "a silk slip dress"],
-  Spicy: ["black satin", "a backless dress", "a sheer-sleeve bodysuit", "a lace-trim camisole"],
-  Sizzling: ["a lace bralette set under an open robe", "lingerie-inspired satin", "a sheer robe over a matching set", "a corset top and silk"],
+  // Spelled out piece by piece: a two-word outfit ("black satin") lets the image model dress her in whatever it likes.
+  Spicy: [
+    "a black satin corset mini dress with thin straps and a sweetheart neckline",
+    "a backless silver sequin mini dress with a low draped back",
+    "a fitted black bodysuit with sheer mesh sleeves and high-waisted leather pants",
+    "an emerald satin slip dress with a lace-trim neckline, cut mid-thigh",
+    "a red one-shoulder satin mini dress, cut high on the thigh",
+    "a white corset top with a black satin mini skirt",
+  ],
+  Sizzling: [
+    "a black lace bralette and matching high-waisted set under a short sheer robe",
+    "a champagne satin corset top with matching satin shorts",
+    "a sheer black mesh bodysuit over a matching lace set",
+    "a wine-red corset top with a silk mini skirt and sheer stockings",
+  ],
 };
 
 /** Caption sign-offs: the tease rises with the heat, never explicit. */

@@ -97,11 +97,12 @@ function closeMove(place: string, lead: string, pos: string) {
 /** The layer that comes off in the first 3 seconds, matched to the place. */
 function coverFor(place: string, male: boolean) {
   const p = place.toLowerCase();
-  if (/\b(gym|fitness|iron|weights|locker|studio)\b/.test(p)) return male ? "an unzipped hoodie" : "an oversized unzipped hoodie";
+  // Her layer is short and styled, never frumpy: an image model turns "robe" or "cardigan" into a bathrobe or a blanket.
+  if (/\b(gym|fitness|iron|weights|locker|studio)\b/.test(p)) return male ? "an unzipped hoodie" : "a cropped zip-up hoodie";
   if (/\b(pool|beach|surf|sand|shore|cabana|island|resort|yacht|boat|deck|coast|riviera|lake)\b/.test(p)) return male ? "an open linen shirt" : "a sheer cover-up";
-  if (/\b(club|bar|party|lounge|rooftop|afterparty|festival|office|tower|firm)\b/.test(p)) return male ? "a jacket" : "a cropped jacket";
-  if (/\b(snow|ski|cabin|mountain|lodge|chalet|winter)\b/.test(p)) return male ? "a heavy knit sweater" : "an oversized knit cardigan";
-  return male ? "an open jacket" : "a loose silk robe";
+  if (/\b(club|bar|party|lounge|rooftop|afterparty|festival|office|tower|firm)\b/.test(p)) return male ? "a jacket" : "a cropped leather jacket";
+  if (/\b(snow|ski|cabin|mountain|lodge|chalet|winter)\b/.test(p)) return male ? "a heavy knit sweater" : "an open cropped cream knit cardigan";
+  return male ? "an open jacket" : "a short, loosely tied sheer black silk robe";
 }
 
 function shotsFor(n: number, s: ReturnType<typeof dramaSource>, lead: string, partner: string | undefined, male: boolean): Shot[] {
@@ -119,7 +120,7 @@ function baseShots(n: number, s: ReturnType<typeof dramaSource>, lead: string, p
     // Never the same garment over itself (a shirt off to reveal a shirt): fall back to a jacket.
     const cover = (m: boolean) => {
       const c = coverFor(s.place, m);
-      const noun = c.split(" ").pop() ?? "";
+      const noun = c.match(/hoodie|jacket|cover-up|cardigan|robe|shirt|sweater/)?.[0] ?? "";
       return outfit.toLowerCase().includes(noun) ? (m ? "a light jacket" : "a cropped jacket") : c;
     };
     const reveal = male
