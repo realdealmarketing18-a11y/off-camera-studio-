@@ -111,7 +111,7 @@ function coverFor(place: string, male: boolean) {
  * One beat per shot, building from fingertips (Ep 1) to laced hands (Ep 2) to being pulled in (Ep 3).
  */
 export const POV_RULE =
-  "POV THROUGHOUT: the camera is the viewer's own eyes, handheld like a phone at arm's length, close and a little unsteady. The viewer's hand and forearm enter from the bottom edge of the frame (never a face, no mirror); the lead looks into the lens and reaches back. Touch stays on hands, wrists, jaw, collar and shoulder; slow, tasteful, never explicit.";
+  "POV THROUGHOUT: the camera is the viewer's own eyes, handheld like a phone at arm's length, close and a little unsteady. Only the viewer's hand and forearm ever enter the frame, from the bottom edge: never the viewer's head, hair, face, shoulder or body, no second person leaning into frame, no mirror; the lead looks into the lens and reaches back. Touch stays on hands, wrists, jaw, collar and shoulder; slow, tasteful, never explicit.";
 
 function touchBeat(n: number, i: number, lead: string, him: string): string {
   const beats: Record<number, string[]> = {
