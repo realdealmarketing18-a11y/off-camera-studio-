@@ -337,11 +337,11 @@ export function keyframePrompts(arc: ArcBits, cast: Model[], n: number, hasSheet
   const t = traits(cast[0]);
   return p.shots.map((s) =>
     [
-      `Render this shot exactly as written: one photoreal still keyframe, vertical 9:16.`,
+      `Render this shot exactly as written: one photoreal still keyframe, vertical 9:16.${realistic(t) ? ` ${REAL_FIRST}` : ""}`,
       `Episode ${n}, shot ${s.n} of ${p.shots.length} — camera: ${s.camera}.`,
       `The camera records: ${s.records}${s.line ? ` ${p.name} is mid-line, saying "${s.line}"` : ""}`,
       `Light: ${s.light}.`,
-      `${hasSheet ? "Face: identical to the attached character sheet. " : ""}${p.name}: ${p.face}. Keep the face identical across every frame. Do not invent new features.`,
+      `${hasSheet ? "Face: identical to the attached character sheet. " : ""}${p.name}: ${realFace(p.face, t)}. Keep the face identical across every frame. Do not invent new features.`,
       `Wardrobe: ${p.wardrobe}. Location: ${p.place}.`,
       `Look: ${t.style.camera}; ${t.style.lens}. Skin: ${t.style.finish}.`,
       `${p.name} is a fictional adult (AI-generated). Tasteful and suggestive, never explicit; the outfit stays on.`,
@@ -349,6 +349,12 @@ export function keyframePrompts(arc: ArcBits, cast: Model[], n: number, hasSheet
     ].join("\n"),
   );
 }
+
+/** Realistic style only: a first line the image model can't miss, and the face without beauty-edit words. */
+const REAL_FIRST = "Unretouched real photo, like a 35mm or phone snapshot, not a beauty edit: real skin with visible pores, peach fuzz and small imperfections.";
+const realistic = (t: ReturnType<typeof traits>) => t.style.id === "Realistic Editorial";
+const realFace = (face: string, t: ReturnType<typeof traits>) =>
+  realistic(t) ? face.replace(/\b(luminous|glossed|glossy|flawless|glowing|poreless|airbrushed)\s+/gi, "") : face;
 
 /** Seconds in each poster teaser clip. */
 export const TEASER_SECONDS = 5;
@@ -363,11 +369,11 @@ export function teaserClipPrompts(arc: ArcBits, cast: Model[], hasSheet: boolean
     const p = plan(arc, cast, n);
     const s = pick(p.shots);
     return [
-      `${TEASER_SECONDS}-second seamless looping clip, vertical 9:16, for a drama poster's corner preview. One continuous take, no cuts, no transitions; the last frame flows back into the first.`,
+      `${TEASER_SECONDS}-second seamless looping clip, vertical 9:16, for a drama poster's corner preview. One continuous take, no cuts, no transitions; the last frame flows back into the first.${realistic(t) ? ` ${REAL_FIRST}` : ""}`,
       `Moment (Episode ${n}): ${s.records.replace(/([.!?]')\./g, "$1")}`,
       `Camera: ${camera}, a slow, small push-in. ${mood(p.male)}`,
       `Light: ${s.light}.`,
-      `${hasSheet ? "Face: identical to the attached character sheet. " : ""}${p.name}: ${p.face}. Wardrobe: ${p.wardrobe}. Location: ${p.place}.`,
+      `${hasSheet ? "Face: identical to the attached character sheet. " : ""}${p.name}: ${realFace(p.face, t)}. Wardrobe: ${p.wardrobe}. Location: ${p.place}.`,
       `Look: ${t.style.camera}; ${t.style.lens}. Skin: ${t.style.finish}.`,
       `No dialogue, no text on screen. ${p.name} is a fictional adult (AI-generated). Tasteful and suggestive, never explicit; the outfit stays on.`,
       `Negative: ${t.style.avoid}, extra fingers, warped face, ${SAFE_NEG}.`,
