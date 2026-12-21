@@ -181,6 +181,8 @@ export function StoryCover({
     .map((id) => models.find((m) => m.id === id)?.portraitUrl ?? "")
     .filter(Boolean)
     .slice(0, 2);
+  // A drama poster used as the cover is finished artwork: show it whole, with no second title on top.
+  const posterCover = Boolean(story.coverUrl && story.coverUrl === story.drama?.poster?.url);
   const font = coverFontFor(story.modelIds?.[0], models);
   const lead = models.find((m) => m.id === story.modelIds?.[0]);
   const key = `${title}|${portraits.join(",")}|${font.name}`;
@@ -188,23 +190,27 @@ export function StoryCover({
   useEffect(() => {
     let live = true;
     setReady(false);
-    if (ref.current && title) renderCover(ref.current, title, portraits, font).then(() => live && setReady(true));
+    if (ref.current && title && !posterCover) renderCover(ref.current, title, portraits, font).then(() => live && setReady(true));
     return () => {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, posterCover]);
 
   if (!title) return null;
 
   async function download() {
-    const canvas = ref.current;
-    if (!canvas) return;
     let blob: Blob | null = null;
-    try {
-      blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
-    } catch {
-      blob = null;
+    if (posterCover && story.coverUrl) {
+      blob = await fetch(story.coverUrl).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+    } else {
+      const canvas = ref.current;
+      if (!canvas) return;
+      try {
+        blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+      } catch {
+        blob = null;
+      }
     }
     if (!blob) {
       toast("This photo can't be exported — try a portrait uploaded in the app");
@@ -238,7 +244,17 @@ export function StoryCover({
 
   return (
     <div className="space-y-2">
+      {posterCover ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={story.coverUrl}
+          alt={`Story cover: ${title}`}
+          onLoad={() => setReady(true)}
+          className="block aspect-[9/16] w-full max-w-[360px] rounded-xl border border-[#2A2A32] bg-[#0D0D10] object-cover"
+        />
+      ) : null}
       <canvas
+        hidden={posterCover}
         ref={ref}
         aria-label={`Story cover: ${title}`}
         className="block w-full max-w-[360px] rounded-xl border border-[#2A2A32] bg-[#0D0D10]"
@@ -275,7 +291,7 @@ export function StoryCover({
         ) : null}
         {onCoverChange && story.coverUrl ? (
           <button type="button" className="text-xs text-[#9A9AA3] underline" onClick={() => onCoverChange("")}>
-            Back to her portrait
+            {posterCover ? "Back to the photo cover" : "Back to her portrait"}
           </button>
         ) : null}
         {lead ? <span className="text-xs text-[#9A9AA3]">{lead.name.split(" ")[0]}&apos;s font · {font.name}</span> : null}

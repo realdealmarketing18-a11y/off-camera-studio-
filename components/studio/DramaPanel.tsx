@@ -334,7 +334,9 @@ export function DramaPanel({
                     type="button"
                     className="text-[#D4FF39] underline"
                     onClick={async () => {
-                      await onSaveStory({ id: story.id, coverUrl: drama.poster?.url });
+                      // Keep the old photo for the storyboard: a poster is no good to frame shots from.
+                      const keepScene = story.coverUrl && !story.sceneUrl && story.coverUrl !== drama.poster?.url ? { sceneUrl: story.coverUrl } : {};
+                      await onSaveStory({ id: story.id, coverUrl: drama.poster?.url, ...keepScene });
                       toast("Poster is now the story cover");
                     }}
                   >
@@ -407,7 +409,7 @@ export function DramaPanel({
                   <p className="text-[10px] uppercase tracking-[0.14em] text-[#9A9AA3]">Plan first · storyboard → keyframes → video</p>
                   {showPlan === ep.n ? (() => {
                     const board = storyboard(story, cast, ep.n);
-                    return <Storyboard shots={board.shots} keyframes={ep.keyframes} duo={board.duo} wardrobe={board.wardrobe} place={board.place} photos={cast.map((m) => m.portraitUrl).filter(Boolean)} cover={story.coverUrl || undefined} faces={story.coverFaces} />;
+                    return <Storyboard shots={board.shots} keyframes={ep.keyframes} duo={board.duo} wardrobe={board.wardrobe} place={board.place} photos={cast.map((m) => m.portraitUrl).filter(Boolean)} cover={story.sceneUrl || (story.coverUrl && story.coverUrl !== drama.poster?.url ? story.coverUrl : undefined)} faces={story.coverFaces} />;
                   })() : null}
                   {ep.keyframes?.length && showPlan !== ep.n ? (
                     <div className="grid grid-cols-4 gap-1">

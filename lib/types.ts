@@ -164,7 +164,9 @@ export interface StoryArc {
   outfit?: string;
   /** cover photo chosen for this story (else her portrait) */
   coverUrl?: string;
-  /** Where each cast member's face sits in the cover photo (percent of width/height), in modelIds order. */
+  /** The scene photo the storyboard frames its shots from, when the cover is a poster. */
+  sceneUrl?: string;
+  /** Where each cast member's face sits in the scene photo (percent of width/height), in modelIds order. */
   coverFaces?: { x: number; y: number }[];
   /** Higgsfield renders of the PPV frames */
   renders?: StoryRender[];
