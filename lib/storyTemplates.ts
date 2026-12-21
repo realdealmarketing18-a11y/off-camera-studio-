@@ -20,6 +20,15 @@ export interface StoryTemplate {
   build: (lead: Model, partner?: Model) => Omit<StoryArc, "id" | "createdAt" | "updatedAt">;
 }
 
+/** she/her/her or he/him/his, so a male lead or partner reads right. */
+function pron(model: Model) {
+  return model.gender === "Male" ? { subj: "he", obj: "him", poss: "his" } : { subj: "she", obj: "her", poss: "her" };
+}
+
+function cap(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
 function firstName(model: Model): string {
   return model.name.trim().split(/\s+/)[0] || model.name;
 }
@@ -37,7 +46,7 @@ export const STORY_TEMPLATES: StoryTemplate[] = [
   {
     id: "after-the-workout",
     title: "After the Workout",
-    summary: "Gym partners, coffee at hers, one question she's been holding for weeks. Ends on the kiss.",
+    summary: "Gym partners, coffee at home, one question held back for weeks. Ends on the kiss.",
     duo: true,
     leadRole: "Asks the question · hosts coffee",
     partnerRole: "At the squat rack · says yes",
@@ -45,23 +54,25 @@ export const STORY_TEMPLATES: StoryTemplate[] = [
       if (!partner) throw new Error("After the Workout needs a partner model");
       const a = firstName(lead);
       const b = firstName(partner);
+      const A = pron(lead);
+      const B = pron(partner);
       return {
         title: "After the Workout",
         modelIds: [lead.id, partner.id],
         duo: true,
-        hook: "One more rep. One coffee. One question she'd been holding for weeks.",
+        hook: `One more rep. One coffee. One question ${A.subj}'d been holding for weeks.`,
         draftPrice: "$9.99",
         parts: [
           {
             title: "Part 1 · Free X hook + poll",
             channel: "X · Free",
-            copy: `Fictional AI personas · ${lead.name} and ${partner.name}, ${pairAges(lead, partner)}. Same gym, same squat rack, every morning for a year. Today ${a} said “Coffee at mine? The house is empty.” Over two mugs on the counter, her hand found ${b}'s and stayed there. Then she asked: “Can I kiss you?” What did ${b} say?`,
-            poll: ["Yes.", "Not yet.", "She picked up her keys."],
+            copy: `Fictional AI personas · ${lead.name} and ${partner.name}, ${pairAges(lead, partner)}. Same gym, same squat rack, every morning for a year. Today ${a} said “Coffee at mine? The house is empty.” Over two mugs on the counter, ${A.poss} hand found ${b}'s and stayed there. Then ${A.subj} asked: “Can I kiss you?” What did ${b} say?`,
+            poll: ["Yes.", "Not yet.", `${cap(B.subj)} picked up ${B.poss} keys.`],
           },
           {
             title: "Part 2 · Fanvue wall teaser",
             channel: "Fanvue · Wall teaser",
-            copy: "AI-disclosed teaser. One kitchen frame: two matching orange sets, two coffees going cold, their hands resting together on the marble. Caption: “She said yes. The whole morning is on Fanvue.”",
+            copy: `AI-disclosed teaser. One kitchen frame: two matching orange sets, two coffees going cold, their hands resting together on the marble. Caption: “${cap(B.subj)} said yes. The whole morning is on Fanvue.”`,
           },
           {
             title: "Part 3 · Paid 5-photo Fanvue PPV",
@@ -69,7 +80,7 @@ export const STORY_TEMPLATES: StoryTemplate[] = [
             price: "$9.99",
             copy: "Draft PPV pack. Five cinematic romance frames, clearly adult, AI-disclosed. Ends on the kiss and the rings, not past it.",
             photoSequence: [
-              `Gym wide: ${b} mid-squat, ${a} spotting behind her, “One more. I've got you.”`,
+              `Gym wide: ${b} mid-squat, ${a} spotting behind ${B.obj}, “One more. I've got you.”`,
               "Doorway: both walking in with gym bags and keys, sunlit hall, the house empty",
               "Kitchen close: two mugs, hands touching on the marble, neither pulling away",
               "Profile two-shot: foreheads nearly touching, “Can I kiss you?”, golden window light",

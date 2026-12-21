@@ -4,7 +4,7 @@
 
 import { adultAgeShort } from "./age";
 import { resolveVal } from "./catalog";
-import { lookLine } from "./modelLook";
+import { genderNoun, lookLine } from "./modelLook";
 import type { Model } from "./types";
 
 export const NEGATIVES =
@@ -21,14 +21,19 @@ export function framePrompt(frame: string, cast: Model[], options: FramePromptOp
   const beat = frame.replace(/^Frame \d+ · /, "").replace(/[.\s]+$/, "");
   const duo = cast.length > 1;
   const anime = cast[0]?.style === "Anime";
+  const male = cast.length > 0 && cast.every((m) => m.gender === "Male");
+  const anyMale = cast.some((m) => m.gender === "Male");
+  const noun = (m: Model) => genderNoun(m);
+  const person = male ? "man" : anyMale ? "person" : "woman";
+  const pro = male ? "his" : anyMale ? "their" : "her";
 
   const people = cast.length
     ? cast.map((model, index) =>
         options.withRefs
-          ? `The woman in reference image ${index + 1} is ${model.name}, ${lookLine(model)}.`
-          : `${duo ? model.name : "Her"}: ${model.name}, ${lookLine(model)}.`,
+          ? `The ${noun(model)} in reference image ${index + 1} is ${model.name}, ${lookLine(model)}.`
+          : `${duo ? model.name : male ? "Him" : "Her"}: ${model.name}, ${lookLine(model)}.`,
       )
-    : ["A fictional clearly adult woman."];
+    : [`A fictional clearly adult ${person}.`];
 
   const full = [
     anime
@@ -37,24 +42,26 @@ export function framePrompt(frame: string, cast: Model[], options: FramePromptOp
     `Scene: ${beat}.`,
     ...people,
     options.withRefs
-      ? "Keep each woman's face, hair and build exactly as in her reference image."
+      ? `Keep each ${person}'s face, hair and build exactly as in ${pro} reference image.`
       : duo
-        ? "Keep each woman's face and hair consistent with her character."
-        : "Keep her face and hair consistent with her character.",
+        ? `Keep each ${person}'s face and hair consistent with ${pro} character.`
+        : `Keep ${pro} face and hair consistent with ${pro} character.`,
     duo
-      ? "Mood: a natural, candid moment between the two women. Tasteful, no nudity, nothing explicit."
-      : "Mood: flirty, confident, looking at camera. Tasteful and suggestive, fully clothed or in lingerie-style fashion, no nudity, nothing explicit.",
+      ? `Mood: a natural, candid moment between the two ${male ? "men" : anyMale ? "friends" : "women"}. Tasteful, no nudity, nothing explicit.`
+      : male
+        ? "Mood: flirty, confident, looking at camera. Tasteful and suggestive, fully clothed or shirtless, no nudity, nothing explicit."
+        : "Mood: flirty, confident, looking at camera. Tasteful and suggestive, fully clothed or in lingerie-style fashion, no nudity, nothing explicit.",
     "Avoid: text, logos, watermarks, teen or youthful features, school uniforms, extra fingers.",
   ].join(" ");
 
   if (!options.maxLength || full.length <= options.maxLength) return full;
-  // Short form for models with a length limit: style, scene, then each woman's name, age and hair.
+  // Short form for models with a length limit: style, scene, then each person's name, age and hair.
   const short = [
     anime ? "Anime illustration." : "Photorealistic editorial photo.",
     `Scene: ${beat}.`,
     ...cast.map(
       (model) =>
-        `${model.name}: fictional adult ${adultAgeShort(model.age)} woman, ${resolveVal(model.hairColor, model.customHairColor)} hair.`,
+        `${model.name}: fictional adult ${adultAgeShort(model.age)} ${noun(model)}, ${resolveVal(model.hairColor, model.customHairColor)} hair.`,
     ),
     "Tasteful, no nudity, no text.",
   ].join(" ");

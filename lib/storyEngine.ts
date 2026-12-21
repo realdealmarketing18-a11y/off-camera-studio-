@@ -9,6 +9,7 @@
 
 import { adultAgeShort } from "./age";
 import { resolveVal } from "./catalog";
+import { forGender } from "./pro";
 import type { Model, StoryArc } from "./types";
 
 export type Heat = "Flirty" | "Spicy" | "Sizzling";
@@ -598,6 +599,47 @@ const SIGNOFFS: Record<Heat, string[]> = {
   Sizzling: ["I've never posted one like this. Only for you 🔥", "Lights low. Door locked. Your turn 😈", "The ending is the reason I made this."],
 };
 
+/** Male leads: same heat ladder, menswear. Suggestive at most. */
+const MALE_OUTFITS: Record<Heat, string[]> = {
+  Flirty: ["a fitted white tee and jeans", "a linen shirt with the sleeves rolled", "a fitted polo and chinos", "an open short-sleeve shirt"],
+  Spicy: ["a black shirt unbuttoned at the collar", "a fitted knit and tailored trousers", "a tank top and grey sweatpants", "a silk shirt, half-unbuttoned"],
+  Sizzling: ["an open silk robe over lounge pants", "a shirt fully unbuttoned", "low-slung grey sweatpants, shirtless", "shirtless in tailored trousers"],
+};
+
+export const MALE_HEAT_HINTS: Record<Heat, string> = {
+  Flirty: "Easy smile, rolled sleeves, a wink",
+  Spicy: "Open collar, lamplight, a slow tease",
+  Sizzling: "Shirt off, shadows — the most daring tease, still no explicit content",
+};
+
+/** Premise wording that only fits a woman, rewritten for a male lead (pronouns are swapped after). */
+const MALE_PHRASES: [RegExp, string][] = [
+  [/strap off one shoulder/g, "shirt open at the collar"],
+  [/adjusting the strap/g, "adjusting her collar"],
+  [/Swimsuit she said/g, "Swimwear she said"],
+  [/mock-annoyed pout/g, "mock-annoyed frown"],
+  [/no makeup/g, "no effort"],
+  [/Little black dress/g, "Sharp black suit"],
+  [/same dress/g, "same outfit"],
+  [/\ba dress\b/g, "a shirt"],
+  [/\bthe dress\b/g, "the shirt"],
+  [/\bheels\b/g, "shoes"],
+  [/\bHeels\b/g, "Shoes"],
+  [/girls' night/g, "guys' night"],
+  [/\blingerie\b/g, "loungewear"],
+  [/\blace\b/g, "silk"],
+];
+
+export function forLead(text: string, male: boolean): string {
+  if (!male) return text;
+  return forGender(MALE_PHRASES.reduce((t, [re, to]) => t.replace(re, to), text), true);
+}
+
+/** POV labels as shown to the user: "His story" for a male lead. */
+export function povLabel(pov: Pov, male: boolean) {
+  return male ? pov.replace(/^Her /, "His ") : pov;
+}
+
 const PRICES: Record<Heat, number> = { Flirty: 7.99, Spicy: 12.99, Sizzling: 19.99 };
 
 export const PREMISE_OPTIONS = PREMISES.map(({ id, label, duoOk }) => ({ id, label, duoOk }));
@@ -646,17 +688,19 @@ export function generateStory(options: StoryOptions): Partial<StoryArc> & { prem
   const lead = models[0];
   const buddy = models[1];
   const first = duo ? `${firstName(lead)} & ${firstName(buddy)}` : firstName(lead);
-  const place = pick(premise.places, rand);
-  const outfit = pick(OUTFITS[heat], rand);
+  const male = lead.gender === "Male";
+  const place = forLead(pick(premise.places, rand), male);
+  const outfit = pick((male ? MALE_OUTFITS : OUTFITS)[heat], rand);
   const job = resolveVal(lead.occupation, lead.customOccupation).toLowerCase();
 
   const fill = (text: string) =>
-    text
+    forLead(text, male)
       .replaceAll("{first}", first)
       .replaceAll("{place}", place)
       .replaceAll("{outfit}", outfit)
       .replaceAll("{job}", job)
       .replaceAll("{b}", buddy ? firstName(buddy) : "");
+  const g = (text: string) => forLead(text, male);
 
   const disclosure = duo
     ? `Fictional AI personas · ${models.map((m) => `${m.name}, ${adultAgeShort(m.age)} adult`).join(" and ")} · adult best friends / travel partners.`
@@ -673,7 +717,7 @@ export function generateStory(options: StoryOptions): Partial<StoryArc> & { prem
   const cardLine = `${first}: ${card.role} ${[...card.tags, heat].map((t) => `[${t}]`).join(" ")}`;
 
   const flirt = fill(pick(premise.flirts, rand));
-  const signoff = pick(SIGNOFFS[heat], rand);
+  const signoff = g(pick(SIGNOFFS[heat], rand));
   const speaker = duo ? firstName(lead) : first;
   const flirtLine = pov === "Her texts" ? `[11:48 PM] ${speaker}: ${flirt}\n[11:49 PM] ${speaker}: vote below 👇` : `${speaker}: “${flirt}”`;
 

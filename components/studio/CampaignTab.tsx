@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { HEATS, POVS, availablePremises, generateStory, type Heat, type Pov } from "@/lib/storyEngine";
+import { HEATS, MALE_HEAT_HINTS, POVS, availablePremises, generateStory, povLabel, type Heat, type Pov } from "@/lib/storyEngine";
 import type { Campaign, Model, StoryArc, StoryPart } from "@/lib/types";
 import { StoryCover } from "./StoryCover";
 import { HiggsfieldPanel } from "./HiggsfieldPanel";
@@ -50,6 +50,7 @@ export function CampaignTab({
   const [heat, setHeat] = useState<Heat>("Spicy");
   const [pov, setPov] = useState<Pov>("Her story");
   const [premiseId, setPremiseId] = useState<string>("surprise");
+  const leadMale = models.find((model) => model.id === editing?.modelIds?.[0])?.gender === "Male";
 
   function usedPremises(modelIds: string[]) {
     return stories
@@ -112,7 +113,7 @@ export function CampaignTab({
               </div>
             </div>
             <div>
-              <p className="mb-2 text-xs text-[#9A9AA3]">Heat · {HEATS.find((h) => h.id === heat)?.hint}</p>
+              <p className="mb-2 text-xs text-[#9A9AA3]">Heat · {leadMale ? MALE_HEAT_HINTS[heat] : HEATS.find((h) => h.id === heat)?.hint}</p>
               <div className="flex flex-wrap gap-2">
                 {HEATS.map((h) => (
                   <Chip key={h.id} label={h.id} active={heat === h.id} onClick={() => setHeat(h.id)} />
@@ -123,10 +124,10 @@ export function CampaignTab({
               ) : null}
             </div>
             <div>
-              <p className="mb-2 text-xs text-[#9A9AA3]">Told as · {POVS.find((v) => v.id === pov)?.hint}</p>
+              <p className="mb-2 text-xs text-[#9A9AA3]">Told as · {leadMale ? POVS.find((v) => v.id === pov)?.hint.replace(/\bher\b/g, "him").replace(/\bHer\b/g, "His") : POVS.find((v) => v.id === pov)?.hint}</p>
               <div className="flex flex-wrap gap-2">
                 {POVS.map((v) => (
-                  <Chip key={v.id} label={v.id} active={pov === v.id} onClick={() => setPov(v.id)} />
+                  <Chip key={v.id} label={povLabel(v.id, leadMale)} active={pov === v.id} onClick={() => setPov(v.id)} />
                 ))}
               </div>
             </div>
@@ -136,7 +137,7 @@ export function CampaignTab({
           </div>
         </SectionBlock>
         {editing.title?.trim() ? (
-          <SectionBlock title="Cover" hint="Builds itself from the title and her photo. Saves as a 4:5 image.">
+          <SectionBlock title="Cover" hint={`Builds itself from the title and ${leadMale ? "his" : "her"} photo. Saves as a 4:5 image.`}>
             <StoryCover story={editing} models={models} toast={toast} onCoverChange={(url) => setEditing({ ...editing, coverUrl: url })} />
           </SectionBlock>
         ) : null}
