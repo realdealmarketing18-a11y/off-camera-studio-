@@ -7,6 +7,34 @@ const W = 1080;
 const H = 1350; // 4:5 — fits X, Fanvue and Instagram feeds
 const PINK = "#F28AC0";
 
+/** Title fonts. Each model gets her own, so her covers are recognisably hers. */
+export const COVER_FONTS = [
+  { name: "Kaushan Script", v: "--font-c1", weight: "400", style: "", scale: 1 },
+  { name: "Great Vibes", v: "--font-c2", weight: "400", style: "", scale: 1.15 },
+  { name: "Pacifico", v: "--font-c3", weight: "400", style: "", scale: 0.85 },
+  { name: "Yellowtail", v: "--font-c4", weight: "400", style: "", scale: 1.05 },
+  { name: "Abril Fatface", v: "--font-c5", weight: "400", style: "", scale: 0.9 },
+  { name: "Permanent Marker", v: "--font-c6", weight: "400", style: "", scale: 0.85 },
+  { name: "Satisfy", v: "--font-c7", weight: "400", style: "", scale: 1.05 },
+  { name: "Lobster", v: "--font-c8", weight: "400", style: "", scale: 0.95 },
+  { name: "Parisienne", v: "--font-c9", weight: "400", style: "", scale: 1.1 },
+  { name: "Sacramento", v: "--font-c10", weight: "400", style: "", scale: 1.25 },
+  { name: "Playfair Display", v: "--font-c11", weight: "700", style: "italic", scale: 0.9 },
+  { name: "Caveat", v: "--font-c12", weight: "700", style: "", scale: 1.1 },
+] as const;
+
+export type CoverFont = (typeof COVER_FONTS)[number];
+
+/**
+ * Give every model her own font: models in creation order each take the next font,
+ * so no two of the first twelve share one. Same model, same font, every story.
+ */
+export function coverFontFor(modelId: string | undefined, models: Model[]): CoverFont {
+  const order = [...models].sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || "") || a.id.localeCompare(b.id));
+  const index = Math.max(0, order.findIndex((m) => m.id === modelId));
+  return COVER_FONTS[index % COVER_FONTS.length];
+}
+
 /** Cover title: drop the "Name: " prefix so the cover carries as little text as possible. */
 export function coverTitle(title: string) {
   const i = title.indexOf(": ");
@@ -55,16 +83,22 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   return lines;
 }
 
-export async function renderCover(canvas: HTMLCanvasElement, title: string, portraits: string[]) {
+export async function renderCover(canvas: HTMLCanvasElement, title: string, portraits: string[], font: CoverFont = COVER_FONTS[0]) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   canvas.width = W;
   canvas.height = H;
-  const script = cssFont("--font-script", "cursive");
+  const family = cssFont(font.v, "cursive");
+  const face = (px: number) => `${font.style} ${font.weight} ${Math.round(px)}px ${family}`.trim();
   const sans = cssFont("--font-inter", "sans-serif");
   try {
-    await document.fonts.load(`120px ${script}`);
-    await document.fonts.load(`700 40px ${sans}`);
+    // Load the faces for the exact title text, then make sure they really arrived
+    // (several covers loading at once can resolve before the file is in).
+    await Promise.all([document.fonts.load(face(120), title), document.fonts.load(`700 40px ${sans}`, "EP.1")]);
+    for (let i = 0; i < 20 && !document.fonts.check(face(120), title); i++) {
+      await new Promise((r) => setTimeout(r, 150));
+      await document.fonts.load(face(120), title);
+    }
   } catch {}
 
   ctx.fillStyle = "#0D0D10";
@@ -85,10 +119,10 @@ export async function renderCover(canvas: HTMLCanvasElement, title: string, port
   ctx.fillRect(0, 0, W, H);
 
   // Title — big brush script, slightly tilted, max 2 lines.
-  let size = 150;
+  let size = 150 * font.scale;
   let lines: string[] = [];
   do {
-    ctx.font = `${size}px ${script}`;
+    ctx.font = face(size);
     lines = wrap(ctx, title, W * 0.84);
     size -= 8;
   } while ((lines.length > 2 || lines.some((l) => ctx.measureText(l).width > W * 0.9)) && size > 60);
@@ -144,12 +178,14 @@ export function StoryCover({
     .map((id) => models.find((m) => m.id === id)?.portraitUrl ?? "")
     .filter(Boolean)
     .slice(0, 2);
-  const key = `${title}|${portraits.join(",")}`;
+  const font = coverFontFor(story.modelIds?.[0], models);
+  const lead = models.find((m) => m.id === story.modelIds?.[0]);
+  const key = `${title}|${portraits.join(",")}|${font.name}`;
 
   useEffect(() => {
     let live = true;
     setReady(false);
-    if (ref.current && title) renderCover(ref.current, title, portraits).then(() => live && setReady(true));
+    if (ref.current && title) renderCover(ref.current, title, portraits, font).then(() => live && setReady(true));
     return () => {
       live = false;
     };
@@ -205,9 +241,12 @@ export function StoryCover({
         className="block w-full max-w-[360px] rounded-xl border border-[#2A2A32] bg-[#0D0D10]"
         style={{ aspectRatio: "4 / 5" }}
       />
-      <button type="button" className="text-xs text-[#D4FF39] disabled:opacity-40" disabled={!ready} onClick={download}>
-        Download cover
-      </button>
+      <div className="flex items-center gap-3">
+        <button type="button" className="text-xs text-[#D4FF39] disabled:opacity-40" disabled={!ready} onClick={download}>
+          Download cover
+        </button>
+        {lead ? <span className="text-xs text-[#9A9AA3]">{lead.name.split(" ")[0]}&apos;s font · {font.name}</span> : null}
+      </div>
     </div>
   );
 }
