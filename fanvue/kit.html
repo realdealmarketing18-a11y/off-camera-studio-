@@ -1,0 +1,36 @@
+<!DOCTYPE html><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<style>
+/* Fanvue pictures. Render with: node fanvue/render.js */
+*{box-sizing:border-box;margin:0}body{background:#888;width:2100px}
+.art{position:relative;overflow:hidden;background:#14110f;margin-bottom:20px}
+.art p{position:absolute;z-index:3;font:400 100px/1.08 Anton;color:#fff;text-transform:uppercase;text-align:center;left:5%;right:5%;text-wrap:balance}
+.art::after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(transparent 55%,rgba(10,8,6,.86))}
+#profile{width:1200px;height:1200px}#profile::after{display:none}
+#profile img{position:absolute;width:1200px;left:0;top:-190px}
+#banner{width:2100px;height:700px}
+#banner i,#post-1 i{position:absolute;top:0;bottom:0;background-size:cover}
+#banner i{width:640px;-webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+#banner p{bottom:42px;font-size:92px}
+.post{width:1080px;height:1350px}.post>img{width:100%;height:100%;object-fit:cover}
+.post p{bottom:70px;font-size:112px}
+#post-1 i{width:540px;height:675px;bottom:auto}
+#post-1 p{bottom:50px}
+</style>
+<div class="art" id="profile"><img src="../public/fan/photos/saylor-knee.jpg"></div>
+<div class="art" id="banner">
+<i style="left:-40px;background:url(../public/models/marnie.png) 50% 4%/760px"></i>
+<i style="left:475px;background:url(../public/models/saylor.png) 40% 5%/800px"></i>
+<i style="left:985px;background:url(../public/models/leona.png) 50% 4%/760px"></i>
+<i style="left:1500px;background:url(../public/models/aiko.png) 50% 2%/800px"></i>
+<p>Who's keeping you up tonight?</p></div>
+<div class="art post" id="post-1">
+<i style="left:0;top:0;background-image:url(../public/models/saylor.png);background-position:50% 0"></i>
+<i style="left:540px;top:0;background-image:url(../public/models/marnie.png);background-position:50% 0"></i>
+<i style="left:0;top:675px;background-image:url(../public/models/leona.png);background-position:50% 0"></i>
+<i style="left:540px;top:675px;background-image:url(../public/models/aiko.png);background-position:50% 0"></i>
+<p>Who are you here for?</p></div>
+<div class="art post" id="post-2"><img src="../public/stories/keyframes/spa-saylor-door.jpg" style="object-position:50% 0"><p>Close the door behind you.</p></div>
+<div class="art post" id="post-3"><img src="../public/models/marnie.png" style="object-position:50% 0"><p>Loser makes breakfast. I'm hungry.</p></div>
+<div class="art post" id="post-4"><img src="../public/models/leona.png" style="object-position:50% 0"><p>You get one more try.</p></div>
+<div class="art post" id="post-5"><img src="../public/models/aiko.png" style="object-position:50% 0"><p>We're closed. You can stay.</p></div>
