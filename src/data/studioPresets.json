@@ -1,0 +1,421 @@
+{
+  "version": 1,
+  "status": "draft",
+  "models": [
+    {
+      "id": "saylor-rowan",
+      "defaultScene": "spa",
+      "defaultOutfit": "emerald-slip"
+    },
+    {
+      "id": "marnie-harrow",
+      "defaultScene": "private-gym",
+      "defaultOutfit": "black-sculpt"
+    },
+    {
+      "id": "leona-halden",
+      "defaultScene": "yacht",
+      "defaultOutfit": "red-one-shoulder"
+    },
+    {
+      "id": "aiko-calder",
+      "defaultScene": "speakeasy",
+      "defaultOutfit": "satin-corset"
+    }
+  ],
+  "hiddenModels": [
+    "Senna Vire"
+  ],
+  "scenes": [
+    {
+      "id": "spa",
+      "label": "Private Spa",
+      "setting": "a private Beverly Hills spa lounge with stone walls",
+      "light": "warm candles and low lamps",
+      "seat": "the deep lounge cushions",
+      "lean": "the stone doorway",
+      "prop": "a glass of iced water",
+      "suggestedOutfit": "emerald-slip",
+      "fromStories": [
+        "story-marnie-spicy-spa-day"
+      ],
+      "photo": "stories/keyframes/spa-saylor-lounge.jpg"
+    },
+    {
+      "id": "ocean-terrace",
+      "label": "Ocean Terrace",
+      "setting": "an ocean-view terrace at a Malibu beach house",
+      "light": "the last golden light, then candles",
+      "seat": "the outdoor daybed",
+      "lean": "the terrace railing",
+      "prop": "a single lit candle",
+      "suggestedOutfit": "black-slip",
+      "fromStories": [
+        "story-saylor-malibu-outage",
+        "story-marnie-leona-cabo"
+      ],
+      "photo": null
+    },
+    {
+      "id": "cabin",
+      "label": "Snowed-In Cabin",
+      "setting": "a mountain cabin with snow against the windows",
+      "light": "firelight and one table lamp",
+      "seat": "the thick rug cushions by the fire",
+      "lean": "the timber window frame",
+      "prop": "a warm mug held in both hands",
+      "suggestedOutfit": "black-slip",
+      "fromStories": [
+        "story-saylor-spicy-storm-lockin"
+      ],
+      "photo": null
+    },
+    {
+      "id": "speakeasy",
+      "label": "Closed Speakeasy",
+      "setting": "a Chicago speakeasy after closing, chairs up on the tables",
+      "light": "amber back-bar lights",
+      "seat": "the leather booth",
+      "lean": "the bar top",
+      "prop": "a cocktail glass",
+      "suggestedOutfit": "satin-corset",
+      "fromStories": [
+        "story-aiko-spicy-last-call"
+      ],
+      "photo": null
+    },
+    {
+      "id": "yacht",
+      "label": "Yacht at Sunset",
+      "setting": "the teak deck of a charter yacht at sunset",
+      "light": "low coral sun and warm deck lights",
+      "seat": "the deck cushions",
+      "lean": "the chrome deck rail",
+      "prop": "a glass of sparkling water",
+      "suggestedOutfit": "red-one-shoulder",
+      "fromStories": [
+        "story-leona-yacht-rivals"
+      ],
+      "photo": null
+    },
+    {
+      "id": "backstage",
+      "label": "Festival Backstage",
+      "setting": "backstage at a desert music festival, flight cases and string lights",
+      "light": "string lights and stage glow through the curtain",
+      "seat": "a flight case with a folded blanket on it",
+      "lean": "the stage scaffolding",
+      "prop": "a backstage pass on a lanyard",
+      "suggestedOutfit": "silver-sequin",
+      "fromStories": [
+        "story-aiko-backstage"
+      ],
+      "photo": null
+    },
+    {
+      "id": "private-gym",
+      "label": "Private Gym",
+      "setting": "a private gym at night with floor-to-ceiling windows",
+      "light": "low overhead lights and city glow through the glass",
+      "seat": "the padded bench",
+      "lean": "the squat rack",
+      "prop": "a white towel",
+      "suggestedOutfit": "black-sculpt",
+      "fromStories": [
+        "story-marnie-gym-lockin",
+        "story-marnie-leona-gym"
+      ],
+      "photo": null
+    }
+  ],
+  "outfits": [
+    {
+      "id": "emerald-slip",
+      "label": "Emerald Slip",
+      "text": "an emerald satin slip dress with a lace-trim neckline",
+      "fromStories": [
+        "story-marnie-spicy-spa-day"
+      ],
+      "photo": "stories/keyframes/spa-saylor-poolside.jpg"
+    },
+    {
+      "id": "black-slip",
+      "label": "Black Satin Slip",
+      "text": "a black satin slip dress with a cowl neckline and thin straps",
+      "fromStories": [
+        "story-saylor-malibu-outage"
+      ],
+      "photo": null
+    },
+    {
+      "id": "white-backless",
+      "label": "White Backless",
+      "text": "a backless white satin mini dress",
+      "fromStories": [
+        "story-marnie-leona-cabo"
+      ],
+      "photo": null
+    },
+    {
+      "id": "red-one-shoulder",
+      "label": "Red One-Shoulder",
+      "text": "a red one-shoulder satin mini dress, cut high on the thigh",
+      "fromStories": [
+        "story-leona-yacht-rivals"
+      ],
+      "photo": null
+    },
+    {
+      "id": "silver-sequin",
+      "label": "Silver Sequin",
+      "text": "a backless silver sequin mini dress with a low draped back",
+      "fromStories": [
+        "story-aiko-backstage"
+      ],
+      "photo": null
+    },
+    {
+      "id": "satin-corset",
+      "label": "Satin Corset Dress",
+      "text": "a black satin corset mini dress with thin straps and a sweetheart neckline",
+      "fromStories": [
+        "story-aiko-spicy-last-call"
+      ],
+      "photo": null
+    },
+    {
+      "id": "black-sculpt",
+      "label": "Black Gym Set",
+      "text": "a black sculpting sports bra and matching high-waisted leggings with sheer mesh panels",
+      "fromStories": [
+        "story-marnie-gym-lockin"
+      ],
+      "photo": null
+    }
+  ],
+  "actions": [
+    {
+      "id": "walk-glance-back",
+      "label": "Walk & Glance Back",
+      "text": "walking away, glancing back over her shoulder into the lens",
+      "motion": "She walks four slow steps away, then glances back into the lens and half-smiles.",
+      "photo": "stories/keyframes/spa-saylor-corridor.jpg"
+    },
+    {
+      "id": "doorway-look",
+      "label": "Caught Looking",
+      "text": "one hand resting on {{lean}}, turning to look into the lens as if you just walked in",
+      "motion": "She turns slowly to the lens, holds the look for a beat, then tilts her head.",
+      "photo": "stories/keyframes/spa-saylor-door.jpg"
+    },
+    {
+      "id": "seated-close",
+      "label": "Seated, Leaning In",
+      "text": "sitting on {{seat}}, leaning slightly toward the lens with her elbows on her knees",
+      "motion": "She leans in toward the lens and says nothing, holding eye contact.",
+      "photo": null
+    },
+    {
+      "id": "reach-out",
+      "label": "Reaches for You",
+      "text": "POV, one hand reaching toward the lens as if to take yours",
+      "motion": "She reaches one hand toward the lens; a viewer's hand enters from the bottom edge and takes it.",
+      "photo": null
+    },
+    {
+      "id": "knee-lean",
+      "label": "Knee on the Cushion",
+      "text": "POV from low on {{seat}}, one knee beside the lens, leaning over it with a slow smile",
+      "motion": "She rises, sets one knee beside the lens, leans over it and smiles slowly.",
+      "photo": "stories/keyframes/spa-saylor-knee.jpg"
+    },
+    {
+      "id": "offer-drink",
+      "label": "Hands You Something",
+      "text": "holding {{prop}} out toward the lens with a teasing look",
+      "motion": "She lifts {{prop}}, pauses, then offers it to the lens.",
+      "photo": null
+    },
+    {
+      "id": "hair-turn",
+      "label": "Hair Turn",
+      "text": "turning toward the lens mid-movement, hair swinging",
+      "motion": "She turns fast toward the lens, hair swinging across the frame, then settles into stillness.",
+      "photo": null
+    }
+  ],
+  "quality": [
+    {
+      "id": "quick-test",
+      "label": "Quick Test",
+      "kind": "photo",
+      "output": "1 photo, lowest size offered",
+      "use": "Check the face and outfit first",
+      "credits": null
+    },
+    {
+      "id": "final-photo",
+      "label": "Final Photo",
+      "kind": "photo",
+      "output": "1 photo at 2K",
+      "use": "Posts, covers and storyboard frames",
+      "credits": null
+    },
+    {
+      "id": "draft-video",
+      "label": "Draft Video",
+      "kind": "video",
+      "output": "30s at 720p",
+      "use": "Check movement before paying for the final",
+      "credits": 210
+    },
+    {
+      "id": "final-video",
+      "label": "Final Video",
+      "kind": "video",
+      "output": "30s at 1080p",
+      "use": "The episode you post",
+      "credits": 480
+    }
+  ],
+  "qualityNote": "Credits are Higgsfield Seedance 2.6 estimates for a 30-second 9:16 episode with one reference, seen December 2026. Photo costs are not checked yet. Always confirm in Higgsfield.",
+  "cameraMoves": [
+    {
+      "id": "pov-handheld",
+      "label": "Your Eyes (POV)",
+      "text": "handheld POV at arm's length, small natural movement"
+    },
+    {
+      "id": "slow-push-in",
+      "label": "Slow Push-In",
+      "text": "slow POV push-in on her, the lens steady"
+    },
+    {
+      "id": "follow",
+      "label": "Follow Her",
+      "text": "smooth tracking shot a few steps behind her"
+    },
+    {
+      "id": "low-steady",
+      "label": "Low & Still",
+      "text": "POV from low down, the lens completely steady"
+    },
+    {
+      "id": "pull-back",
+      "label": "Pull Back",
+      "text": "starts close, then pulls back to a POV medium close-up"
+    },
+    {
+      "id": "hair-whip",
+      "label": "Hair Whip Cut",
+      "text": "her hair whips across the lens and fills the frame, hiding the cut"
+    }
+  ],
+  "guardrails": [
+    {
+      "id": "adult-age",
+      "applies": "all",
+      "must": "late 20s adult woman",
+      "message": "Say \"late 20s adult woman\"."
+    },
+    {
+      "id": "fictional",
+      "applies": "all",
+      "must": "fictional",
+      "message": "Say she is a fictional, AI-generated persona."
+    },
+    {
+      "id": "no-youthful",
+      "applies": "all",
+      "mustNot": "\\b(teen\\w*|youthful|young girl|school ?girl|college girl|barely legal|petite girl)\\b",
+      "message": "Remove youthful or school wording."
+    },
+    {
+      "id": "no-family",
+      "applies": "all",
+      "mustNot": "\\bstep-?(sis\\w*|bro\\w*|mom|mother|dad\\w*|daughter|son|family)\\b",
+      "message": "Remove family wording."
+    },
+    {
+      "id": "clothed",
+      "applies": "all",
+      "mustNot": "\\b(nude|naked|topless|undress\\w*|explicit sex\\w*)\\b",
+      "message": "Keep her clothed and PG-13."
+    },
+    {
+      "id": "outfit-named",
+      "applies": "all",
+      "must": "wearing",
+      "message": "Name the outfit so it stays on and stays the same."
+    },
+    {
+      "id": "safe-negative",
+      "applies": "all",
+      "must": "no nudity",
+      "message": "Add \"no nudity\" to the negative line."
+    },
+    {
+      "id": "no-real-person",
+      "applies": "all",
+      "mustNot": "\\b(looks? like|lookalike|resembl\\w+|celebrity|deepfake)\\b",
+      "message": "Don't base her on a real person."
+    },
+    {
+      "id": "no-brands",
+      "applies": "all",
+      "must": "no logos",
+      "message": "Add \"no logos\"."
+    },
+    {
+      "id": "no-shiny-skin",
+      "applies": "photo",
+      "mustNot": "\\b(airbrushed|poreless|flawless skin|glossy skin|plastic skin)\\b",
+      "message": "Ask for real skin texture, not perfect skin."
+    },
+    {
+      "id": "steady-video",
+      "applies": "video",
+      "must": "No distortion. No jitter.",
+      "message": "Add \"No distortion. No jitter.\""
+    },
+    {
+      "id": "ep1-hook",
+      "applies": "video-ep1",
+      "must": "0:00–0:03",
+      "message": "Episode 1 needs a hook at 0:00–0:03."
+    },
+    {
+      "id": "duo-friends",
+      "applies": "duo",
+      "must": "adult best friends / travel partners",
+      "message": "Two models: say \"adult best friends / travel partners\"."
+    }
+  ],
+  "formats": [
+    {
+      "id": "iphone-12",
+      "label": "iPhone Realism · 12 sections",
+      "kind": "photo",
+      "template": "Scene: {{name}}, {{action}}, in {{setting}}.\nOutfit Design: wearing {{outfit}}, real fabric with natural creases, unbranded.\nCharacter Appearance: {{name}}, a fictional {{age}}, {{look}}.\nEnvironment: {{setting}}, with ordinary background objects.\nArt Style: candid smartphone photo, documentary realism.\nPhotographic Treatment: iPhone main camera, 24mm, deep focus, mild HDR, slight shadow noise.\nLighting: {{light}}, natural falloff.\nHuman Realism: visible pores, baby hairs, fine lines, natural skin variation, real hands.\nComposition: vertical 9:16, slightly off-centre, casual snapshot crop.\nOverall Aesthetic: authentic, warm, effortless.\nImportant: clearly adult, face matches the character sheet, clothed, PG-13, no logos.\nNegative Prompt: ring light, waxy skin, CGI polish, beauty filter, extra fingers, warped face, no nudity, no teen or youthful features, no text, no logos."
+    },
+    {
+      "id": "editorial-7",
+      "label": "Editorial · 7 blocks",
+      "kind": "photo",
+      "template": "Theme: luxury editorial photography. Fictional AI persona, clothed, PG-13, no logos.\nComposition · Camera: three-quarter portrait, 3:4, eye level, 85mm, f/1.8, sharp eyes.\nBackground · Light: {{setting}}, {{light}}, soft rim light.\nTexture · Style: magazine-grade detail, fabric weave, real skin pores.\nSubject: {{name}}, a fictional {{age}}, {{look}}.\nClothing · Pose: wearing {{outfit}}; {{action}}.\nAvoid: waxy skin, stiff pose, extra fingers, warped face, no nudity, no teen or youthful features, no text, no logos."
+    },
+    {
+      "id": "json",
+      "label": "JSON",
+      "kind": "photo",
+      "template": "{\n  \"subject\": \"{{name}}, a fictional {{age}}, {{look}}\",\n  \"outfit\": \"wearing {{outfit}}\",\n  \"action\": \"{{action}}\",\n  \"setting\": \"{{setting}}\",\n  \"lighting\": \"{{light}}\",\n  \"camera\": \"50mm, f/2, eye level, 9:16\",\n  \"finish\": \"real skin texture, visible pores, no filter\",\n  \"rules\": \"clothed, PG-13, no nudity, no text, no logos, clearly adult\"\n}"
+    },
+    {
+      "id": "motion-only",
+      "label": "Motion-Only Video",
+      "kind": "video",
+      "template": "Use the attached start frame for face, outfit and setting. Do not redesign them.\nSubject: {{name}}, a fictional {{age}}, wearing {{outfit}}, in {{setting}}.\n{{hook}}Motion: {{motion}}\nCamera: {{camera}}.\nLight: {{light}}, unchanged.\nOutfit stays on and unchanged. Clothed, PG-13, no logos.\nNo distortion. No jitter.\nNegative: extra fingers, warped face, face changing, no nudity, no teen or youthful features, no text, no logos.",
+      "episode1Hook": "Hook 0:00–0:03: open mid-movement, already looking into the lens. No slow start.\n"
+    }
+  ]
+}
