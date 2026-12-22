@@ -1,6 +1,6 @@
 { "shots": [
-  { "src": "shorts/backstage-pass.jpg", "w": 941, "h": 1672, "a": [470, 0, 938], "b": [500, 90, 860], "frames": 46 },
-  { "src": "shorts/backstage-pass.jpg", "w": 941, "h": 1672, "a": [728, 490, 390], "b": [745, 520, 340], "frames": 20 },
-  { "src": "shorts/backstage-pass.jpg", "w": 941, "h": 1672, "a": [752, 245, 376], "b": [774, 275, 332], "frames": 24 },
-  { "src": "shorts/backstage-pass.jpg", "w": 941, "h": 1672, "a": [385, 175, 600], "b": [380, 215, 510], "frames": 30 }
+  { "src": "shorts/backstage-pass.jpg", "w": 941, "h": 1672, "a": [470, 0, 938], "b": [500, 80, 860], "frames": 46 },
+  { "src": "shorts/backstage-pass.jpg", "w": 941, "h": 1672, "a": [716, 485, 446], "b": [728, 500, 415], "frames": 20 },
+  { "src": "shorts/backstage-pass.jpg", "w": 941, "h": 1672, "a": [752, 200, 376], "b": [774, 230, 332], "frames": 24 },
+  { "src": "shorts/backstage-pass.jpg", "w": 941, "h": 1672, "a": [345, 170, 600], "b": [340, 210, 510], "frames": 30 }
 ] }

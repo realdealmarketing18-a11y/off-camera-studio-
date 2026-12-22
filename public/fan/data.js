@@ -89,7 +89,7 @@ const COVERS = {
     line: "The power came back at 11:52. She switched it off at 11:53.", next: "She tells you why." },
   "locked-in": { title: "Take Us Both", clips: ["marnie-leona-gym"],
     line: "Two girls, one gym, and the only keys.", next: "Nobody leaves until it's settled." },
-  "backstage-pass": { pic: "backstage-pass-2", title: "Backstage Affair", clips: ["aiko-backstage"],
+  "backstage-pass": { pic: "backstage-pass-3", title: "Backstage Affair", clips: ["aiko-backstage"],
     line: "The show ended at 2am. She didn't.", next: "The invite says: Villa. 4am." },
 };
 const HERO = "private-spa";
