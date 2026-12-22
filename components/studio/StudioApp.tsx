@@ -297,8 +297,12 @@ export function StudioApp() {
           {tab === "studio" && selected ? (
             <div className="border-b border-line lg:hidden">
               <div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={selected.portraitUrl} alt="" className="h-[22vh] max-h-[176px] w-full object-cover object-top" />
+                {selected.portraitUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={selected.portraitUrl} alt="" className="h-[22vh] max-h-[176px] w-full object-cover object-top" />
+                ) : (
+                  <p className="grid h-24 place-items-center bg-card text-sm text-muted">Photo needed</p>
+                )}
                 <div className="px-4 py-3">
                   <h2 className="display text-3xl">{selected.name}</h2>
                   <div className="mt-1 flex items-center justify-between gap-3">

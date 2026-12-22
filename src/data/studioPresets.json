@@ -21,6 +21,16 @@
       "id": "aiko-calder",
       "defaultScene": "speakeasy",
       "defaultOutfit": "satin-corset"
+    },
+    {
+      "id": "valentina-reyes",
+      "defaultScene": "dance-studio",
+      "defaultOutfit": "coral-dance"
+    },
+    {
+      "id": "nia-laurent",
+      "defaultScene": "jazz-club",
+      "defaultOutfit": "gold-gown"
     }
   ],
   "photoModel": "saylor-rowan",
@@ -114,6 +124,30 @@
       "photo": null
     },
     {
+      "id": "dance-studio",
+      "label": "Salsa Studio",
+      "setting": "a Miami dance studio after the last class, mirrored wall and wooden floor",
+      "light": "one warm lamp and neon glow through the window",
+      "seat": "the low wooden bench",
+      "lean": "the mirrored wall",
+      "prop": "a small hand towel",
+      "suggestedOutfit": "coral-dance",
+      "fromStories": [],
+      "photo": null
+    },
+    {
+      "id": "jazz-club",
+      "label": "Private Jazz Club",
+      "setting": "a small private jazz club after closing, velvet curtains and an empty stage",
+      "light": "one warm spotlight and low table candles",
+      "seat": "the velvet booth",
+      "lean": "the grand piano",
+      "prop": "a vintage microphone",
+      "suggestedOutfit": "gold-gown",
+      "fromStories": [],
+      "photo": null
+    },
+    {
       "id": "private-gym",
       "label": "Private Gym",
       "setting": "a private gym at night with floor-to-ceiling windows",
@@ -182,6 +216,20 @@
       "fromStories": [
         "story-aiko-spicy-last-call"
       ],
+      "photo": null
+    },
+    {
+      "id": "coral-dance",
+      "label": "Coral Dance Dress",
+      "text": "a coral satin halter dance dress with a flared knee-length skirt",
+      "fromStories": [],
+      "photo": null
+    },
+    {
+      "id": "gold-gown",
+      "label": "Gold Gown",
+      "text": "a floor-length liquid-gold satin gown with thin straps and an open back",
+      "fromStories": [],
       "photo": null
     },
     {
