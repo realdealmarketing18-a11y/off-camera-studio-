@@ -56,15 +56,15 @@ const SHORTS = [
 // The front page. Each cover: covers/<id>.mp4 + covers/<id>.jpg and its lettering titles/<id>.png.
 // clip = where the story starts in SHORTS.
 const COVERS = {
-  "private-spa": { title: "Private Spa", clip: "spa-1", note: "3 parts" },
-  "only-one-bed": { title: "Only One Bed", clip: "saylor-spicy-storm-lockin" },
-  "personal-trainer": { title: "Personal Trainer", clip: "marnie-gym-lockin" },
-  "dirty-bet": { title: "Dirty Bet", clip: "marnie-leona-cabo" },
-  "last-call": { title: "Last Call", clip: "aiko-spicy-last-call" },
-  "my-hot-rival": { title: "My Hot Rival", clip: "leona-yacht-rivals" },
-  "lights-out": { title: "Lights Out", clip: "saylor-malibu-outage" },
-  "locked-in": { title: "Locked In", clip: "marnie-leona-gym" },
-  "backstage-pass": { title: "Backstage Pass", clip: "aiko-backstage" },
+  "private-spa": { title: "Dirty Massage", clip: "spa-1", note: "3 parts" },
+  "only-one-bed": { title: "Share My Bed", clip: "saylor-spicy-storm-lockin" },
+  "personal-trainer": { title: "Sweat For Me", clip: "marnie-gym-lockin" },
+  "dirty-bet": { title: "Loser Obeys", clip: "marnie-leona-cabo" },
+  "last-call": { title: "Midnight Sins", clip: "aiko-spicy-last-call" },
+  "my-hot-rival": { title: "Hate Me Harder", clip: "leona-yacht-rivals" },
+  "lights-out": { title: "Dark Desire", clip: "saylor-malibu-outage" },
+  "locked-in": { title: "Take Us Both", clip: "marnie-leona-gym" },
+  "backstage-pass": { title: "Backstage Affair", clip: "aiko-backstage" },
 };
 const HERO = "private-spa";
 const ROWS = [

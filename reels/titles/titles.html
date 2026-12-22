@@ -1,0 +1,18 @@
+<meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Cinzel:wght@700&family=Luckiest+Guy&family=Playfair+Display:ital,wght@0,700;1,800&family=Yellowtail&family=Bowlby+One&display=block">
+<style>body{margin:0;background:transparent}.t{display:inline-block;padding:34px 44px;text-align:center;line-height:.98;font-size:120px;position:relative;white-space:nowrap}
+.t b{font-weight:inherit;display:block;position:relative;z-index:0}.t b::before{content:attr(d);position:absolute;inset:0;z-index:-1}
+.wrap{padding:60px 0;width:760px;text-align:center}
+.gold{font-family:Cinzel;font-weight:700}.gold b{background:linear-gradient(#fff3cf,#e2b861 48%,#a8752a 52%,#f3d692);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 5px rgba(0,0,0,.8))}
+.gold b::before,.ital b::before,.white b::before,.neon b::before,.ice b::before{content:none}
+.red{font-family:Anton;transform:rotate(-4deg)}.red b{color:#fff}.red b::before{content:attr(d);-webkit-text-stroke:22px #c4120c;filter:drop-shadow(0 9px 0 #4a0402)}
+.pink{font-family:"Luckiest Guy";transform:rotate(-3deg)}.pink b{color:#fff}.pink b::before{-webkit-text-stroke:26px #ff3d92;filter:drop-shadow(0 6px 0 #8e0f4d)}
+.yel{font-family:Bangers;transform:rotate(-6deg);font-size:138px;letter-spacing:2px}.yel b{color:#ffe11f}.yel b::before{-webkit-text-stroke:18px #0c6b34;color:#0c6b34;filter:drop-shadow(0 8px 0 #053d1c)}
+.white{font-family:"Playfair Display";font-weight:700;letter-spacing:1px}.white b{color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.85)}
+.ital{font-family:'Playfair Display';font-style:italic;font-weight:800}.ital b{color:#ffe9b8;text-shadow:0 4px 16px rgba(0,0,0,.85)}
+.neon{font-family:Yellowtail;font-size:150px;transform:rotate(-7deg)}.neon b{color:#fff0fa;text-shadow:0 0 8px #ff4fc3,0 0 22px #ff2bb0,0 0 46px #d4008a}
+.ice{font-family:Anton}.ice b{background:linear-gradient(#fff,#cfe9ff 45%,#6fa9e0 55%,#e6f4ff);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #17365c) drop-shadow(0 8px 10px rgba(0,0,0,.7))}
+.org{font-family:"Bowlby One";transform:rotate(-3deg);font-size:118px}.org b{color:#fff}.org b::before{-webkit-text-stroke:24px #111;filter:drop-shadow(0 8px 0 #ff6a13)}</style>
+<script>
+const T={"private-spa": ["gold", "Dirty", "Massage"], "only-one-bed": ["ital", "Share", "My Bed"], "personal-trainer": ["red", "SWEAT", "FOR ME"], "dirty-bet": ["yel", "Loser", "Obeys"], "last-call": ["neon", "Midnight", "Sins"], "my-hot-rival": ["white", "Hate Me", "Harder"], "lights-out": ["ice", "DARK", "DESIRE"], "locked-in": ["org", "TAKE US", "BOTH"], "backstage-pass": ["pink", "Backstage", "Affair"]};
+for(const k in T){const [c,...w]=T[k];document.write('<div class=wrap><div class="t '+c+'" id="'+k+'">'+w.map(x=>'<b d="'+x+'">'+x+'</b>').join('')+'</div></div>')}
+</script>
