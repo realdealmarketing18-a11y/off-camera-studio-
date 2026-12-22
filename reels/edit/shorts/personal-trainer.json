@@ -1,6 +1,6 @@
 { "shots": [
-  { "src": "shorts/personal-trainer.jpg", "w": 941, "h": 1672, "a": [470, 6, 925], "b": [436, 14, 830], "frames": 46 },
-  { "src": "shorts/personal-trainer-close.jpg", "w": 994, "h": 1582, "a": [672, 236, 400], "b": [682, 262, 350], "frames": 20 },
-  { "src": "shorts/personal-trainer.jpg", "w": 941, "h": 1672, "a": [676, 226, 420], "b": [692, 248, 372], "frames": 24 },
-  { "src": "shorts/personal-trainer-close.jpg", "w": 994, "h": 1582, "a": [330, 26, 580], "b": [324, 46, 510], "frames": 30 }
+  { "src": "shorts/personal-trainer.jpg", "w": 941, "h": 1672, "a": [470, 0, 938], "b": [500, 70, 860], "frames": 46 },
+  { "src": "shorts/personal-trainer.jpg", "w": 941, "h": 1672, "a": [650, 370, 420], "b": [668, 405, 350], "frames": 20 },
+  { "src": "shorts/personal-trainer.jpg", "w": 941, "h": 1672, "a": [752, 445, 376], "b": [774, 475, 332], "frames": 24 },
+  { "src": "shorts/personal-trainer.jpg", "w": 941, "h": 1672, "a": [345, 125, 600], "b": [330, 160, 520], "frames": 30 }
 ] }

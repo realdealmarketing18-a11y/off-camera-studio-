@@ -13,7 +13,7 @@ type Scene = { title: string; girls: string; refs: string[]; look: keyof typeof 
 
 const SCENES: Scene[] = [
   {
-    title: "Midnight Sins", girls: "Aiko", refs: ["aiko"], look: "aiko",
+    title: "Midnight Sins", girls: "Aiko", refs: ["aiko"], look: "aiko", done: true,
     place: "taken by a person in a bar at night",
     scene: "a small cocktail bar after closing, chairs up on the tables. She leans on the bar close to the camera in a burgundy satin halter dress, sliding a cocktail across the counter. Slow, knowing half-smile, caught mid-moment, looking at the camera. A few strands of hair have fallen across her face.",
     man: "a lean man of about 48 with silver-grey hair combed back and a short grey beard, in a white shirt and loosened dark tie, sits alone at the far end of the bar. His glass has stopped halfway to his mouth and he stares at her",
@@ -21,7 +21,7 @@ const SCENES: Scene[] = [
     details: "wrinkled satin, water rings and scratches on the bar, fingerprints on the glass. Keep the cocktail glass above the bottom third",
   },
   {
-    title: "Sweat For Me", girls: "Marnie", refs: ["marnie"], look: "marnie",
+    title: "Sweat For Me", girls: "Marnie", refs: ["marnie"], look: "marnie", done: true,
     place: "taken by a person in a gym at night",
     scene: "a dark gym after midnight. She stands close to the camera in a fitted black tank top and black leggings, a white towel round her neck, dangling one door key from her finger beside her shoulder. Daring half-smile, caught mid-moment, looking at the camera. Her bangs are damp and messy from training.",
     man: "a Korean man of about 30 with short black hair, clean-shaven, in a sweaty grey t-shirt and black shorts, sits on a weight bench. He has just seen the key and stares at it",
