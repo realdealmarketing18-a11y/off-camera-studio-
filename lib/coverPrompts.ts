@@ -53,12 +53,12 @@ const SCENES: Scene[] = [
     details: "wrinkled satin, damp stone, creased towels, a little steam",
   },
   {
-    title: "Backstage Affair", girls: "Aiko", refs: ["aiko"], look: "aiko",
+    title: "Backstage Affair", girls: "Aiko", refs: ["aiko"], look: "aiko", done: true,
     place: "taken by a person backstage at a concert",
-    scene: "a narrow backstage hallway after the show. She stands close to the camera in a dark purple satin dress, pulling the dressing-room door shut behind her, a plain pass on a cord hanging from her fingers, one finger to her lips. Sly half-smile, caught mid-moment, looking at the camera. A few strands of hair have fallen across her face.",
-    man: "a big, heavy-set Samoan security guard of about 42 with long black hair tied back, in a plain black polo, has just dropped his radio and stares at her",
+    scene: "a narrow backstage hallway after the show. She stands close to the camera in a dark purple satin dress. One hand is behind her on the handle of a dressing-room door. The other hand holds up a plain blank pass on a cord, beside her shoulder. Sly half-smile, caught mid-moment, looking at the camera. A few strands of hair have fallen across her face.",
+    man: "a big, heavy-set Samoan security guard of about 42 with long black hair tied back, in a plain black polo, has just dropped his radio and stares at the pass in her hand",
     light: "one bare hallway bulb from the side and faint magenta stage light far behind",
-    details: "scuffed walls, tape on the floor, dented equipment cases, wrinkled satin. No writing on the pass or the cases",
+    details: "scuffed walls, tape on the floor, dented equipment cases, wrinkled satin. No writing on the pass, the cases or his shirt",
   },
   {
     title: "Loser Obeys", girls: "Marnie & Leona", refs: ["marnie", "leona"], look: "both",
