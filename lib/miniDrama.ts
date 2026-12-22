@@ -86,8 +86,9 @@ function withTransitions(n: number, shots: Shot[], lead: string, male: boolean):
  * 6 the offer, said between two characters · 7 the payoff (the doubter notices; the opening moment comes back).
  */
 /** How the teaser hides what comes next: the move that ends the shot, matched to the place. */
-function closeMove(place: string, lead: string, pos: string) {
+function closeMove(place: string, lead: string, pos: string, story = "") {
   const p = place.toLowerCase();
+  if (/\b(power|outage|blackout|grid|candles?)\b/i.test(story)) return `${lead} leans past the lens and pinches out the last candle`;
   if (/\b(pool|patio|villa|terrace|balcony|deck|yacht)\b/.test(p)) return `${lead} slides the glass door shut behind ${pos === "his" ? "him" : "her"}, eyes still on the lens`;
   if (/\b(gym|fitness|studio|weights|weightlifting|locker)\b/.test(p)) return `${lead} hits the light switch by the door and the gym goes dark, one bank of lights at a time`;
   if (/\b(hallway|hotel|room|suite|office|apartment|loft|penthouse|club|bar)\b/.test(p)) return `${lead} takes the camera by the wrist, pulls it inside and the door clicks shut`;
@@ -176,20 +177,20 @@ function baseShots(n: number, s: ReturnType<typeof dramaSource>, lead: string, p
       { at: "0–3s", moment: "Hook · the reveal", kind: "First frame is an extreme close-up, POV, the lens inches from the face, no establishing shot", action: `Eyes locked on the lens. ${reveal}.`, line: lines[0] },
       { at: "3–12s", moment: "The pull", kind: "Slow pull-back to a POV medium close-up", action: `${s.place} opens up around ${pos === "his" ? "him" : "her"}: ${f(0)}. ${both}, a slow look up and down at the viewer, a bitten-back smile. No words yet.` },
       { at: "12–22s", moment: "The invitation", kind: "Close-up, shallow focus, warm and slow", action: `${lead} comes right up to the lens, close enough to whisper, as if the viewer just said yes.`, line: lines[1 % lines.length], hold: true },
-      { at: "22–30s", moment: "Cut to black", kind: "Handheld POV, then the screen cuts to black on the sound", action: `${closeMove(s.place, lead, pos)}. Cut to black right there, on the moment just before anything more.` },
+      { at: "22–30s", moment: "Cut to black", kind: "Handheld POV, then the screen cuts to black on the sound", action: `${closeMove(s.place, lead, pos, [s.problem, s.decision, s.setup, s.cliffhanger, ...s.frames].join(" "))}. Cut to black right there, on the moment just before anything more.` },
     ];
   }
   if (n === 2)
     return [
-      { at: "0–7s", moment: "Pick-up", kind: "Opens exactly where Episode 1 cut to black, medium-wide", action: `The lights come back up: ${f(2)}.` },
-      { at: "7–15s", moment: "4 · The confidant", kind: "Two-shot or over-the-shoulder", action: partner ? `${lead} and ${confidant}, heads close, low voices.` : `${lead} leans in close to the person filming, voice low, like telling a secret.`, line: s.decision ? `Fine. ${s.decision}.` : lines[0], hold: true },
+      { at: "0–7s", moment: "Pick-up", kind: "Opens exactly where Episode 1 cut to black, medium-wide", action: `The picture fades back in: ${f(2)}.` },
+      { at: "7–15s", moment: "4 · The confidant", kind: partner ? "Two-shot of the two leads, the viewer filming" : "POV close-up, the lens at her eye level", action: partner ? `${lead} and ${confidant}, heads close, low voices.` : `${lead} leans in close to the person filming, voice low, like telling a secret.`, line: s.decision ? `Fine. ${s.decision}.` : lines[0], hold: true },
       { at: "15–23s", moment: "5 · The plan in motion", kind: "Tracking shot", action: `${f(3)}. No words needed: it is all in the look.` },
       { at: "23–30s", moment: "Cliffhanger", kind: "Hold on the reaction", action: `${f(4)}. ${lead} reads it, a slow smile, then covers the lens with ${pos} palm and the screen cuts to black.` },
     ];
   return [
     { at: "0–7s", moment: "Pick-up", kind: "Opens exactly where Episode 2 ended, close-up", action: `${f(4)}. ${lead} looks up. A beat of silence.` },
-    { at: "7–16s", moment: "6 · The offer, in character", kind: "Across-the-room two-shot", action: `${lead} says it straight to the other person in the story, not to the camera.`, line: lines[2 % lines.length], hold: true },
-    { at: "16–24s", moment: "7 · The payoff", kind: "Slow push-in on the other person, then back to the lead", action: `The person who doubted ${lead} finally notices. The opening moment comes back, reversed: ${f(0).charAt(0).toLowerCase() + f(0).slice(1)}, but this time ${lead} is the one smiling.` },
+    { at: "7–16s", moment: "6 · The offer, in character", kind: "POV from across the room, then she closes the distance to the lens", action: `${lead} says it straight into the lens, to the viewer.`, line: lines[2 % lines.length], hold: true },
+    { at: "16–24s", moment: "7 · The payoff", kind: "Slow POV push-in on her, the lens steady", action: `The opening moment comes back, reversed: ${f(0).charAt(0).toLowerCase() + f(0).slice(1)}, but this time ${lead} is the one smiling.` },
     // The finale hints where it goes and shows nothing: a knee on the cushion, a lean over the lens, cut to black.
     { at: "24–30s", moment: "Close", kind: `POV from low on ${seatFor(s.place).many}, looking up, the lens steady`, action: `${lead} rises, puts one knee on ${seatFor(s.place).one} right beside the lens and leans over it; ${pos} hair falls around the edges of the frame and ${lead} gives a slow smile down at the viewer. Cut to black on the smile.` },
   ];
@@ -208,7 +209,7 @@ export function episodePrompt(arc: ArcBits, cast: Model[], n: number, seconds = 
   const shots = shotsFor(n, s, name, cast[1] ? first(cast[1]) : undefined, cast[0].gender === "Male");
   const refs = cast.map((m, i) => `<<<image_${i + 1}>>> → ${first(m)}'s character sheet (face, hair and build reference)`);
   // The story's outfit when the Story Engine picked one: a duo wears it as a matching set.
-  const people = cast.map((m, i) => `${first(m)} — ${lookOf(m)}; wearing ${s.outfit ? (i === 0 ? s.outfit : `the matching ${s.outfit.replace(/^(an?|the)\s+/i, "")}`) : traits(m).outfit}.`);
+  const people = cast.map((m, i) => `${first(m)} — ${realFace(lookOf(m), traits(m))}; wearing ${s.outfit ? (i === 0 ? s.outfit : `the matching ${s.outfit.replace(/^(an?|the)\s+/i, "")}`) : traits(m).outfit}.`);
   // Realistic: the light is the story location's own real light, not the model's usual niche light.
   const light =
     t.style.id === "Realistic Editorial"
