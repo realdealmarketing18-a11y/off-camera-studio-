@@ -45,7 +45,7 @@ const SCENES: Scene[] = [
     details: "candle wax on the glass, wrinkled satin, fingerprints round the light switch",
   },
   {
-    title: "Dirty Massage", girls: "Saylor", refs: ["saylor"], look: "saylor",
+    title: "Dirty Massage", girls: "Saylor", refs: ["saylor"], look: "saylor", done: true,
     place: "taken by a person in a spa at night",
     scene: "the doorway of a small stone spa room. She leans on the door frame close to the camera in an emerald green satin slip dress, one finger on her lips. Sly half-smile, caught mid-moment, looking at the camera. Her hair is slightly frizzy from the steam.",
     man: "a man of about 35 with dark curly hair and stubble, in a closed white spa robe, sits up on the massage table and stares at her, realising she is not the masseuse",

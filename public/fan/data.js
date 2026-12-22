@@ -73,7 +73,7 @@ const SHORTS = [
 // A new picture always gets a new pic name (-2, -3…): phones keep showing the old file when a name is reused.
 // clips = the free parts, in order (ids from SHORTS). next = the locked part that opens her Fanvue page.
 const COVERS = {
-  "private-spa": { pic: "private-spa-2", title: "Dirty Massage", clips: ["spa-1", "spa-2", "spa-3"],
+  "private-spa": { pic: "private-spa-3", title: "Dirty Massage", clips: ["spa-1", "spa-2", "spa-3"],
     line: "She booked out the whole spa. Then someone knocked.", next: "Her 5pm is in the room. So are you." },
   "only-one-bed": { pic: "only-one-bed-3", title: "Share My Bed", clips: ["saylor-spicy-storm-lockin"],
     line: "A snowstorm, one cabin, one blanket.", next: "The roads are open. She isn't leaving." },

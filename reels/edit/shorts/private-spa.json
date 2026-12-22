@@ -1,5 +1,6 @@
 { "shots": [
-  { "src": "shorts/private-spa.jpg", "w": 941, "h": 1672, "a": [470, 6, 925], "b": [452, 16, 850], "frames": 50, "fx": "candle" },
-  { "src": "shorts/private-spa.jpg", "w": 941, "h": 1672, "a": [728, 318, 420], "b": [736, 330, 366], "frames": 26, "fx": "candle" },
-  { "src": "shorts/private-spa.jpg", "w": 941, "h": 1672, "a": [266, 84, 510], "b": [262, 98, 460], "frames": 32, "fx": "candle" }
+  { "src": "shorts/private-spa.jpg", "w": 928, "h": 1650, "a": [464, 2, 924], "b": [452, 70, 850], "frames": 46 },
+  { "src": "shorts/private-spa.jpg", "w": 928, "h": 1650, "a": [262, 330, 430], "b": [246, 365, 365], "frames": 20 },
+  { "src": "shorts/private-spa.jpg", "w": 928, "h": 1650, "a": [738, 325, 376], "b": [755, 355, 332], "frames": 24 },
+  { "src": "shorts/private-spa.jpg", "w": 928, "h": 1650, "a": [305, 150, 600], "b": [292, 190, 520], "frames": 30 }
 ] }
