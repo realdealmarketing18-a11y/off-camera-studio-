@@ -83,7 +83,7 @@ const COVERS = {
     line: "One bet in Cabo. The loser does whatever the winner says.", next: "She wants a rematch, and you're the judge." },
   "last-call": { pic: "last-call-2", title: "Midnight Sins", clips: ["aiko-spicy-last-call"],
     line: "Last call was an hour ago. She's still pouring.", next: "She locks up. You're inside." },
-  "my-hot-rival": { pic: "my-hot-rival-2", title: "Hate Me Harder", clips: ["leona-yacht-rivals"],
+  "my-hot-rival": { pic: "my-hot-rival-3", title: "Hate Me Harder", clips: ["leona-yacht-rivals"],
     line: "Same yacht. Same sunset. She dressed to win.", next: "Round two is tonight." },
   "lights-out": { pic: "lights-out-2", title: "Dark Desire", clips: ["saylor-malibu-outage"],
     line: "The power came back at 11:52. She switched it off at 11:53.", next: "She tells you why." },
