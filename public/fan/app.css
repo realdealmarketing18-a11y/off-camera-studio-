@@ -84,6 +84,7 @@ a.go,.go{display:grid;place-items:center;background:var(--gold);color:var(--ink)
 .cover img.ttl{position:absolute;z-index:1;left:4%;right:4%;bottom:3%;width:92%;height:31%;object-fit:contain;object-position:50% 100%}
 .hero{margin:4px 16px 0}
 .hero .cover{aspect-ratio:4/5}
+.hero .cover video,.hero .cover>img.still{object-position:50% 0}
 .hero .cover img.ttl{bottom:88px;height:28%}
 .pitch{display:none}
 .hero .go{position:absolute;z-index:2;left:16px;right:16px;bottom:16px;width:auto}
