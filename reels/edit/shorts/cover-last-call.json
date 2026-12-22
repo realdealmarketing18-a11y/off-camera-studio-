@@ -1,0 +1,40 @@
+{
+ "shots": [
+  {
+   "src": "shorts/aiko.png",
+   "w": 864,
+   "h": 1152,
+   "fx": "candle",
+   "still": true,
+   "frames": 45,
+   "a": [
+    432,
+    0,
+    640
+   ],
+   "b": [
+    430,
+    0,
+    590
+   ]
+  },
+  {
+   "src": "shorts/aiko.png",
+   "w": 864,
+   "h": 1152,
+   "fx": "candle",
+   "still": true,
+   "frames": 45,
+   "a": [
+    430,
+    0,
+    590
+   ],
+   "b": [
+    432,
+    0,
+    640
+   ]
+  }
+ ]
+}

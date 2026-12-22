@@ -1,0 +1,80 @@
+{
+ "shots": [
+  {
+   "src": "shorts/marnie.png",
+   "w": 864,
+   "h": 1152,
+   "a": [
+    440,
+    30,
+    430
+   ],
+   "b": [
+    440,
+    30,
+    390
+   ],
+   "frames": 62,
+   "text": "Loser does whatever the winner",
+   "gold": "says.",
+   "fx": ""
+  },
+  {
+   "src": "shorts/leona.png",
+   "w": 864,
+   "h": 1152,
+   "a": [
+    445,
+    60,
+    430
+   ],
+   "b": [
+    445,
+    65,
+    390
+   ],
+   "frames": 58,
+   "text": "So why is she",
+   "gold": "smiling?",
+   "fx": ""
+  },
+  {
+   "src": "shorts/marnie.png",
+   "w": 864,
+   "h": 1152,
+   "a": [
+    440,
+    95,
+    320
+   ],
+   "b": [
+    440,
+    100,
+    290
+   ],
+   "frames": 30,
+   "text": "",
+   "gold": "",
+   "fx": ""
+  },
+  {
+   "src": "shorts/leona.png",
+   "w": 864,
+   "h": 1152,
+   "a": [
+    445,
+    125,
+    320
+   ],
+   "b": [
+    445,
+    130,
+    290
+   ],
+   "frames": 30,
+   "text": "",
+   "gold": "",
+   "fx": ""
+  }
+ ]
+}

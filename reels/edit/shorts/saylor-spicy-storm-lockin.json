@@ -1,0 +1,16 @@
+{
+ "shots": [
+  {
+   "src": "shorts/pillow1.mp4",
+   "frames": 58,
+   "text": "There's a",
+   "gold": "couch."
+  },
+  {
+   "src": "shorts/pillow2.mp4",
+   "frames": 80,
+   "text": "I'm not",
+   "gold": "using it."
+  }
+ ]
+}

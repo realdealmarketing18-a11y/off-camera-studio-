@@ -1,0 +1,17 @@
+{
+ "shots": [
+  {
+   "src": "shorts/lamp1.mp4",
+   "frames": 64,
+   "text": "The power's",
+   "gold": "back."
+  },
+  {
+   "src": "shorts/lamp2.mp4",
+   "frames": 96,
+   "text": "No it",
+   "gold": "isn't.",
+   "darkAt": 40
+  }
+ ]
+}

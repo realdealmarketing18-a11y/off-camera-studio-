@@ -1,0 +1,10 @@
+{
+ "shots": [
+  {
+   "src": "shorts/spa1.mp4",
+   "frames": 60,
+   "text": "The spa is closed.",
+   "gold": "Except for you."
+  }
+ ]
+}

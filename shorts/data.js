@@ -35,8 +35,8 @@ const SHORTS = [
             ["Leona", "Marnie is going to be unbearable about this. She wants a rematch. Doors are locked, so nobody's leaving until it's settled."]] },
   { id: "saylor-malibu-outage", girls: ["saylor"], title: "She Turned the Lights Back Off",
     ask: "One candle left. Guess we'll have to sit really close.",
-    picks: [["Closer", "Good answer. The power came back at 11:52. Guess what I did at 11:53."],
-            ["Matches", "You'd rather find more candles? Cute. The power came back at 11:52 anyway. Guess what I did at 11:53."]] },
+    picks: [["Closer", "Good answer. Yes, the power is back. No, I'm not turning it on. Come closer and I'll tell you why."],
+            ["Matches", "You'd rather find more candles? Cute. The power has been back for a while. I'm the one keeping it off. Come find out why."]] },
   { id: "aiko-backstage", girls: ["aiko"], title: "The Encore Nobody Was Supposed to See",
     ask: "Lost my friends. Found you. Fair trade.",
     picks: [["Dance", "Then keep up. I got an invite tonight that just says 'Villa. 4am.' I'm going. Are you?"],
@@ -51,4 +51,23 @@ const SHORTS = [
     ask: "48 hours, one blanket. I call the middle.",
     picks: [["Share", "Smart. It's a small blanket. The roads opened this morning, by the way. I'm still here."],
             ["Fire", "You do the fire, I'll do the wine. The roads opened this morning, by the way. I'm still here."]] },
+];
+
+// The front page. Each cover: covers/<id>.mp4 + covers/<id>.jpg and its lettering titles/<id>.png.
+// clip = where the story starts in SHORTS.
+const COVERS = {
+  "private-spa": { title: "Private Spa", clip: "spa-1", note: "3 parts" },
+  "only-one-bed": { title: "Only One Bed", clip: "saylor-spicy-storm-lockin" },
+  "personal-trainer": { title: "Personal Trainer", clip: "marnie-gym-lockin" },
+  "dirty-bet": { title: "Dirty Bet", clip: "marnie-leona-cabo" },
+  "last-call": { title: "Last Call", clip: "aiko-spicy-last-call" },
+  "my-hot-rival": { title: "My Hot Rival", clip: "leona-yacht-rivals" },
+  "lights-out": { title: "Lights Out", clip: "saylor-malibu-outage" },
+  "locked-in": { title: "Locked In", clip: "marnie-leona-gym" },
+  "backstage-pass": { title: "Backstage Pass", clip: "aiko-backstage" },
+};
+const HERO = "private-spa";
+const ROWS = [
+  { name: "Our top 5", ranked: true, covers: ["only-one-bed", "personal-trainer", "dirty-bet", "last-call", "my-hot-rival"] },
+  { name: "After dark", covers: ["lights-out", "locked-in", "backstage-pass"] },
 ];

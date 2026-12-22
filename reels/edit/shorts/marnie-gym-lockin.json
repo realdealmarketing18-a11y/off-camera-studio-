@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "src": "shorts/gym.png",
+   "w": 1024,
+   "h": 1536,
+   "a": [
+    752,
+    92,
+    400
+   ],
+   "b": [
+    752,
+    94,
+    370
+   ],
+   "frames": 50,
+   "text": "My last client left at",
+   "gold": "midnight.",
+   "fx": ""
+  },
+  {
+   "src": "shorts/gym.png",
+   "w": 1024,
+   "h": 1536,
+   "a": [
+    755,
+    88,
+    480
+   ],
+   "b": [
+    755,
+    90,
+    440
+   ],
+   "frames": 55,
+   "text": "You",
+   "gold": "didn't.",
+   "fx": ""
+  },
+  {
+   "src": "shorts/gym.png",
+   "w": 1024,
+   "h": 1536,
+   "a": [
+    745,
+    100,
+    320
+   ],
+   "b": [
+    745,
+    104,
+    290
+   ],
+   "frames": 60,
+   "text": "",
+   "gold": "",
+   "fx": ""
+  }
+ ]
+}

@@ -47,11 +47,35 @@ dialog h2{font-size:28px;margin-right:60px}
 .x{position:absolute;right:12px;top:12px;width:44px;font-size:24px}
 .row{display:flex;gap:12px;align-items:center;padding:14px 0 10px}
 .row div{flex:1}
-.clips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .clips button{padding:0;aspect-ratio:9/16;overflow:hidden;border-radius:10px}
 .clips img{width:100%;height:100%;object-fit:cover;display:block}
 .only{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}
 .only input{width:22px;height:22px;accent-color:var(--ink)}
+#home{position:fixed;inset:0;z-index:4;background:#fff;overflow-y:auto;overflow-x:hidden;padding:env(safe-area-inset-top) 0 calc(32px + env(safe-area-inset-bottom))}
+#home[hidden]{display:none}
+#home header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;position:sticky;top:0;background:#fff;z-index:3}
+#home header b{font:400 24px/1 Anton,Impact,sans-serif;text-transform:uppercase}
+#home h2{font-size:28px;margin:30px 16px 12px}
+.cover{position:relative;display:block;padding:0;border-radius:18px;overflow:hidden;background:#141311;aspect-ratio:9/16;width:100%}
+.cover video,.cover>img.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.cover img.ttl{position:absolute;z-index:1;left:4%;right:4%;bottom:3%;width:92%;height:31%;object-fit:contain;object-position:50% 100%}
+.hero{margin:4px 16px 0}
+.hero .cover{aspect-ratio:4/5}
+.hero .cover img.ttl{bottom:88px;height:28%}
+.hero .go{position:absolute;z-index:2;left:16px;right:16px;bottom:16px;width:auto}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:16px;padding:0 16px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.item{flex:none;width:44vw;max-width:220px;scroll-snap-align:start;position:relative}
+.item p{font-size:14px;color:var(--muted);margin-top:8px}
+.ranked .item{padding-left:44px;width:calc(44vw + 44px);max-width:264px}
+.num{position:absolute;left:0;bottom:22px;font:400 150px/1 Anton,Impact,sans-serif;color:#fff;-webkit-text-stroke:3px #a8842f;letter-spacing:-6px;pointer-events:none}
+.faces{display:flex;gap:18px;padding:0 16px;overflow-x:auto}
+.faces button{padding:0;flex:none;width:76px;font-size:14px;font-weight:600}
+.faces img{width:76px;height:76px;border-radius:50%;object-fit:cover;display:block;margin-bottom:6px}
+.foot{font-size:13px;color:var(--muted);margin:32px 16px 0}
+.back{position:absolute;left:12px;top:12px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:22px;z-index:1}
 #gate{position:fixed;inset:0;z-index:5;background:#fff;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center}
 #gate[hidden]{display:none}
 #gate img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
@@ -60,6 +84,7 @@ dialog h2{font-size:28px;margin-right:60px}
 #gate a{color:var(--muted);justify-self:center;padding:10px;font-size:15px}
 .nav{position:fixed;right:28px;top:50%;translate:0 -50%;display:none;gap:10px}
 .nav button{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:22px}
+@media(min-width:700px){#home>*{max-width:1100px;margin-left:auto;margin-right:auto}#home h2{margin:34px auto 14px;padding:0 16px}.hero{padding:0 16px}.hero .cover{aspect-ratio:auto;height:min(70vh,620px)}}
 @media(min-width:900px){.nav{display:grid}dialog{margin:auto;border-radius:20px}}
 @media(prefers-reduced-motion:reduce){.end{animation:none}#feed{scroll-behavior:auto}}
 </style>
@@ -74,13 +99,14 @@ dialog h2{font-size:28px;margin-right:60px}
     <a href="https://www.google.com/">I'm under 18</a>
   </div>
 </section>
+<section id="home" hidden></section>
 <main id="feed" tabindex="0" aria-label="Shorts"></main>
 <div class="nav"><button id="prev" aria-label="Previous clip">↑</button><button id="next" aria-label="Next clip">↓</button></div>
 <dialog id="girls" aria-labelledby="gt"></dialog>
 <script src="data.js"></script>
 <script>
 {
-const $=(s,r=document)=>r.querySelector(s), feed=$("#feed"), girlsBox=$("#girls"), gate=$("#gate");
+const $=(s,r=document)=>r.querySelector(s), feed=$("#feed"), girlsBox=$("#girls"), home=$("#home"), gate=$("#gate");
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const follows=new Set(load("shorts-follow",[]));
 let only=false, muted=true, now=null, open=false;
@@ -93,13 +119,30 @@ function draw(startId){
   const list=SHORTS.filter(s=>!only||s.girls.some(g=>follows.has(g)));
   feed.innerHTML=list.map(s=>`<article class="short" data-id="${s.id}" aria-label="${s.title}">
     <div class="stage"><video muted playsinline preload="none" poster="clips/${s.id}.jpg" data-src="clips/${s.id}.mp4"></video>
-      ${s.sound?`<button class="snd">Sound on</button>`:""}<div class="time"></div><div class="end" hidden></div></div>
+      <button class="back" aria-label="Back to covers">‹</button>${s.sound?`<button class="snd">Sound on</button>`:""}<div class="time"></div><div class="end" hidden></div></div>
     <div class="bar"><button class="who" aria-label="See all clips with ${names(s)}">${s.girls.map(g=>`<img src="faces/${g}.jpg" alt="">`).join("")}<span><b>${names(s)}${s.part?" · "+s.part:""}</b><small>${ai(s)}</small></span></button>
       <button class="pill follow"></button><button class="pill girls">Girls</button></div></article>`).join("");
   now=null; paintFollow();
   for(const el of feed.children)watch.observe(el);
   const to=startId&&feed.querySelector(`[data-id="${startId}"]`); feed.scrollTop=to?to.offsetTop:0;
 }
+const seen=new Set(load("shorts-seen",[]));
+function cover(id,cls=""){const c=COVERS[id];return `<button class="cover ${cls}" data-open="${c.clip}" aria-label="Watch ${c.title}"><img class="still" src="covers/${id}.jpg" alt=""><video muted loop playsinline preload="none" data-src="covers/${id}.mp4"></video><img class="ttl" src="titles/${id}.png" alt=""></button>`}
+function names2(id){const c=COVERS[id],s=SHORTS.find(x=>x.id===c.clip);return names(s)+(seen.has(c.clip)?" · Watched":c.note?" · "+c.note:"")}
+const roll=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting&&!home.hidden){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}},{threshold:.35});
+function showHome(){
+  open=false; if(now)$("video",now).pause();
+  const top=home.scrollTop, x=[...home.querySelectorAll(".rail")].map(e=>e.scrollLeft);
+  home.innerHTML=`<header><b>AI Model Agency</b><button class="pill girls">Girls</button></header>
+   <div class="hero"><div style="position:relative;max-width:440px">${cover(HERO)}<button class="go" data-open="${COVERS[HERO].clip}">Watch part 1</button></div></div>`+
+   ROWS.map(w=>`<h2>${w.name}</h2><div class="rail ${w.ranked?"ranked":""}">${w.covers.map((id,i)=>`<div class="item">${w.ranked?`<span class="num" aria-hidden="true">${i+1}</span>`:""}${cover(id)}<p>${names2(id)}</p></div>`).join("")}</div>`).join("")+
+   `<h2>Meet the girls</h2><div class="faces">${Object.keys(GIRLS).map(g=>`<button data-girl="${g}"><img src="faces/${g}.jpg" alt="">${GIRLS[g].name}</button>`).join("")}</div>
+   <p class="foot">All characters are fictional adults made with AI. 18+ only.</p>`;
+  home.hidden=false; home.scrollTop=top; home.querySelectorAll(".rail").forEach((e,i)=>e.scrollLeft=x[i]||0);
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)home.querySelectorAll("video").forEach(v=>roll.observe(v));
+}
+function openClip(id){home.hidden=true;home.querySelectorAll("video").forEach(v=>v.pause());open=true;draw(id)}
+home.addEventListener("click",e=>{const o=e.target.closest("[data-open]"),g=e.target.closest("[data-girl]");if(o){only=false;openClip(o.dataset.open)}else if(g)sheet(g.dataset.girl);else if(e.target.closest(".girls"))sheet()});
 const S=el=>SHORTS.find(s=>s.id===el.dataset.id);
 function paintFollow(){for(const el of feed.children){const b=$(".follow",el),on=following(S(el));b.textContent=on?"Following":"Follow";b.setAttribute("aria-pressed",on)}}
 function arm(el){const v=el&&$("video",el);if(v&&!v.src){v.src=v.dataset.src;v.preload="auto"}return v}
@@ -107,7 +150,7 @@ function play(el){
   if(now&&now!==el){const o=$("video",now);o.pause()}
   const fresh=now!==el; now=el; if(!open)return;
   const v=arm(el); arm(el.nextElementSibling);
-  if(fresh){v.currentTime=0;v.loop=false;$(".end",el).hidden=true}
+  if(fresh){v.currentTime=0;$(".end",el).hidden=true}
   v.muted=muted; paintSound(); v.play().catch(()=>{v.muted=muted=true;paintSound();v.play().catch(()=>{})});
 }
 function paintSound(){for(const b of feed.querySelectorAll(".snd"))b.textContent=muted?"Sound on":"Mute"}
@@ -115,9 +158,9 @@ const watch=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)
 
 function ask(el){
   const s=S(el), box=$(".end",el); if(!box.hidden)return;
-  const v=$("video",el); if(!s.sound){v.loop=true;v.play().catch(()=>{})}
+  
   box.innerHTML=`<h2>${s.ask}</h2>`+(s.picks?`<div class="two">${s.picks.map((p,i)=>`<button data-pick="${i}">${p[0]}</button>`).join("")}</div>`:goHtml(s))+`<button class="again">Watch again</button>`;
-  box.hidden=false;
+  box.hidden=false; seen.add(s.id); save("shorts-seen",[...seen]);
 }
 const goHtml=s=>{const u=link(s);return u?`<a class="go" href="${u}" target="_blank" rel="noopener">See what happens next</a>`:`<button class="go nolink">See what happens next</button>`};
 function reply(el,i){
@@ -130,17 +173,18 @@ function sheet(first){
   girlsBox.innerHTML=`<h2 id="gt">Pick your girl</h2><button class="x" aria-label="Close">×</button>
    <label class="only"><input type="checkbox" id="only" ${only?"checked":""} ${follows.size||only?"":"disabled"}> Only show girls I follow</label>`+
    order.map(g=>`<div class="row"><img src="faces/${g}.jpg" alt=""><div><b>${GIRLS[g].name}</b><small>${GIRLS[g].bio}</small></div><button class="pill" data-follow="${g}" aria-pressed="${follows.has(g)}">${follows.has(g)?"Following":"Follow"}</button></div>
-   <div class="clips">${SHORTS.filter(s=>s.girls.includes(g)).map(s=>`<button data-go="${s.id}" aria-label="${s.title}${s.part?", "+s.part:""}"><img src="clips/${s.id}.jpg" alt="" loading="lazy"></button>`).join("")}</div>`).join("");
-  if(!girlsBox.open)girlsBox.showModal(); $("video",now)?.pause();
+   <div class="clips">${SHORTS.filter(s=>s.girls.includes(g)).map(s=>`<button data-go="${s.id}" aria-label="${s.title}${s.part?", "+s.part:""}"><img src="clips/${s.part?"thumb-"+s.id:s.id}.jpg" alt="" loading="lazy"></button>`).join("")}</div>`).join("");
+  if(!girlsBox.open)girlsBox.showModal(); if(now)$("video",now).pause();
 }
 feed.addEventListener("click",e=>{
   const el=e.target.closest(".short"), t=e.target; if(!el)return; const v=$("video",el);
-  if(t.closest(".snd")){muted=!muted;v.muted=muted;paintSound();if(!muted&&v.ended===false)v.play().catch(()=>{})}
+  if(t.closest(".back"))showHome();
+  else if(t.closest(".snd")){muted=!muted;v.muted=muted;paintSound();if(!muted&&v.ended===false)v.play().catch(()=>{})}
   else if(t.closest(".follow"))toggle(S(el).girls);
   else if(t.closest(".who"))sheet(S(el).girls[0]);
   else if(t.closest(".girls"))sheet();
   else if(t.dataset.pick)reply(el,+t.dataset.pick);
-  else if(t.closest(".again")){$(".end",el).hidden=true;v.loop=false;v.currentTime=0;v.play().catch(()=>{})}
+  else if(t.closest(".again")){$(".end",el).hidden=true;v.currentTime=0;v.play().catch(()=>{})}
   else if(t.closest(".nolink"))t.textContent="Her page link isn't added yet";
   else if(t===v)v.paused?v.play().catch(()=>{}):v.pause();
 });
@@ -151,17 +195,17 @@ girlsBox.addEventListener("click",e=>{
   const t=e.target, f=t.dataset.follow, go=t.closest("[data-go]");
   if(t===girlsBox||t.closest(".x"))girlsBox.close();
   else if(f){toggle([f]);if(only&&!follows.size)only=false;const y=girlsBox.scrollTop;t.textContent=follows.has(f)?"Following":"Follow";t.setAttribute("aria-pressed",follows.has(f));$("#only").disabled=!follows.size;if(!follows.size)$("#only").checked=false;girlsBox.scrollTop=y}
-  else if(go){only=false;girlsBox.close();draw(go.dataset.go)}
+  else if(go){only=false;girlsBox.close();openClip(go.dataset.go)}
 });
-girlsBox.addEventListener("change",e=>{if(e.target.id==="only"){only=e.target.checked;girlsBox.close();draw()}});
-girlsBox.addEventListener("close",()=>{if(now&&$(".end",now).hidden)$("video",now).play().catch(()=>{})});
+girlsBox.addEventListener("change",e=>{if(e.target.id==="only"){only=e.target.checked;girlsBox.close();openClip()}});
+girlsBox.addEventListener("close",()=>{if(open&&now&&$(".end",now).hidden)$("video",now).play().catch(()=>{})});
 const step=d=>{const t=d>0?now?.nextElementSibling:now?.previousElementSibling;t?.scrollIntoView({behavior:"smooth"})};
 $("#next").onclick=()=>step(1); $("#prev").onclick=()=>step(-1);
 addEventListener("keydown",e=>{if(girlsBox.open||!open)return;if(e.key==="ArrowDown"){e.preventDefault();step(1)}if(e.key==="ArrowUp"){e.preventDefault();step(-1)}});
 document.addEventListener("visibilitychange",()=>{const v=now&&$("video",now);if(v&&open)document.hidden?v.pause():$(".end",now).hidden&&v.play().catch(()=>{})});
-const start=()=>{open=true;gate.hidden=true;const el=now||feed.firstElementChild;now=null;play(el)};
+const start=()=>{gate.hidden=true;showHome()};
 $("#enter").onclick=()=>{save("shorts-18",true);start()};
-draw(); if(load("shorts-18",false))start();
+if(load("shorts-18",false))start();
 }
 </script>
 </body>

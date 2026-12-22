@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "src": "shorts/aiko.png",
+   "w": 864,
+   "h": 1152,
+   "a": [
+    425,
+    20,
+    440
+   ],
+   "b": [
+    425,
+    20,
+    400
+   ],
+   "frames": 50,
+   "text": "Last call was an",
+   "gold": "hour ago.",
+   "fx": "candle"
+  },
+  {
+   "src": "shorts/aiko.png",
+   "w": 864,
+   "h": 1152,
+   "a": [
+    432,
+    0,
+    640
+   ],
+   "b": [
+    432,
+    0,
+    590
+   ],
+   "frames": 60,
+   "text": "So why are you",
+   "gold": "still here?",
+   "fx": "candle"
+  },
+  {
+   "src": "shorts/aiko.png",
+   "w": 864,
+   "h": 1152,
+   "a": [
+    428,
+    30,
+    300
+   ],
+   "b": [
+    428,
+    45,
+    250
+   ],
+   "frames": 60,
+   "text": "",
+   "gold": "",
+   "fx": "candle"
+  }
+ ]
+}

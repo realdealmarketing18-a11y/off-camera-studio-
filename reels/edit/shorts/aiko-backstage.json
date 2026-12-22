@@ -1,0 +1,61 @@
+{
+ "shots": [
+  {
+   "src": "shorts/aiko.png",
+   "w": 864,
+   "h": 1152,
+   "a": [
+    432,
+    0,
+    560
+   ],
+   "b": [
+    432,
+    0,
+    510
+   ],
+   "frames": 48,
+   "text": "The show ended at",
+   "gold": "2am.",
+   "fx": "stage"
+  },
+  {
+   "src": "shorts/aiko.png",
+   "w": 864,
+   "h": 1152,
+   "a": [
+    428,
+    20,
+    340
+   ],
+   "b": [
+    428,
+    25,
+    300
+   ],
+   "frames": 52,
+   "text": "Mine",
+   "gold": "didn't.",
+   "fx": "stage"
+  },
+  {
+   "src": "shorts/aiko.png",
+   "w": 864,
+   "h": 1152,
+   "a": [
+    432,
+    0,
+    600
+   ],
+   "b": [
+    430,
+    10,
+    470
+   ],
+   "frames": 60,
+   "text": "",
+   "gold": "",
+   "fx": "stage"
+  }
+ ]
+}
