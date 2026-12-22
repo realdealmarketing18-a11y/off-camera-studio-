@@ -41,7 +41,7 @@ const roll=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(
 
 /* ---------- pages ---------- */
 const foot=`<p class="foot">All characters are fictional adults made with AI. 18+ only.</p>`;
-function cover(id){const c=COVERS[id];return `<button class="cover" data-open="${c.clips[0]}" aria-label="Watch ${c.title}"><img class="still" src="fan/covers/${id}.jpg" alt=""><video muted loop playsinline preload="none" data-src="fan/covers/${id}.mp4"></video><img class="ttl" src="fan/titles/${id}.png" alt=""></button>`}
+function cover(id){const c=COVERS[id],pic=c.pic||id;return `<button class="cover" data-open="${c.clips[0]}" aria-label="Watch ${c.title}"><img class="still" src="fan/covers/${pic}.jpg" alt=""><video muted loop playsinline preload="none" data-src="fan/covers/${pic}.mp4"></video><img class="ttl" src="fan/titles/${id}.png" alt=""></button>`}
 function under(id){const c=COVERS[id];return names(clip(c.clips[0]))+(c.clips.every(x=>seen.has(x))?" · Watched":c.clips.length>1?` · ${c.clips.length} parts`:"")}
 const faces=gs=>`<div class="faces">${gs.map(g=>`<button data-girl="${g}"><img src="fan/faces/${g}.jpg" alt="">${GIRLS[g].name}</button>`).join("")}</div>`;
 function homePage(){const h=COVERS[HERO];return `<p class="brand">AI Model Agency</p>

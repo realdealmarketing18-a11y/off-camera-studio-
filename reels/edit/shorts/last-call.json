@@ -1,0 +1,6 @@
+{ "shots": [
+  { "src": "shorts/last-call.jpg", "w": 941, "h": 1672, "a": [470, 6, 925], "b": [505, 40, 850], "frames": 46 },
+  { "src": "shorts/last-call.jpg", "w": 941, "h": 1672, "a": [455, 690, 420], "b": [458, 726, 372], "frames": 20 },
+  { "src": "shorts/last-call.jpg", "w": 941, "h": 1672, "a": [752, 150, 376], "b": [775, 175, 330], "frames": 24 },
+  { "src": "shorts/last-call.jpg", "w": 941, "h": 1672, "a": [420, 50, 560], "b": [420, 72, 500], "frames": 30 }
+] }

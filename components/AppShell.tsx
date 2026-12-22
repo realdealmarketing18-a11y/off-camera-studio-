@@ -18,6 +18,9 @@ const FAN = { __html: FAN_HTML };
 // The hosted copy is already behind the owner's password (middleware.ts).
 const hosted = process.env.NEXT_PUBLIC_PHONE_BUILD !== "1";
 
+// The iPhone build adds a code to these names that changes with their content, so phones never keep an old copy.
+const v = process.env.NEXT_PUBLIC_FAN_V ?? "";
+
 export function AppShell() {
   const [open, setOpen] = useState(false);
   const [used, setUsed] = useState(false);
@@ -40,7 +43,7 @@ export function AppShell() {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-css-tags */}
-      <link id="fan-css" rel="stylesheet" href="fan/app.css" />
+      <link id="fan-css" rel="stylesheet" href={`fan/app${v}.css`} />
       <div id="fan" data-owner={hosted ? "1" : ""} suppressHydrationWarning dangerouslySetInnerHTML={FAN} />
       {used ? (
         <div hidden={!open} data-testid="studio" className="pt-[env(safe-area-inset-top)]">
@@ -48,9 +51,9 @@ export function AppShell() {
         </div>
       ) : null}
       {/* eslint-disable @next/next/no-sync-scripts */}
-      <script src="fan/data.js" />
-      <script src="fan/cards.js" />
-      <script src="fan/app.js" />
+      <script src={`fan/data${v}.js`} />
+      <script src={`fan/cards${v}.js`} />
+      <script src={`fan/app${v}.js`} />
       {/* eslint-enable @next/next/no-sync-scripts */}
     </>
   );
