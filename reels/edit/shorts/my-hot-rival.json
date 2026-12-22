@@ -1,0 +1,6 @@
+{ "shots": [
+  { "src": "shorts/my-hot-rival.jpg", "w": 941, "h": 1672, "a": [470, 6, 925], "b": [470, 50, 860], "frames": 46 },
+  { "src": "shorts/my-hot-rival.jpg", "w": 941, "h": 1672, "a": [596, 196, 420], "b": [600, 216, 372], "frames": 20 },
+  { "src": "shorts/my-hot-rival.jpg", "w": 941, "h": 1672, "a": [728, 490, 420], "b": [748, 506, 372], "frames": 24 },
+  { "src": "shorts/my-hot-rival.jpg", "w": 941, "h": 1672, "a": [306, 84, 580], "b": [302, 104, 510], "frames": 30 }
+] }
