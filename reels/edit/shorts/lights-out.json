@@ -1,0 +1,6 @@
+{ "shots": [
+  { "src": "shorts/lights-out.jpg", "w": 941, "h": 1672, "a": [470, 6, 925], "b": [456, 24, 850], "frames": 46, "fx": "candle" },
+  { "src": "shorts/lights-out.jpg", "w": 941, "h": 1672, "a": [166, 548, 320], "b": [150, 566, 292], "frames": 20, "fx": "candle" },
+  { "src": "shorts/lights-out.jpg", "w": 941, "h": 1672, "a": [724, 226, 420], "b": [738, 240, 372], "frames": 24 },
+  { "src": "shorts/lights-out.jpg", "w": 941, "h": 1672, "a": [304, 130, 560], "b": [298, 150, 500], "frames": 30, "fx": "candle" }
+] }
