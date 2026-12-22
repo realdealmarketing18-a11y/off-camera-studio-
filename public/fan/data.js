@@ -75,7 +75,7 @@ const SHORTS = [
 const COVERS = {
   "private-spa": { pic: "private-spa-2", title: "Dirty Massage", clips: ["spa-1", "spa-2", "spa-3"],
     line: "She booked out the whole spa. Then someone knocked.", next: "Her 5pm is in the room. So are you." },
-  "only-one-bed": { pic: "only-one-bed-2", title: "Share My Bed", clips: ["saylor-spicy-storm-lockin"],
+  "only-one-bed": { pic: "only-one-bed-3", title: "Share My Bed", clips: ["saylor-spicy-storm-lockin"],
     line: "A snowstorm, one cabin, one blanket.", next: "The roads are open. She isn't leaving." },
   "personal-trainer": { pic: "personal-trainer-3", title: "Sweat For Me", clips: ["marnie-gym-lockin"],
     line: "Her last client left at midnight. You didn't.", next: "Someone else has a key." },
@@ -85,7 +85,7 @@ const COVERS = {
     line: "Last call was an hour ago. She's still pouring.", next: "She locks up. You're inside." },
   "my-hot-rival": { pic: "my-hot-rival-3", title: "Hate Me Harder", clips: ["leona-yacht-rivals"],
     line: "Same yacht. Same sunset. She dressed to win.", next: "Round two is tonight." },
-  "lights-out": { pic: "lights-out-2", title: "Dark Desire", clips: ["saylor-malibu-outage"],
+  "lights-out": { pic: "lights-out-3", title: "Dark Desire", clips: ["saylor-malibu-outage"],
     line: "The power came back at 11:52. She switched it off at 11:53.", next: "She tells you why." },
   "locked-in": { title: "Take Us Both", clips: ["marnie-leona-gym"],
     line: "Two girls, one gym, and the only keys.", next: "Nobody leaves until it's settled." },

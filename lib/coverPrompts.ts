@@ -29,19 +29,19 @@ const SCENES: Scene[] = [
     details: "chalk marks on the bench, scuffed rubber floor, sweat patches on the shirts, a creased towel",
   },
   {
-    title: "Share My Bed", girls: "Saylor", refs: ["saylor"], look: "saylor",
+    title: "Share My Bed", girls: "Saylor", refs: ["saylor"], look: "saylor", done: true,
     place: "taken by a person in a cabin at night",
     scene: "a small log cabin in a snowstorm with only one bed. She sits on the edge of the bed close to the camera in an oversized cream knit sweater and black lounge shorts, one hand patting the blanket beside her. Teasing half-smile, caught mid-moment, looking at the camera. Her hair is a little messy.",
     man: "a tall man of about 33 with red hair and a full red beard, in a green flannel shirt and jeans, stands frozen hugging a pillow and stares at the bed",
-    light: "firelight from one side only and cold blue snow light from the window",
+    light: "firelight from one side and cold blue snow light from the window",
     details: "loose threads on the sweater, a crumpled blanket, snow melting on the window sill",
   },
   {
-    title: "Dark Desire", girls: "Saylor", refs: ["saylor"], look: "saylor",
+    title: "Dark Desire", girls: "Saylor", refs: ["saylor"], look: "saylor", done: true,
     place: "taken by a person in a dark living room at night",
     scene: "a Malibu living room with the lights off. She stands close to the camera in a black satin slip dress, holding one lit candle in a glass, her other hand still on the light switch on the wall. Guilty half-smile, caught mid-moment, looking at the camera. A few strands of hair have fallen across her face.",
     man: "a Black man of about 36 with a shaved head and a short beard, in a plain grey t-shirt, stands at the big window. The neighbours' houses are all lit up outside, and he has turned round to stare at her hand on the switch",
-    light: "the candle from below on one side of her face and the faint glow of the houses outside",
+    light: "the candle from below on one side of her face and the faint glow of the houses outside, with just enough light on his face to see his expression",
     details: "candle wax on the glass, wrinkled satin, fingerprints round the light switch",
   },
   {
