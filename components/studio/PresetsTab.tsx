@@ -53,9 +53,9 @@ export function PresetsTab({ model, toast }: { model: Model; toast: (m: string) 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-[#9A9AA3]">
+        <p className="text-sm text-muted">
           {presets.length} presets · {custom ? "your imported library" : "built-in library"} · filled for{" "}
-          <span className="font-semibold text-white">{model.name}</span> ({traits(model).age})
+          <span className="font-semibold text-ink">{model.name}</span> ({traits(model).age})
         </p>
         <div className="flex gap-2">
           {custom ? (
@@ -82,12 +82,12 @@ export function PresetsTab({ model, toast }: { model: Model; toast: (m: string) 
 
       {importing ? (
         <section className="studio-card space-y-3 p-4">
-          <p className="text-sm text-[#9A9AA3]">
+          <p className="text-sm text-muted">
             Paste the full preset list. Each needs id, title, category, recommendedModel, steps, promptTemplate,
             aspectRatio (9:16, 3:4 or 16:9) and lastVerifiedDate. Tokens: {"{{name}} {{age}} {{hair}} {{eyes}} {{skin}} {{build}} {{outfit}} {{niche}} {{voice}}"}.
           </p>
           <TextArea rows={12} value={paste} onChange={(e) => setPaste(e.target.value)} aria-label="Preset JSON" />
-          {error ? <p className="text-sm text-[#FF7A7A]">{error}</p> : null}
+          {error ? <p className="text-sm text-danger">{error}</p> : null}
           <div className="flex gap-2">
             <VoltButton
               className="w-auto px-5"
@@ -125,18 +125,18 @@ export function PresetsTab({ model, toast }: { model: Model; toast: (m: string) 
             data-preset={p.id}
             onClick={() => setOpenId(openId === p.id ? null : p.id)}
             className={`rounded-xl border p-3 text-left ${
-              openId === p.id ? "border-[#D4FF39] bg-[#16161B]" : "border-[#2A2A32] bg-[#0D0D10]"
+              openId === p.id ? "border-ink bg-card" : "border-line bg-page"
             }`}
           >
             <p className="font-semibold">{p.title}</p>
             <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
-              <span className="rounded-full bg-[#D4FF39] px-2 py-0.5 font-bold text-[#101013]">{p.recommendedModel}</span>
-              <span className="rounded-full border border-[#2A2A32] px-2 py-0.5 text-[#9A9AA3]">{p.category}</span>
-              <span className="rounded-full border border-[#2A2A32] px-2 py-0.5 text-[#9A9AA3]">{p.aspectRatio}</span>
+              <span className="rounded-full bg-ink px-2 py-0.5 font-bold text-page">{p.recommendedModel}</span>
+              <span className="rounded-full border border-line px-2 py-0.5 text-muted">{p.category}</span>
+              <span className="rounded-full border border-line px-2 py-0.5 text-muted">{p.aspectRatio}</span>
             </div>
           </button>
         ))}
-        {shown.length === 0 ? <p className="text-sm text-[#9A9AA3]">No presets in this category yet.</p> : null}
+        {shown.length === 0 ? <p className="text-sm text-muted">No presets in this category yet.</p> : null}
       </div>
 
       {open ? (
@@ -144,11 +144,11 @@ export function PresetsTab({ model, toast }: { model: Model; toast: (m: string) 
           <section className="studio-card space-y-2 p-4">
             <div className="flex items-start justify-between gap-3">
               <h3 className="font-semibold">Steps in Higgsfield</h3>
-              <span className="text-[11px] text-[#9A9AA3]">
+              <span className="text-[11px] text-muted">
                 {open.lastVerifiedDate ? `Last checked ${open.lastVerifiedDate}` : "Not checked against Higgsfield yet"}
               </span>
             </div>
-            <ol className="list-decimal space-y-1 pl-5 text-sm text-[#E8E8EE]">
+            <ol className="list-decimal space-y-1 pl-5 text-sm text-ink">
               {fillSteps(open, model).map((s, i) => (
                 <li key={i}>{s}</li>
               ))}
@@ -171,7 +171,7 @@ export function PresetsTab({ model, toast }: { model: Model; toast: (m: string) 
           </GhostButton>
         </div>
       ) : (
-        <p className="text-sm text-[#9A9AA3]">Tap a preset to fill it with {model.name}&apos;s look.</p>
+        <p className="text-sm text-muted">Tap a preset to fill it with {model.name}&apos;s look.</p>
       )}
     </div>
   );

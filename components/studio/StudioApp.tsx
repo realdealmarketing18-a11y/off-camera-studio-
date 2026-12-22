@@ -198,9 +198,9 @@ export function StudioApp() {
   );
 
   return (
-    <div className="min-h-dvh bg-[#0D0D10] text-white lg:h-dvh lg:overflow-hidden">
+    <div className="min-h-dvh bg-page text-ink lg:h-dvh lg:overflow-hidden">
       <div className="mx-auto flex min-h-dvh max-w-[1440px] lg:h-full">
-        <aside className="hidden w-[240px] shrink-0 flex-col border-r border-[#2A2A32] bg-[#0D0D10] p-4 lg:flex lg:h-full lg:overflow-y-auto">
+        <aside className="hidden w-[240px] shrink-0 flex-col border-r border-line bg-page p-4 lg:flex lg:h-full lg:overflow-y-auto">
           <BrandLockup />
           <nav className="mt-6 space-y-2">
             {NAV.map((item) => {
@@ -212,7 +212,7 @@ export function StudioApp() {
                   type="button"
                   onClick={() => setTab(item.id)}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${
-                    active ? "bg-[#D4FF39] font-semibold text-[#101013]" : "text-white hover:bg-[#16161B]"
+                    active ? "bg-ink font-semibold text-page" : "text-ink hover:bg-card"
                   }`}
                 >
                   <Icon size={16} />
@@ -221,10 +221,10 @@ export function StudioApp() {
               );
             })}
           </nav>
-          <div className="my-4 border-t border-[#2A2A32]" />
+          <div className="my-4 border-t border-line" />
           <button
             type="button"
-            className="mb-3 w-full rounded-xl border border-[#2A2A32] px-3 py-2 text-left text-sm text-white hover:border-[#D4FF39]"
+            className="mb-3 w-full rounded-xl border border-line px-3 py-2 text-left text-sm text-ink hover:border-ink"
             onClick={async () => {
               const response = await fetch("/api/models", {
                 method: "POST",
@@ -247,10 +247,10 @@ export function StudioApp() {
                 type="button"
                 onClick={() => setSelectedModelId(model.id)}
                 className={`flex w-full items-center gap-3 rounded-xl p-2 text-left ${
-                  selected?.id === model.id ? "bg-[#16161B]" : "hover:bg-[#16161B]"
+                  selected?.id === model.id ? "bg-card" : "hover:bg-card"
                 }`}
               >
-                <span className="h-11 w-11 overflow-hidden rounded-lg bg-[#16161B]">
+                <span className="h-11 w-11 overflow-hidden rounded-lg bg-card">
                   {model.portraitUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={model.portraitUrl} alt="" className="h-full w-full object-cover" />
@@ -269,15 +269,15 @@ export function StudioApp() {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col lg:h-full lg:overflow-hidden">
-          <header className="flex items-center justify-between border-b border-[#2A2A32] px-4 py-3 lg:hidden">
+          <header className="flex items-center justify-between border-b border-line px-4 py-3 lg:hidden">
             <BrandLockup />
             <button type="button" aria-label="Open menu" onClick={() => setMenuOpen((open) => !open)}>
               <Menu />
             </button>
           </header>
           {menuOpen ? (
-            <div className="space-y-2 border-b border-[#2A2A32] px-4 py-3 lg:hidden">
-              <p className="text-sm text-[#9A9AA3]">Fictional adult roster · AI-disclosed · Ages 23–45</p>
+            <div className="space-y-2 border-b border-line px-4 py-3 lg:hidden">
+              <p className="text-sm text-muted">Fictional adult roster · AI-disclosed · Ages 23–45</p>
               {NAV.map((item) => (
                 <button
                   key={item.id}
@@ -286,7 +286,7 @@ export function StudioApp() {
                     setTab(item.id);
                     setMenuOpen(false);
                   }}
-                  className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-[#16161B]"
+                  className="block w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-card"
                 >
                   {item.label}
                 </button>
@@ -295,14 +295,14 @@ export function StudioApp() {
           ) : null}
 
           {tab === "studio" && selected ? (
-            <div className="border-b border-[#2A2A32] lg:hidden">
-              <div className="relative">
+            <div className="border-b border-line lg:hidden">
+              <div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={selected.portraitUrl} alt="" className="h-[22vh] max-h-[176px] w-full object-cover object-top" />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0D0D10] to-transparent p-4">
+                <div className="px-4 py-3">
                   <h2 className="display text-3xl">{selected.name}</h2>
-                  <div className="mt-2 flex items-center justify-between gap-3">
-                    <p className="text-sm text-[#C8C8D0]">{selected.age} · AI-generated</p>
+                  <div className="mt-1 flex items-center justify-between gap-3">
+                    <p className="text-sm text-muted">{selected.age} · AI-generated</p>
                     <LookLockToggle compact on={lookLock} onToggle={toggleLock} />
                   </div>
                 </div>
@@ -312,9 +312,9 @@ export function StudioApp() {
 
           <div className="grid flex-1 gap-4 p-4 pb-28 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-5 lg:overflow-hidden lg:pb-5">
             <main id="studio-main" className="min-w-0 lg:overflow-y-auto lg:pr-1">
-              {!ready && !loadError ? <p className="py-16 text-center text-sm text-[#9A9AA3]">Opening the studio…</p> : null}
+              {!ready && !loadError ? <p className="py-16 text-center text-sm text-muted">Opening the studio…</p> : null}
               {loadError ? (
-                <p role="alert" className="mx-auto max-w-md py-16 text-center text-sm text-[#FF8A8A]">
+                <p role="alert" className="mx-auto max-w-md py-16 text-center text-sm text-danger">
                   {loadError}
                 </p>
               ) : null}
@@ -453,15 +453,15 @@ export function StudioApp() {
         </div>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#2A2A32] bg-[#0D0D10]/95 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-page pb-[env(safe-area-inset-bottom)] lg:hidden">
         <div className="grid grid-cols-7 px-1 pt-2">
           {NAV.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;
             return (
               <button key={item.id} type="button" onClick={() => setTab(item.id)} className="flex flex-col items-center gap-1 py-2">
-                <Icon size={18} color={active ? "#D4FF39" : "#9A9AA3"} />
-                <span className={`text-[10px] ${active ? "text-[#D4FF39]" : "text-[#9A9AA3]"}`}>{item.short}</span>
+                <Icon size={18} className={active ? "text-ink" : "text-muted"} />
+                <span className={`text-[10px] ${active ? "font-semibold text-ink" : "text-muted"}`}>{item.short}</span>
               </button>
             );
           })}
@@ -477,10 +477,10 @@ export function StudioApp() {
                 Close
               </button>
             </div>
-            <pre className="whitespace-pre-wrap text-xs leading-5 text-[#E8E8EE]">{buildCharacterCard(selected)}</pre>
+            <pre className="whitespace-pre-wrap text-xs leading-5 text-ink">{buildCharacterCard(selected)}</pre>
             <button
               type="button"
-              className="mt-4 w-full rounded-xl bg-[#D4FF39] py-3 text-sm font-bold text-[#101013]"
+              className="mt-4 w-full rounded-xl bg-ink py-3 text-sm font-bold text-page"
               onClick={async () => {
                 await copyText(buildCharacterCard(selected));
                 showToast("Character card copied");
@@ -493,7 +493,7 @@ export function StudioApp() {
       ) : null}
 
       {toast ? (
-        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#D4FF39] px-4 py-2 text-sm font-semibold text-[#101013] lg:bottom-8">
+        <div className="fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-page lg:bottom-8">
           {toast}
         </div>
       ) : null}

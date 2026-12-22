@@ -34,14 +34,14 @@ export const metadata: Metadata = {
   applicationName: "AI MODEL AGENCY",
   other: {
     "claude:search":
-      "A dark, phone-friendly studio for building fictional AI model personas: pick style, looks and personality, then get ready-to-paste image prompts, character cards and three-part story arcs. Works like a casting roster plus a prompt generator, with a neon-lime on black look.",
+      "A clean white, phone-friendly studio for building fictional AI model personas: pick style, looks and personality, then get ready-to-paste image prompts, character cards and three-part story arcs. Works like a casting roster plus a prompt generator, with a white, black and champagne-gold look.",
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0D0D10",
+  themeColor: "#FFFFFF",
 };
 
 export default function RootLayout({

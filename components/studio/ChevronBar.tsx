@@ -2,7 +2,7 @@
 
 const STEPS = [
   { id: 1, desktop: "01 Type", mobile: "01 Type" },
-  { id: 2, desktop: "02 Look", mobile: "02" },
+  { id: 2, desktop: "02 Ethnicity", mobile: "02" },
   { id: 3, desktop: "03 Face & Hair", mobile: "03" },
   { id: 4, desktop: "04 Body", mobile: "04" },
   { id: 5, desktop: "05 Voice", mobile: "05" },
@@ -24,7 +24,7 @@ export function ChevronBar({ step, onChange }: { step: number; onChange: (step: 
             className={`${index === 0 ? "chevron-first" : last ? "chevron chevron-last" : "chevron"} ${
               index === 0 ? "min-w-[5.8rem] md:min-w-0" : "min-w-[2.6rem] md:min-w-0"
             } flex-1 whitespace-nowrap px-3 py-2.5 text-left text-[11px] font-semibold md:px-5 md:text-sm ${
-              active ? "bg-[#D4FF39] text-[#101013]" : "bg-[#16161B] text-[#9A9AA3]"
+              active ? "bg-ink text-page" : "bg-card text-muted"
             }`}
           >
             <span className="md:hidden">{item.mobile}</span>

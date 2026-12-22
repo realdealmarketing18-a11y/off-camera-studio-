@@ -44,14 +44,14 @@ export function ModelsTab({
         {models.map((model) => (
           <SectionBlock key={model.id} title={model.name} hint={`${model.age} · AI-generated`}>
             <div className="flex gap-3">
-              <button type="button" onClick={() => onSelect(model.id)} className="h-28 w-20 overflow-hidden rounded-xl bg-[#0D0D10]">
+              <button type="button" onClick={() => onSelect(model.id)} className="h-28 w-20 overflow-hidden rounded-xl bg-page">
                 {model.portraitUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={model.portraitUrl} alt="" className="h-full w-full object-cover" />
                 ) : null}
               </button>
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-3 text-sm text-[#9A9AA3]">{model.bio}</p>
+                <p className="line-clamp-3 text-sm text-muted">{model.bio}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <GhostButton className="px-3 py-2 text-xs" onClick={() => onEdit(model.id)}>
                     Edit

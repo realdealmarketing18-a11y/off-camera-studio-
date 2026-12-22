@@ -10,7 +10,7 @@ export function VoltButton({
 }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={`inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4FF39] px-4 py-3.5 text-sm font-bold text-[#101013] transition hover:brightness-95 disabled:opacity-40 ${className}`}
+      className={`inline-flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3.5 text-sm font-bold text-page transition hover:brightness-95 disabled:opacity-40 ${className}`}
       {...props}
     >
       {children}
@@ -25,7 +25,7 @@ export function GhostButton({
 }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-xl border border-[#2A2A32] bg-[#16161B] px-4 py-3 text-sm text-white transition hover:border-[#D4FF39] ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink transition hover:border-ink ${className}`}
       {...props}
     >
       {children}
@@ -37,7 +37,7 @@ export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`w-full rounded-xl border border-[#2A2A32] bg-[#0D0D10] px-4 py-3 text-white outline-none focus:border-[#D4FF39] ${props.className ?? ""}`}
+      className={`w-full rounded-xl border border-line bg-page px-4 py-3 text-ink outline-none focus:border-ink ${props.className ?? ""}`}
     />
   );
 }
@@ -46,7 +46,7 @@ export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
       {...props}
-      className={`w-full rounded-xl border border-[#2A2A32] bg-[#0D0D10] px-4 py-3 text-white outline-none focus:border-[#D4FF39] ${props.className ?? ""}`}
+      className={`w-full rounded-xl border border-line bg-page px-4 py-3 text-ink outline-none focus:border-ink ${props.className ?? ""}`}
     />
   );
 }
@@ -63,8 +63,8 @@ export function SectionBlock({
   return (
     <section className="studio-card space-y-4 p-4 md:p-5">
       <div>
-        <h3 className="text-lg font-semibold text-white">{title}</h3>
-        {hint ? <p className="mt-1 text-sm text-[#9A9AA3]">{hint}</p> : null}
+        <h3 className="text-lg font-semibold text-ink">{title}</h3>
+        {hint ? <p className="mt-1 text-sm text-muted">{hint}</p> : null}
       </div>
       {children}
     </section>
@@ -87,7 +87,7 @@ export function Chip({
       type="button"
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm transition ${
-        active ? "border-[#D4FF39] bg-[#D4FF39] font-semibold text-[#101013]" : "border-[#2A2A32] bg-[#0D0D10] text-white"
+        active ? "border-ink bg-ink font-semibold text-page" : "border-line bg-page text-ink"
       }`}
     >
       {icon}
@@ -144,13 +144,13 @@ export function LookLockToggle({
       type="button"
       onClick={onToggle}
       aria-pressed={on}
-      className={`flex items-center justify-between gap-3 rounded-xl border border-[#2A2A32] bg-[#16161B] ${compact ? "px-3 py-2" : "w-full px-4 py-3"}`}
+      className={`flex items-center justify-between gap-3 rounded-xl border border-line bg-card ${compact ? "px-3 py-2" : "w-full px-4 py-3"}`}
     >
-      <span className="flex items-center gap-2 text-sm text-white">
+      <span className="flex items-center gap-2 text-sm text-ink">
         <Lock size={14} />
         Look lock
       </span>
-      <span className={`relative h-6 w-11 rounded-full transition ${on ? "bg-[#D4FF39]" : "bg-[#2A2A32]"}`}>
+      <span className={`relative h-6 w-11 rounded-full transition ${on ? "bg-ink" : "bg-[#C9C5BC]"}`}>
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition ${on ? "left-5" : "left-0.5"}`} />
       </span>
     </button>

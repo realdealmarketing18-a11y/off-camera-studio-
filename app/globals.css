@@ -1,17 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #0d0d10;
-  --ink: #101013;
-  --card: #16161b;
-  --line: #2a2a32;
-  --volt: #d4ff39;
-  --text: #ffffff;
-  --muted: #9a9aa3;
+  color-scheme: light;
+  --page: #ffffff;
+  --card: #f6f5f2;
+  --tint: #f3ead6;
+  --line: #dedbd3;
+  --ink: #141311;
+  --soft: #45423c;
+  --muted: #69655d;
+  --accent: #80601f;
+  --danger: #b42318;
 }
 
 @theme inline {
-  --color-volt: var(--volt);
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-tint: var(--tint);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  /* text on photos and dark plates */
+  --color-on-photo: #ffffff;
   --font-sans: var(--font-inter);
   --font-display: var(--font-anton);
 }
@@ -23,8 +36,8 @@
 html,
 body {
   min-height: 100%;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--page);
+  color: var(--ink);
 }
 
 body {
@@ -55,8 +68,8 @@ select {
 }
 
 .studio-card {
-  background: #16161b;
-  border: 1px solid #2a2a32;
+  background: var(--card);
+  border: 1px solid var(--line);
   border-radius: 16px;
 }
 

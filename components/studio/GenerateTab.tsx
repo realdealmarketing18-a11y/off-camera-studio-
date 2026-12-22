@@ -38,7 +38,7 @@ function Photo({ src }: { src: string | null }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
   ) : (
-    <span className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-[#0D0D10] text-[#9A9AA3]">
+    <span className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-page text-muted">
       <Camera size={20} />
       <span className="text-[11px]">Photo needed</span>
     </span>
@@ -46,7 +46,7 @@ function Photo({ src }: { src: string | null }) {
 }
 
 function Heading({ children }: { children: string }) {
-  return <h3 className="text-sm font-semibold text-white">{children}</h3>;
+  return <h3 className="text-sm font-semibold text-ink">{children}</h3>;
 }
 
 export function GenerateTab({
@@ -82,7 +82,7 @@ export function GenerateTab({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (!model) return <p className="py-16 text-center text-sm text-[#9A9AA3]">Saylor, Marnie, Leona and Aiko aren&apos;t in your roster.</p>;
+  if (!model) return <p className="py-16 text-center text-sm text-muted">Saylor, Marnie, Leona and Aiko aren&apos;t in your roster.</p>;
 
   const set = (patch: Partial<Setup>) => setSetup((s) => ({ ...s, ...patch }));
   const issues = lintPrompt(text, setup, model);
@@ -100,7 +100,7 @@ export function GenerateTab({
         </GhostButton>
       </div>
 
-      <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#2A2A32] p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-xl border border-line p-1">
         {(["photo", "video"] as const).map((m) => (
           <button
             key={m}
@@ -108,7 +108,7 @@ export function GenerateTab({
             aria-pressed={setup.medium === m}
             onClick={() => setup.medium !== m && setSetup((s) => withMedium(s, m))}
             className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm ${
-              setup.medium === m ? "bg-[#D4FF39] font-bold text-[#101013]" : "text-white"
+              setup.medium === m ? "bg-ink font-bold text-page" : "text-ink"
             }`}
           >
             {m === "photo" ? <ImageIcon size={16} /> : <Video size={16} />}
@@ -132,12 +132,12 @@ export function GenerateTab({
                   set({ modelId: m.id, scene: d.scene, outfit: d.outfit });
                   onSelect(m.id);
                 }}
-                className={`overflow-hidden rounded-xl border-2 bg-[#16161B] text-left ${on ? "border-[#D4FF39]" : "border-[#2A2A32]"}`}
+                className={`overflow-hidden rounded-xl border-2 bg-card text-left ${on ? "border-ink" : "border-line"}`}
               >
                 <span className="block aspect-[3/4] w-full">
                   <Photo src={m.portraitUrl || null} />
                 </span>
-                <span className={`block truncate px-2 py-1.5 text-center text-xs ${on ? "font-bold text-[#D4FF39]" : "text-white"}`}>
+                <span className={`block truncate px-2 py-1.5 text-center text-xs ${on ? "font-bold text-accent" : "text-ink"}`}>
                   {m.name.split(" ")[0]}
                 </span>
               </button>
@@ -157,14 +157,14 @@ export function GenerateTab({
                 type="button"
                 data-slot={slot.id}
                 onClick={() => setOpen(slot.id)}
-                className="flex flex-col overflow-hidden rounded-xl border border-[#2A2A32] bg-[#16161B] text-left"
+                className="flex flex-col overflow-hidden rounded-xl border border-line bg-card text-left"
               >
                 <span className="block aspect-[4/5] w-full shrink-0">
                   <Photo src={photoFor(item, model.id)} />
                 </span>
                 <span className="block px-2.5 py-2">
-                  <span className="block text-[11px] text-[#9A9AA3]">{slot.label}</span>
-                  <span className="block text-[13px] font-semibold leading-4 text-white">{item.label}</span>
+                  <span className="block text-[11px] text-muted">{slot.label}</span>
+                  <span className="block text-[13px] font-semibold leading-4 text-ink">{item.label}</span>
                 </span>
               </button>
             );
@@ -180,12 +180,12 @@ export function GenerateTab({
               <Chip key={c.id} label={c.label} active={setup.camera === c.id} onClick={() => set({ camera: c.id })} />
             ))}
           </div>
-          <label className="flex items-center gap-3 py-1 text-sm text-white">
+          <label className="flex items-center gap-3 py-1 text-sm text-ink">
             <input
               type="checkbox"
               checked={setup.episode1}
               onChange={(e) => set({ episode1: e.target.checked })}
-              className="h-5 w-5 accent-[#D4FF39]"
+              className="h-5 w-5 accent-ink"
             />
             This is Episode 1 (adds the 3-second hook)
           </label>
@@ -201,11 +201,11 @@ export function GenerateTab({
               type="button"
               aria-pressed={setup.quality === q.id}
               onClick={() => set({ quality: q.id })}
-              className={`flex flex-col rounded-xl border p-3 text-left ${setup.quality === q.id ? "border-[#D4FF39] bg-[#16161B]" : "border-[#2A2A32]"}`}
+              className={`flex flex-col rounded-xl border p-3 text-left ${setup.quality === q.id ? "border-ink bg-card" : "border-line"}`}
             >
-              <span className="block text-sm font-semibold text-white">{q.label}</span>
-              <span className="mt-0.5 block text-xs text-[#C8C8D0]">{q.output}</span>
-              <span className="mt-1.5 block text-xs text-[#9A9AA3]">
+              <span className="block text-sm font-semibold text-ink">{q.label}</span>
+              <span className="mt-0.5 block text-xs text-soft">{q.output}</span>
+              <span className="mt-1.5 block text-xs text-muted">
                 {q.credits ? `About ${q.credits} credits` : "Check the price in Higgsfield"}
               </span>
             </button>
@@ -228,7 +228,7 @@ export function GenerateTab({
         <div className="flex items-center justify-between gap-3">
           <Heading>Your prompt</Heading>
           {text !== built ? (
-            <button type="button" className="text-xs text-[#9A9AA3] underline" onClick={() => setText(built)}>
+            <button type="button" className="text-xs text-muted underline" onClick={() => setText(built)}>
               Undo my edits
             </button>
           ) : null}
@@ -236,7 +236,7 @@ export function GenerateTab({
         <TextArea aria-label="Prompt" rows={11} value={text} onChange={(e) => setText(e.target.value)} className="text-base leading-6 md:text-sm" />
 
         {issues.length ? (
-          <div role="alert" className="space-y-1 rounded-xl border border-[#FF7A7A]/50 p-3 text-sm text-[#FFB0B0]">
+          <div role="alert" className="space-y-1 rounded-xl border border-danger/40 p-3 text-sm text-danger">
             <p className="flex items-center gap-2 font-semibold">
               <TriangleAlert size={15} /> Fix before copying
             </p>
@@ -247,17 +247,17 @@ export function GenerateTab({
             </ul>
           </div>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-[#C8C8D0]">
-            <Check size={15} color="#D4FF39" /> Passes every guardrail
+          <p className="flex items-center gap-2 text-sm text-soft">
+            <Check size={15} className="text-accent" /> Passes every guardrail
           </p>
         )}
 
         {locks.length ? (
-          <div className="space-y-3 rounded-xl border border-[#2A2A32] p-3 text-sm">
-            <p className="flex items-center gap-2 font-semibold text-white">
+          <div className="space-y-3 rounded-xl border border-line p-3 text-sm">
+            <p className="flex items-center gap-2 font-semibold text-ink">
               <Lock size={15} /> Finish these before making video
             </p>
-            <ul className="list-disc pl-5 text-[#C8C8D0]">
+            <ul className="list-disc pl-5 text-soft">
               {locks.map((l) => (
                 <li key={l}>{l}</li>
               ))}
@@ -286,11 +286,11 @@ export function GenerateTab({
               toast("Couldn't copy. Select the text and copy it");
             }
           }}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4FF39] py-3.5 text-sm font-bold text-[#101013] disabled:opacity-30"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-ink py-3.5 text-sm font-bold text-page disabled:opacity-30"
         >
           <Copy size={16} /> Copy prompt
         </button>
-        <p className="text-xs leading-5 text-[#9A9AA3]">
+        <p className="text-xs leading-5 text-muted">
           Attach {first}&apos;s {setup.medium === "video" ? "start frame and character sheet" : "character sheet"} when you paste it.{" "}
           {quality.credits ? `About ${quality.credits} credits for ${quality.output}. ` : ""}Copying is free. Nothing is posted or charged from here.
         </p>
@@ -300,10 +300,10 @@ export function GenerateTab({
         <section className="space-y-2">
           <Heading>Recent setups</Heading>
           {recent.map((r) => (
-            <div key={JSON.stringify(r)} className="flex items-center justify-between gap-3 rounded-xl border border-[#2A2A32] p-3">
-              <p className="min-w-0 text-sm leading-5 text-white">
+            <div key={JSON.stringify(r)} className="flex items-center justify-between gap-3 rounded-xl border border-line p-3">
+              <p className="min-w-0 text-sm leading-5 text-ink">
                 {models.find((m) => m.id === r.modelId)?.name.split(" ")[0]} · {byId(STUDIO_SCENES, r.scene).label}
-                <span className="block text-xs text-[#9A9AA3]">
+                <span className="block text-xs text-muted">
                   {byId(STUDIO_OUTFITS, r.outfit).label} · {byId(STUDIO_ACTIONS, r.action).label} · {r.medium === "video" ? "Video" : "Photo"}
                 </span>
               </p>
@@ -329,7 +329,7 @@ export function GenerateTab({
             aria-modal="true"
             aria-label={`Choose ${sheet.label.toLowerCase()}`}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[85dvh] w-full max-w-xl flex-col rounded-t-2xl border border-[#2A2A32] bg-[#16161B] md:rounded-2xl"
+            className="flex max-h-[85dvh] w-full max-w-xl flex-col rounded-t-2xl border border-line bg-card md:rounded-2xl"
           >
             <div className="flex items-center justify-between px-4 py-3">
               <h3 className="font-semibold">
@@ -352,12 +352,12 @@ export function GenerateTab({
                       set({ [sheet.id]: item.id });
                       setOpen(null);
                     }}
-                    className={`flex flex-col overflow-hidden rounded-xl border-2 text-left ${on ? "border-[#D4FF39]" : "border-[#2A2A32]"}`}
+                    className={`flex flex-col overflow-hidden rounded-xl border-2 text-left ${on ? "border-ink" : "border-line"}`}
                   >
                     <span className="block aspect-[4/5] w-full shrink-0">
                       <Photo src={photoFor(item, model.id)} />
                     </span>
-                    <span className="block px-3 py-2 text-sm font-semibold leading-5 text-white">{item.label}</span>
+                    <span className="block px-3 py-2 text-sm font-semibold leading-5 text-ink">{item.label}</span>
                   </button>
                 );
               })}

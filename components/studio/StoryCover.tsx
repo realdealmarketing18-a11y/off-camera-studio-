@@ -254,27 +254,27 @@ export function StoryCover({
           teasers={story.drama?.teasers}
           clip={story.drama?.coverClip}
           alt={`Story cover: ${title}`}
-          className="block w-full max-w-[360px] rounded-xl border border-[#2A2A32] bg-[#0D0D10]"
+          className="block w-full max-w-[360px] rounded-xl border border-line bg-page"
         />
       ) : null}
       <canvas
         hidden={posterCover}
         ref={ref}
         aria-label={`Story cover: ${title}`}
-        className="block w-full max-w-[360px] rounded-xl border border-[#2A2A32] bg-[#0D0D10]"
+        className="block w-full max-w-[360px] rounded-xl border border-line bg-page"
         style={{ aspectRatio: "4 / 5" }}
       />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="text-xs text-[#D4FF39] disabled:opacity-40" disabled={!ready} onClick={() => download()}>
+        <button type="button" className="text-xs text-accent disabled:opacity-40" disabled={!ready} onClick={() => download()}>
           Download cover
         </button>
         {posterCover && story.drama?.coverClip ? (
-          <button type="button" className="text-xs text-[#D4FF39]" onClick={() => download(true)}>
+          <button type="button" className="text-xs text-accent" onClick={() => download(true)}>
             Download cover clip
           </button>
         ) : null}
         {onCoverChange ? (
-          <label className="cursor-pointer text-xs text-[#D4FF39]">
+          <label className="cursor-pointer text-xs text-accent">
             Use my own photo
             <input
               type="file"
@@ -299,11 +299,11 @@ export function StoryCover({
           </label>
         ) : null}
         {onCoverChange && story.coverUrl ? (
-          <button type="button" className="text-xs text-[#9A9AA3] underline" onClick={() => onCoverChange(posterCover && story.sceneUrl ? story.sceneUrl : "")}>
+          <button type="button" className="text-xs text-muted underline" onClick={() => onCoverChange(posterCover && story.sceneUrl ? story.sceneUrl : "")}>
             {posterCover && story.sceneUrl ? "Back to the photo cover" : "Back to her portrait"}
           </button>
         ) : null}
-        {lead ? <span className="text-xs text-[#9A9AA3]">{lead.name.split(" ")[0]}&apos;s font · {font.name}</span> : null}
+        {lead ? <span className="text-xs text-muted">{lead.name.split(" ")[0]}&apos;s font · {font.name}</span> : null}
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Play, Shuffle, Sparkles, Square, User } from "lucide-react";
+import { Camera, Pencil, Play, Shuffle, Sparkles, Square, User } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ETHNICITIES, EYE_COLORS, FACIAL_HAIR, HAIR_COLORS, HAIR_STYLES, MALE_HAIR_STYLES, MALE_VOICES, NICHES, PERSONALITIES, SKIN_TONES, VOICES, fitHair, fitVoice } from "@/lib/catalog";
 import {
@@ -31,6 +31,12 @@ import { checkApi } from "./HiggsfieldPanel";
 import { PortraitPicker } from "./PortraitPicker";
 import { Chip, GhostButton, SectionBlock, TextInput, VoltButton } from "./ui";
 
+/** One of our own models per ethnicity. Add a file to public/ethnicity and a line here to fill a card. */
+const ETHNICITY_PHOTOS: Record<string, string> = {
+  White: "ethnicity/white.jpg",
+  Asian: "ethnicity/asian.jpg",
+};
+
 type Draft = ReturnType<typeof emptyDraft>;
 
 /** The starter story picked in step 5, created when the model is saved. */
@@ -53,12 +59,12 @@ function Card({ active, onClick, children, className = "" }: { active: boolean; 
       aria-pressed={active}
       onClick={onClick}
       className={`relative overflow-hidden rounded-2xl border text-left transition-colors ${
-        active ? "border-[#D4FF39] bg-[#1B1F10]" : "border-[#2A2A32] bg-[#16161B] hover:border-[#4A4A55]"
+        active ? "border-ink bg-tint" : "border-line bg-card hover:border-muted"
       } ${className}`}
     >
       <span
         className={`absolute right-2.5 top-2.5 z-10 h-3.5 w-3.5 rounded-full border ${
-          active ? "border-[#D4FF39] bg-[#D4FF39]" : "border-[#9A9AA3] bg-[#16161B]/70"
+          active ? "border-ink bg-ink ring-2 ring-page" : "border-muted bg-card/90"
         }`}
       />
       {children}
@@ -71,10 +77,10 @@ function Dot({ hex, label, active, onClick }: { hex: string; label: string; acti
   return (
     <button type="button" aria-pressed={active} aria-label={label} onClick={onClick} className="flex w-[64px] flex-col items-center gap-1.5">
       <span
-        className={`h-10 w-10 rounded-full border-2 ${active ? "border-[#D4FF39] ring-2 ring-[#D4FF39]/40" : "border-[#2A2A32]"}`}
+        className={`h-10 w-10 rounded-full border-2 ${active ? "border-ink ring-2 ring-ink/40" : "border-line"}`}
         style={{ background: label === "Custom" ? "conic-gradient(#E9A7BC,#D4A75A,#4B7B54,#4C82B5,#765CA8,#E9A7BC)" : hex }}
       />
-      <span className={`text-center text-[10px] leading-3 ${active ? "text-[#D4FF39]" : "text-[#9A9AA3]"}`}>{label}</span>
+      <span className={`text-center text-[10px] leading-3 ${active ? "text-accent" : "text-muted"}`}>{label}</span>
     </button>
   );
 }
@@ -83,7 +89,7 @@ function StepTitle({ title, hint }: { title: string; hint: string }) {
   return (
     <div>
       <h2 className="text-2xl font-semibold">{title}</h2>
-      <p className="mt-1 text-sm text-[#9A9AA3]">{hint}</p>
+      <p className="mt-1 text-sm text-muted">{hint}</p>
     </div>
   );
 }
@@ -306,7 +312,7 @@ export function ModelStudio({
                     : ["Real light: window or lamps", "Real camera: 35–50mm, soft bokeh", "Real skin: pores, no shine"];
               return (
                 <Card key={item.id} active={on} onClick={() => pickKind(item.id)} className="flex gap-3 p-3 md:flex-col">
-                  <div className="relative aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-xl bg-[#16161B] md:w-full">
+                  <div className="relative aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-xl bg-card md:w-full">
                     {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -315,21 +321,21 @@ export function ModelStudio({
                         className="h-full w-full object-cover object-top"
                       />
                     }
-                    <span className="absolute left-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">
+                    <span className="absolute left-1.5 top-1.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-on-photo">
                       Example
                     </span>
                   </div>
                   <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${on ? "bg-[#D4FF39] text-[#101013]" : "bg-[#1A1A20] text-[#D4FF39]"}`}>
+                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${on ? "bg-ink text-page" : "bg-tint text-accent"}`}>
                       <Icon size={16} />
                     </span>
                     <p className="text-base font-semibold leading-5">{item.label}</p>
                   </div>
-                  <p className="mt-1.5 text-xs leading-4 text-[#9A9AA3]">{item.hint}</p>
+                  <p className="mt-1.5 text-xs leading-4 text-muted">{item.hint}</p>
                   <ul className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
                     {spec.map((x) => (
-                      <li key={x} className="rounded-full border border-[#2A2A32] px-2 py-0.5 text-[#C8C8D0]">
+                      <li key={x} className="rounded-full border border-line px-2 py-0.5 text-soft">
                         {x}
                       </li>
                     ))}
@@ -344,25 +350,41 @@ export function ModelStudio({
 
       {step === 2 ? (
         <div className="space-y-5">
-          <StepTitle title="Look" hint={`Pick ${her} heritage — the skin tone follows, and you can fine-tune it below.`} />
+          <StepTitle title="Model & Ethnicity" hint={`Tap the model that looks closest to ${her} ethnicity. The skin tone follows, and you can fine-tune it below.`} />
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {ETHNICITIES.map((item) => {
               const tone = ETHNICITY_TONES[item];
+              const photo = male ? undefined : ETHNICITY_PHOTOS[item];
               return (
                 <Card
                   key={item}
                   active={draft.ethnicity === item}
                   onClick={() => patch(tone && tone.skin !== "Custom" ? { ethnicity: item, skinTone: tone.skin } : { ethnicity: item })}
-                  className="p-3"
                 >
-                  <span className="mb-2 block h-8 w-8 rounded-full border border-white/10" style={{ background: tone?.hex }} />
-                  <span className="text-sm font-semibold">{item}</span>
+                  <span className="relative block aspect-[3/4] w-full" data-ethnicity={item}>
+                    {photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={photo} alt="" className="h-full w-full object-cover object-top" />
+                    ) : (
+                      <span className="flex h-full flex-col items-center justify-center gap-2 px-2 text-center">
+                        {item === "Custom" ? (
+                          <Pencil size={22} className="text-muted" />
+                        ) : (
+                          <>
+                            <span className="h-9 w-9 rounded-full border border-black/10" style={{ background: tone?.hex }} />
+                            <span className="text-[11px] text-muted">Photo needed</span>
+                          </>
+                        )}
+                      </span>
+                    )}
+                  </span>
+                  <span className="block px-2.5 py-2 text-sm font-semibold">{item === "Custom" ? "Describe your own" : item}</span>
                 </Card>
               );
             })}
           </div>
           {draft.ethnicity === "Custom" ? (
-            <TextInput placeholder={`Describe ${her} heritage`} value={draft.customEthnicity} onChange={(e) => patch({ customEthnicity: e.target.value })} />
+            <TextInput placeholder={`Describe ${her} ethnicity`} value={draft.customEthnicity} onChange={(e) => patch({ customEthnicity: e.target.value })} />
           ) : null}
           <SectionBlock title="Skin tone">
             <div className="flex flex-wrap gap-1">
@@ -385,7 +407,7 @@ export function ModelStudio({
               {(male ? MALE_HAIR_STYLES : HAIR_STYLES).map((item) => (
                 <Card key={item} active={fitHair(draft.hairStyle, male) === item} onClick={() => patch({ hairStyle: item })} className="px-2.5 py-3">
                   <span className="block text-sm font-semibold">{item}</span>
-                  <span className="block text-[10px] leading-3 text-[#9A9AA3]">{(male ? MALE_HAIR_STYLE_HINTS : HAIR_STYLE_HINTS)[item]}</span>
+                  <span className="block text-[10px] leading-3 text-muted">{(male ? MALE_HAIR_STYLE_HINTS : HAIR_STYLE_HINTS)[item]}</span>
                 </Card>
               ))}
             </div>
@@ -435,7 +457,7 @@ export function ModelStudio({
             {(male ? MALE_BODY_CARDS : BODY_CARDS).map((item) => (
               <Card key={item.id} active={draft.bodyType === item.id} onClick={() => patch({ bodyType: item.id })} className="p-4">
                 <span className="block text-base font-semibold">{"label" in item ? item.label : item.id}</span>
-                <span className="mt-1 block text-xs text-[#9A9AA3]">{item.hint}</span>
+                <span className="mt-1 block text-xs text-muted">{item.hint}</span>
               </Card>
             ))}
           </div>
@@ -444,7 +466,7 @@ export function ModelStudio({
               <button
                 type="button"
                 aria-label="Younger"
-                className="h-11 w-11 rounded-xl border border-[#2A2A32] disabled:opacity-30"
+                className="h-11 w-11 rounded-xl border border-line disabled:opacity-30"
                 disabled={lockProAge(draft.age) <= PRO_MIN_AGE}
                 onClick={() => patch({ age: lockProAge(draft.age - 1) })}
               >
@@ -452,12 +474,12 @@ export function ModelStudio({
               </button>
               <div className="flex-1 text-center">
                 <div className="display text-4xl">{lockProAge(draft.age)}</div>
-                <div className="text-xs text-[#9A9AA3]">{adultAgePhrase(draft.age, male ? "Male" : "Female")}</div>
+                <div className="text-xs text-muted">{adultAgePhrase(draft.age, male ? "Male" : "Female")}</div>
               </div>
               <button
                 type="button"
                 aria-label="Older"
-                className="h-11 w-11 rounded-xl border border-[#2A2A32] disabled:opacity-30"
+                className="h-11 w-11 rounded-xl border border-line disabled:opacity-30"
                 disabled={lockProAge(draft.age) >= PRO_MAX_AGE}
                 onClick={() => patch({ age: lockProAge(draft.age + 1) })}
               >
@@ -523,7 +545,7 @@ export function ModelStudio({
             <button
               type="button"
               onClick={() => void playVoice()}
-              className="flex items-center gap-2 rounded-full border border-[#D4FF39] px-4 py-2.5 text-sm font-semibold text-[#D4FF39]"
+              className="flex items-center gap-2 rounded-full border border-ink px-4 py-2.5 text-sm font-semibold text-accent"
             >
               {speaking ? <Square size={14} /> : <Play size={14} />}
               {speaking ? "Stop preview" : "Play Voice Preview"}
@@ -538,13 +560,13 @@ export function ModelStudio({
             </div>
             {starter ? (
               <div className="space-y-3">
-                <p className="text-sm leading-6 text-[#C8C8D0]">{starter.summary}</p>
-                <p className="text-sm text-[#9A9AA3]">
+                <p className="text-sm leading-6 text-soft">{starter.summary}</p>
+                <p className="text-sm text-muted">
                   {draft.name.trim() || "This model"}: {starter.leadRole}
                 </p>
                 {starter.duo ? (
                   <div>
-                    <p className="mb-2 text-sm text-[#9A9AA3]">Partner model: {starter.partnerRole}</p>
+                    <p className="mb-2 text-sm text-muted">Partner model: {starter.partnerRole}</p>
                     {partners.length ? (
                       <div className="flex flex-wrap gap-2">
                         {partners.map((other) => (
@@ -552,7 +574,7 @@ export function ModelStudio({
                         ))}
                       </div>
                     ) : (
-                      <p className="text-sm text-[#FF8A8A]">Add a second model to the roster first.</p>
+                      <p className="text-sm text-danger">Add a second model to the roster first.</p>
                     )}
                   </div>
                 ) : null}
@@ -566,11 +588,11 @@ export function ModelStudio({
                   <Chip key={option.id} label={option.label} active={portraitLook === option.id} onClick={() => setPortraitLook(option.id)} />
                 ))}
               </div>
-              <p className="text-xs leading-5 text-[#9A9AA3]">
+              <p className="text-xs leading-5 text-muted">
                 {PORTRAIT_LOOKS.find((option) => option.id === portraitLook)?.note}
                 {draft.style === "Anime" && portraitLook === "candid" ? " Anime models always use the editorial format." : ""}
               </p>
-              <label className="flex items-start gap-3 text-sm leading-6 text-[#C8C8D0]">
+              <label className="flex items-start gap-3 text-sm leading-6 text-soft">
                 <input type="checkbox" className="mt-1.5" checked={autoPortrait} onChange={(event) => setAutoPortrait(event.target.checked)} />
                 <span>
                   When I save, send {her} portrait to Higgsfield: 4 options, built from every choice above. Uses Higgsfield
@@ -632,7 +654,7 @@ export function ModelStudio({
         />
       ) : null}
 
-      <div className="sticky bottom-[calc(68px+env(safe-area-inset-bottom))] z-30 -mx-4 flex gap-2 border-t border-[#2A2A32] bg-[#0D0D10]/95 px-4 py-3 backdrop-blur lg:bottom-0 lg:mx-0 lg:rounded-xl lg:border">
+      <div className="sticky bottom-[calc(61px+env(safe-area-inset-bottom))] z-30 -mx-4 flex gap-2 border-t border-line bg-page px-4 py-3 lg:bottom-0 lg:mx-0 lg:rounded-xl lg:border">
         {step > 1 ? (
           <GhostButton onClick={() => void goToStep(step - 1)}>← Back</GhostButton>
         ) : null}

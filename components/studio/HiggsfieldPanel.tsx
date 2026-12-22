@@ -183,19 +183,19 @@ export function HiggsfieldPanel({
   }).length;
 
   return (
-    <div className="space-y-3 rounded-xl border border-[#2A2A32] bg-[#0D0D10] p-3">
+    <div className="space-y-3 rounded-xl border border-line bg-page p-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs uppercase tracking-[0.16em] text-[#9A9AA3]">Higgsfield · PPV frames</p>
+        <p className="text-xs uppercase tracking-[0.16em] text-muted">Higgsfield · PPV frames</p>
         {mode === "connector" ? (
-          <button type="button" className="text-xs text-[#D4FF39]" onClick={checkCredits}>
+          <button type="button" className="text-xs text-accent" onClick={checkCredits}>
             {credits || "Check credits"}
           </button>
         ) : null}
       </div>
 
       {mode === "none" ? (
-        <p className="text-xs leading-5 text-[#9A9AA3]">
-          Connect Higgsfield in <span className="text-white">Settings → Higgsfield</span> to generate these frames right here. Until then you can copy each prompt.
+        <p className="text-xs leading-5 text-muted">
+          Connect Higgsfield in <span className="text-ink">Settings → Higgsfield</span> to generate these frames right here. Until then you can copy each prompt.
         </p>
       ) : null}
 
@@ -205,8 +205,8 @@ export function HiggsfieldPanel({
           const working = sending === i || (job ? isPendingApi(job) : false);
           const failed = job && (job.error || FAILED.test(job.status));
           return (
-            <li key={i} className="flex gap-3 rounded-lg border border-[#2A2A32] p-2">
-              <div className="flex h-24 w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#16161B] text-xs text-[#9A9AA3]">
+            <li key={i} className="flex gap-3 rounded-lg border border-line p-2">
+              <div className="flex h-24 w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-card text-xs text-muted">
                 {job?.url ? (
                   <a href={job.url} target="_blank" rel="noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -217,9 +217,9 @@ export function HiggsfieldPanel({
                 )}
               </div>
               <div className="min-w-0 flex-1 space-y-1 text-sm">
-                <p className="text-[#C8C8D0]">{frame}</p>
+                <p className="text-soft">{frame}</p>
                 {job ? (
-                  <p className={`text-xs ${job.url ? "text-[#D4FF39]" : failed ? "text-[#FF7A7A]" : "text-[#9A9AA3]"}`}>
+                  <p className={`text-xs ${job.url ? "text-accent" : failed ? "text-danger" : "text-muted"}`}>
                     {job.url ? "Ready" : failed ? job.error || job.status : working ? "Generating…" : job.status}
                     {job.model ? ` · ${job.model}` : ""}
                   </p>
@@ -228,7 +228,7 @@ export function HiggsfieldPanel({
                   {mode === "api" ? (
                     <button
                       type="button"
-                      className="text-[#D4FF39] disabled:opacity-40"
+                      className="text-accent disabled:opacity-40"
                       disabled={working || sending !== null}
                       onClick={async () => {
                         if (await generateOne(i)) toast(`Frame ${i + 1} sent to Higgsfield`);
@@ -240,7 +240,7 @@ export function HiggsfieldPanel({
                   {job?.url?.startsWith("/api/uploads/") ? (
                     <button
                       type="button"
-                      className={story.coverUrl === job.url ? "text-[#9A9AA3]" : "text-[#D4FF39]"}
+                      className={story.coverUrl === job.url ? "text-muted" : "text-accent"}
                       disabled={story.coverUrl === job.url}
                       onClick={async () => {
                         await onSaveStory({ id: story.id, coverUrl: job.url });
@@ -252,7 +252,7 @@ export function HiggsfieldPanel({
                   ) : null}
                   <button
                     type="button"
-                    className="text-[#9A9AA3] underline"
+                    className="text-muted underline"
                     onClick={async () => {
                       await copyText(prompts[i]);
                       toast("Prompt copied");
@@ -267,8 +267,8 @@ export function HiggsfieldPanel({
         })}
       </ol>
 
-      {problem ? <p className="rounded-lg border border-[#5A2A2A] bg-[#2A1416] p-2 text-xs text-[#FFB4B4]">{problem}</p> : null}
-      {busy ? <p className="text-xs text-[#D4FF39]">{busy}</p> : null}
+      {problem ? <p className="rounded-lg border border-danger/40 bg-danger/5 p-2 text-xs text-danger">{problem}</p> : null}
+      {busy ? <p className="text-xs text-accent">{busy}</p> : null}
 
       {(mode === "api" && missing > 0) || (mode === "connector" && !busy) ? (
         <div className="flex flex-wrap items-center gap-3">
@@ -276,19 +276,19 @@ export function HiggsfieldPanel({
             <>
               <button
                 type="button"
-                className="rounded-full bg-[#D4FF39] px-4 py-2 text-xs font-semibold text-black"
+                className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-page"
                 onClick={() => void (mode === "api" ? generateMissing() : renderViaConnector())}
               >
                 Yes, use my Higgsfield credits
               </button>
-              <button type="button" className="text-xs text-[#9A9AA3]" onClick={() => setConfirm(false)}>
+              <button type="button" className="text-xs text-muted" onClick={() => setConfirm(false)}>
                 Cancel
               </button>
             </>
           ) : (
             <button
               type="button"
-              className="rounded-full bg-[#D4FF39] px-4 py-2 text-xs font-semibold text-black disabled:opacity-40"
+              className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-page disabled:opacity-40"
               disabled={sending !== null}
               onClick={() => setConfirm(true)}
             >
@@ -300,7 +300,7 @@ export function HiggsfieldPanel({
             </button>
           )}
           {mode === "connector" && connectorPending ? (
-            <button type="button" className="text-xs text-[#D4FF39] underline" onClick={checkAgainViaConnector}>
+            <button type="button" className="text-xs text-accent underline" onClick={checkAgainViaConnector}>
               Check again
             </button>
           ) : null}

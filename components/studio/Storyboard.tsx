@@ -36,7 +36,7 @@ function Figure({ size, x = 45 }: { size: Size; x?: number }) {
   const s = { ECU: 3.2, CU: 2.1, MCU: 1.5, MS: 1.05, WIDE: 0.55 }[size];
   const top = { ECU: 22, CU: 36, MCU: 42, MS: 38, WIDE: 62 }[size];
   return (
-    <g transform={`translate(${x} ${top}) scale(${s})`} fill="none" stroke="#C8C8D0" strokeWidth={1.4 / s} strokeLinecap="round" strokeLinejoin="round">
+    <g transform={`translate(${x} ${top}) scale(${s})`} fill="none" stroke="#45423C" strokeWidth={1.4 / s} strokeLinecap="round" strokeLinejoin="round">
       <ellipse cx="0" cy="10" rx="7" ry="8.6" />
       <path d="M-3 18.4v3.6M3 18.4v3.6M-18 34c1-6 6-9.6 15-11.4h6C12 24.4 17 28 18 34" />
       {size === "MS" || size === "WIDE" ? <path d="M-18 34l-2 26M18 34l2 26M-12 34c-1 12 0 24 2 34h20c2-10 3-22 2-34M-9 68l-2 30M9 68l2 30" /> : null}
@@ -51,8 +51,8 @@ function Sketch({ shot, duo }: { shot: PlannedShot; duo: boolean }) {
   const black = /black/i.test(shot.moment);
   return (
     <svg viewBox="0 0 90 160" className="h-full w-full" aria-hidden>
-      <rect width="90" height="160" fill="#16161B" />
-      <path d="M30 0v160M60 0v160M0 53.3h90M0 106.6h90" stroke="#24242B" strokeWidth="0.6" />
+      <rect width="90" height="160" fill="#F6F5F2" />
+      <path d="M30 0v160M60 0v160M0 53.3h90M0 106.6h90" stroke="#E3E0D9" strokeWidth="0.6" />
       {duo && size !== "ECU" ? (
         <>
           <Figure size={size} x={30} />
@@ -61,7 +61,7 @@ function Sketch({ shot, duo }: { shot: PlannedShot; duo: boolean }) {
       ) : (
         <Figure size={size} />
       )}
-      <g stroke="#D4FF39" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <g stroke="#80601F" strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round">
         {move === "in" ? <path d="M22 150h16M33 145l5 5-5 5M68 150H52M57 145l-5 5 5 5" /> : null}
         {move === "out" ? <path d="M38 150H22M27 145l-5 5 5 5M52 150h16M63 145l5 5-5 5" /> : null}
         {move === "track" ? <path d="M14 150h62M70 145l6 5-6 5" /> : null}
@@ -103,7 +103,7 @@ function PhotoFrame({ shot, photos, cover, faces }: { shot: PlannedShot; photos:
             />
           </div>
         ))}
-        {black ? <div className="absolute inset-y-0 right-0 flex w-1/2 items-center justify-center bg-black text-[10px] tracking-[0.2em] text-[#9A9AA3]">CUT</div> : null}
+        {black ? <div className="absolute inset-y-0 right-0 flex w-1/2 items-center justify-center bg-black text-[10px] tracking-[0.2em] text-on-photo">CUT</div> : null}
       </div>
     );
   }
@@ -119,7 +119,7 @@ function PhotoFrame({ shot, photos, cover, faces }: { shot: PlannedShot; photos:
         </div>
       ))}
       {black ? (
-        <div className="absolute inset-y-0 right-0 flex w-1/2 items-center justify-center bg-black text-[10px] tracking-[0.2em] text-[#9A9AA3]">CUT</div>
+        <div className="absolute inset-y-0 right-0 flex w-1/2 items-center justify-center bg-black text-[10px] tracking-[0.2em] text-on-photo">CUT</div>
       ) : null}
     </div>
   );
@@ -150,17 +150,17 @@ export function Storyboard({
   const frame = (i: number) => keyframes?.find((k) => k.index === i && k.url);
   return (
     <div className="space-y-2" data-testid="storyboard">
-      <p className="text-[11px] leading-4 text-[#9A9AA3]">
+      <p className="text-[11px] leading-4 text-muted">
         {place} · wardrobe in every shot: {wardrobe}
       </p>
       {(photos.length || cover) && !keyframes?.some((k) => k.url) ? (
-        <p className="text-[11px] leading-4 text-[#9A9AA3]">Showing your photos, framed for each shot. Render keyframes to see the real scene, outfit and light.</p>
+        <p className="text-[11px] leading-4 text-muted">Showing your photos, framed for each shot. Render keyframes to see the real scene, outfit and light.</p>
       ) : null}
       <div className="grid grid-cols-2 gap-2">
         {shots.map((shot, i) => {
           const key = frame(i);
           return (
-            <div key={shot.n} className="space-y-1 rounded-md border border-[#2A2A32] bg-[#0D0D10] p-1.5">
+            <div key={shot.n} className="space-y-1 rounded-md border border-line bg-page p-1.5">
               <div className="relative aspect-[9/16] overflow-hidden rounded">
                 {key?.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -170,19 +170,19 @@ export function Storyboard({
                 ) : (
                   <Sketch shot={shot} duo={duo} />
                 )}
-                <span className="absolute left-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-[#D4FF39]">
+                <span className="absolute left-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-on-photo">
                   {shot.n} · {shot.at}
                 </span>
               </div>
-              <p className="text-[11px] font-semibold text-white">{shot.moment.replace(/^\d+ · /, "")}</p>
-              <p className="text-[10px] uppercase tracking-[0.1em] text-[#D4FF39]">
+              <p className="text-[11px] font-semibold text-ink">{shot.moment.replace(/^\d+ · /, "")}</p>
+              <p className="text-[10px] uppercase tracking-[0.1em] text-accent">
                 {SIZE_LABEL[sizeOf(shot.camera)]}
                 {moveOf(shot.camera) ? ` · ${MOVE_LABEL[moveOf(shot.camera)]}` : ""}
               </p>
-              <p className="text-[11px] leading-4 text-[#C8C8D0]">{shot.records}</p>
-              {shot.line ? <p className="text-[11px] italic leading-4 text-white">“{shot.line}”</p> : null}
+              <p className="text-[11px] leading-4 text-soft">{shot.records}</p>
+              {shot.line ? <p className="text-[11px] italic leading-4 text-ink">“{shot.line}”</p> : null}
               {shot.outName ? (
-                <p className="rounded bg-[#1C2208] px-1.5 py-1 text-[10px] leading-4 text-[#D4FF39]">
+                <p className="rounded bg-tint px-1.5 py-1 text-[10px] leading-4 text-accent">
                   ↘ {shot.outName}: {shot.outMove}
                 </p>
               ) : null}

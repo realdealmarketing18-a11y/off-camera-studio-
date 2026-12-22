@@ -19,7 +19,7 @@ export function SettingsTab({
     <div className="space-y-4">
       <h1 className="display text-5xl leading-none">Settings</h1>
       <SectionBlock title="Studio" hint="Private fictional adult roster. Ages 23–38. AI-disclosed.">
-        <p className="text-sm leading-6 text-[#9A9AA3]">
+        <p className="text-sm leading-6 text-muted">
           AI Model Agency is a private talent studio. Sign-in is handled by the host app. No custom login form is used here.
         </p>
       </SectionBlock>

@@ -20,28 +20,28 @@ export function LiveProfile({
   if (!model) {
     return (
       <aside className="studio-card p-4">
-        <p className="text-sm text-[#9A9AA3]">Select a model to preview.</p>
+        <p className="text-sm text-muted">Select a model to preview.</p>
       </aside>
     );
   }
 
   return (
     <aside className="space-y-3">
-      <p className="flex items-center gap-2 text-sm text-white">
-        <span className="h-2 w-2 rounded-full bg-[#D4FF39]" />
+      <p className="flex items-center gap-2 text-sm text-ink">
+        <span className="h-2 w-2 rounded-full bg-ink" />
         Live model profile
       </p>
-      <div className="aspect-[3/4] overflow-hidden rounded-2xl border border-[#2A2A32] bg-[#16161B]">
+      <div className="aspect-[3/4] overflow-hidden rounded-2xl border border-line bg-card">
         {model.portraitUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={model.portraitUrl} alt={model.name} className="h-full w-full object-cover object-top" />
         ) : (
-          <div className="grid h-full place-items-center text-sm text-[#9A9AA3]">No portrait yet</div>
+          <div className="grid h-full place-items-center text-sm text-muted">No portrait yet</div>
         )}
       </div>
       <div>
         <h2 className="display text-[1.85rem] leading-none">{model.name}</h2>
-        <p className="mt-2 text-sm text-[#9A9AA3]">{model.age} · AI-generated</p>
+        <p className="mt-2 text-sm text-muted">{model.age} · AI-generated</p>
       </div>
       <LookLockToggle on={lookLock} onToggle={onToggleLock} />
       <GhostButton className="w-full justify-between" onClick={onCharacterCard}>

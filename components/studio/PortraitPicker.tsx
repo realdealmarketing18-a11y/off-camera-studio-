@@ -87,11 +87,11 @@ export function PortraitPicker({
   return (
     <SectionBlock title={`Portraits from Higgsfield · ${job.model}`}>
       {waiting ? (
-        <p className="mb-3 text-sm text-[#C8C8D0]" role="status">
+        <p className="mb-3 text-sm text-soft" role="status">
           Generating in Higgsfield… usually under a minute. You can keep working.
         </p>
       ) : job.urls.length ? (
-        <p className="mb-3 text-sm text-[#C8C8D0]">Tap the best one. It becomes {model.name}&apos;s portrait and face reference.</p>
+        <p className="mb-3 text-sm text-soft">Tap the best one. It becomes {model.name}&apos;s portrait and face reference.</p>
       ) : null}
       {job.urls.length || waiting ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -103,12 +103,12 @@ export function PortraitPicker({
                 type="button"
                 disabled={busy}
                 onClick={() => void choose(url)}
-                className={`group relative overflow-hidden rounded-xl border ${current ? "border-[#D4FF3F] ring-2 ring-[#D4FF3F]" : "border-[#2A2A32]"}`}
+                className={`group relative overflow-hidden rounded-xl border ${current ? "border-ink ring-2 ring-ink" : "border-line"}`}
                 aria-label={current ? "Current portrait" : "Use this portrait"}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt="" className="aspect-[3/4] w-full object-cover" />
-                <span className="absolute inset-x-0 bottom-0 bg-black/70 py-1 text-center text-xs">
+                <span className="absolute inset-x-0 bottom-0 bg-black/70 py-1 text-center text-xs text-on-photo">
                   {current ? "✓ Portrait" : "Use this portrait"}
                 </span>
               </button>
@@ -116,12 +116,12 @@ export function PortraitPicker({
           })}
           {waiting
             ? Array.from({ length: Math.max(1, 4 - job.urls.length) }, (_, index) => (
-                <div key={`wait-${index}`} className="aspect-[3/4] animate-pulse rounded-xl border border-[#2A2A32] bg-[#16161B]" />
+                <div key={`wait-${index}`} className="aspect-[3/4] animate-pulse rounded-xl border border-line bg-card" />
               ))
             : null}
         </div>
       ) : null}
-      {errors.length ? <p className="mt-3 text-sm text-[#FF8A8A]">{errors[0]}</p> : null}
+      {errors.length ? <p className="mt-3 text-sm text-danger">{errors[0]}</p> : null}
       <div className="mt-3 flex flex-wrap gap-2">
         {!waiting ? (
           confirming ? (
@@ -150,7 +150,7 @@ export function PortraitPicker({
           Copy prompt
         </GhostButton>
       </div>
-      {showPrompt ? <p className="mt-3 whitespace-pre-wrap rounded-xl bg-[#0E0E12] p-3 text-xs leading-5 text-[#C8C8D0]">{job.prompt}</p> : null}
+      {showPrompt ? <p className="mt-3 whitespace-pre-wrap rounded-xl bg-page p-3 text-xs leading-5 text-soft">{job.prompt}</p> : null}
     </SectionBlock>
   );
 }

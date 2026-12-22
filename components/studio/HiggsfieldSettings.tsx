@@ -72,14 +72,14 @@ export function HiggsfieldSettings({ toast }: { toast: (message: string) => void
   if (unavailable) {
     return (
       <SectionBlock title="Higgsfield">
-        <p className="text-sm text-[#9A9AA3]">{unavailable}</p>
+        <p className="text-sm text-muted">{unavailable}</p>
       </SectionBlock>
     );
   }
   if (!settings) {
     return (
       <SectionBlock title="Higgsfield">
-        <p className="text-sm text-[#9A9AA3]">Loading…</p>
+        <p className="text-sm text-muted">Loading…</p>
       </SectionBlock>
     );
   }
@@ -89,17 +89,17 @@ export function HiggsfieldSettings({ toast }: { toast: (message: string) => void
       <div className="space-y-4">
         <p className="text-sm">
           {settings.connected ? (
-            <span className="text-[#D4FF39]">
+            <span className="text-accent">
               Connected · key {settings.keyHint}
               {settings.fromEnvironment ? " (from Vercel settings)" : ""}
             </span>
           ) : (
-            <span className="text-[#9A9AA3]">Not connected</span>
+            <span className="text-muted">Not connected</span>
           )}
         </p>
 
         <div className="space-y-2">
-          <p className="text-sm text-[#C8C8D0]">Paste the API key copied from open.higgsfield.ai. Paste it as-is.</p>
+          <p className="text-sm text-soft">Paste the API key copied from open.higgsfield.ai. Paste it as-is.</p>
           <TextInput
             type="password"
             autoComplete="off"
@@ -145,14 +145,14 @@ export function HiggsfieldSettings({ toast }: { toast: (message: string) => void
               </>
             ) : null}
           </div>
-          {status ? <p className="text-sm text-[#C8C8D0]">{status}</p> : null}
-          <p className="text-xs leading-5 text-[#9A9AA3]">
+          {status ? <p className="text-sm text-soft">{status}</p> : null}
+          <p className="text-xs leading-5 text-muted">
             Get a key at open.higgsfield.ai → API keys. It is stored privately on the server and never shown again.
           </p>
         </div>
 
         <div className="space-y-2">
-          <p className="text-sm text-[#C8C8D0]">Image model · story frames</p>
+          <p className="text-sm text-soft">Image model · story frames</p>
           <div className="flex flex-wrap gap-2">
             {models.map((option) => (
               <Chip
@@ -173,7 +173,7 @@ export function HiggsfieldSettings({ toast }: { toast: (message: string) => void
               }}
             />
           </div>
-          <p className="text-xs leading-5 text-[#9A9AA3]">
+          <p className="text-xs leading-5 text-muted">
             {settings.model === CUSTOM
               ? "Any model your Higgsfield account offers, such as Nano Banana Pro: open its API page in your Higgsfield console and paste its endpoint ID here. If Higgsfield wants different fields, its error shows on the frame."
               : models.find((option) => option.id === settings.model)?.note}
@@ -192,7 +192,7 @@ export function HiggsfieldSettings({ toast }: { toast: (message: string) => void
             </div>
           ) : null}
           {settings.model === CUSTOM ? (
-            <label className="flex items-center gap-2 text-sm text-[#C8C8D0]">
+            <label className="flex items-center gap-2 text-sm text-soft">
               <input
                 type="checkbox"
                 checked={settings.customRefs}
@@ -213,7 +213,7 @@ export function HiggsfieldSettings({ toast }: { toast: (message: string) => void
         </div>
 
         <div className="space-y-2">
-          <p className="text-sm text-[#C8C8D0]">Portrait model · a new model&apos;s first photos</p>
+          <p className="text-sm text-soft">Portrait model · a new model&apos;s first photos</p>
           <div className="flex flex-wrap gap-2">
             {portraitModels.map((option) => (
               <Chip
@@ -234,7 +234,7 @@ export function HiggsfieldSettings({ toast }: { toast: (message: string) => void
               }}
             />
           </div>
-          <p className="text-xs leading-5 text-[#9A9AA3]">
+          <p className="text-xs leading-5 text-muted">
             {settings.portraitModel === CUSTOM
               ? "A text-to-image model from your Higgsfield console, such as Nano Banana Pro: paste its endpoint ID. It gets 4 requests per run."
               : portraitModels.find((option) => option.id === settings.portraitModel)?.note}

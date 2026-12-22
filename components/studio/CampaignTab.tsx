@@ -12,7 +12,7 @@ import { Chip, GhostButton, SectionBlock, TextArea, TextInput, VoltButton, copyT
 const HEAT_BADGE: Record<string, string> = {
   Flirty: "bg-[#F9A8D4] text-[#3B0A24]",
   Spicy: "bg-[#FB923C] text-[#2A1003]",
-  Sizzling: "bg-[#EF4444] text-white",
+  Sizzling: "bg-[#B42318] text-on-photo",
 };
 
 function emptyParts(): StoryArc["parts"] {
@@ -113,7 +113,7 @@ export function CampaignTab({
         <SectionBlock title="Story engine" hint="Pick the model(s) below, then generate. Shuffle as often as you like.">
           <div className="space-y-4">
             <div>
-              <p className="mb-2 text-xs text-[#9A9AA3]">Premise</p>
+              <p className="mb-2 text-xs text-muted">Premise</p>
               <div className="flex flex-wrap gap-2">
                 <Chip label="Surprise me" active={premiseId === "surprise"} onClick={() => setPremiseId("surprise")} />
                 {availablePremises((editing.modelIds?.length ?? 0) > 1, usedPremises(editing.modelIds ?? [])).map((p) => (
@@ -127,18 +127,18 @@ export function CampaignTab({
               </div>
             </div>
             <div>
-              <p className="mb-2 text-xs text-[#9A9AA3]">Heat · {leadMale ? MALE_HEAT_HINTS[heat] : HEATS.find((h) => h.id === heat)?.hint}</p>
+              <p className="mb-2 text-xs text-muted">Heat · {leadMale ? MALE_HEAT_HINTS[heat] : HEATS.find((h) => h.id === heat)?.hint}</p>
               <div className="flex flex-wrap gap-2">
                 {HEATS.map((h) => (
                   <Chip key={h.id} label={h.id} active={heat === h.id} onClick={() => setHeat(h.id)} />
                 ))}
               </div>
               {(editing.modelIds?.length ?? 0) > 1 && heat === "Sizzling" ? (
-                <p className="mt-2 text-xs text-[#9A9AA3]">Duo arcs stay at Spicy — they&apos;re best friends.</p>
+                <p className="mt-2 text-xs text-muted">Duo arcs stay at Spicy — they&apos;re best friends.</p>
               ) : null}
             </div>
             <div>
-              <p className="mb-2 text-xs text-[#9A9AA3]">Told as · {leadMale ? POVS.find((v) => v.id === pov)?.hint.replace(/\bher\b/g, "him").replace(/\bHer\b/g, "His") : POVS.find((v) => v.id === pov)?.hint}</p>
+              <p className="mb-2 text-xs text-muted">Told as · {leadMale ? POVS.find((v) => v.id === pov)?.hint.replace(/\bher\b/g, "him").replace(/\bHer\b/g, "His") : POVS.find((v) => v.id === pov)?.hint}</p>
               <div className="flex flex-wrap gap-2">
                 {POVS.map((v) => (
                   <Chip key={v.id} label={povLabel(v.id, leadMale)} active={pov === v.id} onClick={() => setPov(v.id)} />
@@ -260,20 +260,20 @@ export function CampaignTab({
           hint={`${story.duo ? "Duo arc" : "Solo arc"} · ${story.draftPrice}`}
         >
           {story.heat ? (
-            <span data-testid="heat-badge" className={`inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] ${HEAT_BADGE[story.heat] ?? "bg-[#2A2A32] text-white"}`}>
+            <span data-testid="heat-badge" className={`inline-block rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] ${HEAT_BADGE[story.heat] ?? "bg-line text-ink"}`}>
               {story.heat}
             </span>
           ) : null}
           <StoryCover story={story} models={models} toast={toast} onCoverChange={(url) => onSaveStory({ id: story.id, coverUrl: url })} />
-          <p className="text-sm leading-6 text-[#C8C8D0]">{story.hook}</p>
+          <p className="text-sm leading-6 text-soft">{story.hook}</p>
           <div className="space-y-3">
             {story.parts.map((part) => (
-              <div key={part.title} className="rounded-xl border border-[#2A2A32] bg-[#0D0D10] p-3">
+              <div key={part.title} className="rounded-xl border border-line bg-page p-3">
                 <div className="mb-2 flex items-center justify-between">
-                  <p className="text-xs uppercase tracking-[0.16em] text-[#9A9AA3]">{part.title}</p>
+                  <p className="text-xs uppercase tracking-[0.16em] text-muted">{part.title}</p>
                   <button
                     type="button"
-                    className="text-xs text-[#D4FF39]"
+                    className="text-xs text-accent"
                     onClick={async () => {
                       await copyText(`${part.title}\n\n${part.copy}`);
                       toast("Copied story part");
@@ -332,7 +332,7 @@ export function CampaignTab({
       </SectionBlock>
       {campaigns.map((campaign) => (
         <SectionBlock key={campaign.id} title={campaign.title} hint={campaign.kind}>
-          <p className="text-sm text-[#C8C8D0]">{campaign.brief}</p>
+          <p className="text-sm text-soft">{campaign.brief}</p>
           <GhostButton onClick={() => onDeleteCampaign(campaign.id)}>Delete</GhostButton>
         </SectionBlock>
       ))}

@@ -42,7 +42,7 @@ export function PromptLab({
   const [gpuDraft, setGpuDraft] = useState(gpu);
   const [showCampaigns, setShowCampaigns] = useState(false);
 
-  if (!model) return <p className="text-sm text-[#9A9AA3]">Select a model to generate prompts.</p>;
+  if (!model) return <p className="text-sm text-muted">Select a model to generate prompts.</p>;
 
   if (showCampaigns) {
     return (
@@ -68,7 +68,7 @@ export function PromptLab({
       <div className="flex items-end justify-between gap-3">
         <div>
           <h2 className="display text-4xl leading-none">Prompt Lab</h2>
-          <p className="mt-2 text-sm text-[#9A9AA3]">Ready-to-paste Higgsfield prompts for the selected model.</p>
+          <p className="mt-2 text-sm text-muted">Ready-to-paste Higgsfield prompts for the selected model.</p>
         </div>
         <GhostButton onClick={() => setShowCampaigns(true)}>Campaigns / Stories</GhostButton>
       </div>
