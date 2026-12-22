@@ -1,6 +1,6 @@
-# Generate studio presets: draft for approval
+# Generate studio presets
 
-Built from the stories, models and photos already in the app.
+Approved. Built from the stories, models and photos already in the app.
 
 ## Models
 

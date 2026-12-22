@@ -4,11 +4,12 @@ import { installClientApi } from "@/lib/clientApi";
 // Only the iPhone (Claude page) build answers /api/* in the browser; the hosted app uses its server.
 if (process.env.NEXT_PUBLIC_PHONE_BUILD === "1") installClientApi();
 
-import { Aperture, BadgeDollarSign, Menu, Settings, Sparkles, Users, Workflow } from "lucide-react";
+import { Aperture, BadgeDollarSign, Menu, Settings, Sparkles, Users, WandSparkles, Workflow } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { buildCharacterCard } from "@/lib/prompts";
 import { getStoryTemplate, hasStoryFromTemplate } from "@/lib/storyTemplates";
 import type { Campaign, GpuSettings, Model, StoryArc } from "@/lib/types";
+import { GenerateTab } from "./GenerateTab";
 import { LiveProfile } from "./LiveProfile";
 import { BrandLockup } from "./Logo";
 import { LookLockToggle, copyText } from "./ui";
@@ -19,10 +20,11 @@ import { MonetizeTab, PipelinePanel, ProPrompts } from "./Pro";
 import { NAME_SUGGESTIONS } from "@/lib/pro";
 import { SettingsTab } from "./SettingsTab";
 
-type TabId = "studio" | "roster" | "pipeline" | "prompts" | "monetize" | "settings";
+type TabId = "studio" | "generate" | "roster" | "pipeline" | "prompts" | "monetize" | "settings";
 
 const NAV: { id: TabId; label: string; short: string; icon: typeof Aperture }[] = [
   { id: "studio", label: "Model Studio", short: "Studio", icon: Aperture },
+  { id: "generate", label: "Generate", short: "Generate", icon: WandSparkles },
   { id: "roster", label: "My Roster", short: "Roster", icon: Users },
   { id: "pipeline", label: "Pipeline", short: "Pipeline", icon: Workflow },
   { id: "prompts", label: "Prompt Lab", short: "Prompts", icon: Sparkles },
@@ -362,6 +364,15 @@ export function StudioApp() {
                   }}
                 />
               ) : null}
+              {ready && tab === "generate" ? (
+                <GenerateTab
+                  models={models}
+                  selectedId={selected?.id ?? null}
+                  onSelect={setSelectedModelId}
+                  onOpenPipeline={() => setTab("pipeline")}
+                  toast={showToast}
+                />
+              ) : null}
               {ready && tab === "roster" ? (
                 <ModelsTab
                   models={models}
@@ -443,7 +454,7 @@ export function StudioApp() {
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#2A2A32] bg-[#0D0D10]/95 pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <div className="grid grid-cols-6 px-1 pt-2">
+        <div className="grid grid-cols-7 px-1 pt-2">
           {NAV.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;

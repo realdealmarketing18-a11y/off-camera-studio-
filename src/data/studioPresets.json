@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "draft",
+  "status": "approved",
   "models": [
     {
       "id": "saylor-rowan",
@@ -23,6 +23,7 @@
       "defaultOutfit": "satin-corset"
     }
   ],
+  "photoModel": "saylor-rowan",
   "hiddenModels": [
     "Senna Vire"
   ],
@@ -339,7 +340,7 @@
     {
       "id": "clothed",
       "applies": "all",
-      "mustNot": "\\b(nude|naked|topless|undress\\w*|explicit sex\\w*)\\b",
+      "mustNot": "(?<!no )\\b(nude|nudity|naked|topless|undress\\w*|explicit sex\\w*)\\b",
       "message": "Keep her clothed and PG-13."
     },
     {
