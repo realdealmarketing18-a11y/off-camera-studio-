@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Campaign, GpuSettings, Model, StoryArc } from "@/lib/types";
+import { CoverPrompts } from "./CoverPrompts";
 import { CampaignTab } from "./CampaignTab";
 import { PresetsTab } from "./PresetsTab";
 import { ProPrompts } from "./Pro";
@@ -38,7 +39,7 @@ export function PromptLab({
   toast: (message: string) => void;
 }) {
   const model = models.find((item) => item.id === selectedId) ?? models[0];
-  const [view, setView] = useState<"presets" | "formats">("presets");
+  const [view, setView] = useState<"presets" | "formats" | "covers">("presets");
   const [gpuDraft, setGpuDraft] = useState(gpu);
   const [showCampaigns, setShowCampaigns] = useState(false);
 
@@ -84,10 +85,13 @@ export function PromptLab({
       <div className="flex gap-2">
         <Chip label="Presets" active={view === "presets"} onClick={() => setView("presets")} />
         <Chip label="5 Formats" active={view === "formats"} onClick={() => setView("formats")} />
+        <Chip label="Cover photos" active={view === "covers"} onClick={() => setView("covers")} />
       </div>
 
       {view === "presets" ? (
         <PresetsTab model={model} toast={toast} />
+      ) : view === "covers" ? (
+        <CoverPrompts toast={toast} />
       ) : (
         <ProPrompts model={model} toast={toast} onOpenPipeline={onOpenPipeline} />
       )}

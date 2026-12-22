@@ -30,17 +30,18 @@ const anton = Anton({
 export const metadata: Metadata = {
   title: "AI MODEL AGENCY",
   description:
-    "AI MODEL & VIRTUAL TALENT AGENCY. Talent without limits. Private studio for fictional adult AI personas.",
+    "Stories, shorts and chat with fictional, AI-generated adult characters. 18+ only.",
   applicationName: "AI MODEL AGENCY",
   other: {
     "claude:search":
-      "A clean white, phone-friendly studio for building fictional AI model personas: pick style, looks and personality, then get ready-to-paste image prompts, character cards and three-part story arcs. Works like a casting roster plus a prompt generator, with a white, black and champagne-gold look.",
+      "An 18+ app of fictional, AI-generated adult characters: moving story covers, a swipe-up feed of short clips, a profile for each girl and AI chat with suggested replies. Its owner also gets a private studio for building personas, prompts and story arcs. Clean white, black and champagne-gold look.",
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: "#FFFFFF",
 };
 

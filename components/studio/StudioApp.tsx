@@ -38,6 +38,8 @@ function suggestName(taken: string[]) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
+const leave = () => window.dispatchEvent(new Event("fan"));
+
 export function StudioApp() {
   const [tab, setTab] = useState<TabId>("studio");
   const [step, setStep] = useState(1);
@@ -202,7 +204,10 @@ export function StudioApp() {
       <div className="mx-auto flex min-h-dvh max-w-[1440px] lg:h-full">
         <aside className="hidden w-[240px] shrink-0 flex-col border-r border-line bg-page p-4 lg:flex lg:h-full lg:overflow-y-auto">
           <BrandLockup />
-          <nav className="mt-6 space-y-2">
+          <button type="button" onClick={leave} className="mt-5 rounded-xl border border-line px-3 py-2 text-left text-sm font-semibold hover:border-ink">
+            ← Fan app
+          </button>
+          <nav className="mt-4 space-y-2">
             {NAV.map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
@@ -271,6 +276,9 @@ export function StudioApp() {
         <div className="flex min-w-0 flex-1 flex-col lg:h-full lg:overflow-hidden">
           <header className="flex items-center justify-between border-b border-line px-4 py-3 lg:hidden">
             <BrandLockup />
+            <button type="button" onClick={leave} className="ml-auto mr-4 rounded-full border border-line px-4 py-2 text-sm font-semibold">
+              Fan app
+            </button>
             <button type="button" aria-label="Open menu" onClick={() => setMenuOpen((open) => !open)}>
               <Menu />
             </button>
