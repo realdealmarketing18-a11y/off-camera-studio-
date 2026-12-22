@@ -61,7 +61,7 @@ const SCENES: Scene[] = [
     details: "scuffed walls, tape on the floor, dented equipment cases, wrinkled satin. No writing on the pass, the cases or his shirt",
   },
   {
-    title: "Loser Obeys", girls: "Marnie & Leona", refs: ["marnie", "leona"], look: "both",
+    title: "Loser Obeys", girls: "Marnie & Leona", refs: ["marnie", "leona"], look: "both", done: true,
     place: "taken by a friend on a terrace at night",
     scene: "a beach villa terrace in Cabo at night. The two women, best friends, stand side by side close to the camera, the redhead on the left in an emerald satin dress and the blonde on the right in a champagne satin halter dress. The blonde holds up a pair of dice between her fingers, at shoulder height. Both have small smug smiles, caught mid-moment, looking at the camera. The breeze is blowing their hair.",
     man: "a Mexican man of about 36 with wavy black hair and a moustache, in an open-collar white linen shirt, sits at a card table with both hands on his head and stares at the dice",
@@ -69,7 +69,7 @@ const SCENES: Scene[] = [
     details: "wrinkled satin, creased linen, playing cards and half-empty glasses on the table",
   },
   {
-    title: "Take Us Both", girls: "Marnie & Leona", refs: ["marnie", "leona"], look: "both",
+    title: "Take Us Both", girls: "Marnie & Leona", refs: ["marnie", "leona"], look: "both", done: true,
     place: "taken by a person in a gym at night",
     scene: "a dark gym after closing. The two women, best friends, stand shoulder to shoulder with a gap between their heads, close to the camera, the redhead on the left and the blonde on the right, in plain black tank tops and black leggings. The redhead holds a padlock at her chest and the blonde holds up its key at shoulder height. Both have small daring smiles, caught mid-moment, looking at the camera. Their hair is damp and messy from training.",
     man: "an Indian man of about 34 with thick black hair and a neat full beard, in a navy t-shirt and grey shorts, has one hand on the locked glass door. He has turned round and stares at the key",

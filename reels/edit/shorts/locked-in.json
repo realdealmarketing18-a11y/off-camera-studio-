@@ -1,0 +1,6 @@
+{ "shots": [
+  { "src": "shorts/locked-in.jpg", "w": 941, "h": 1672, "a": [470, 0, 938], "b": [480, 60, 890], "frames": 46 },
+  { "src": "shorts/locked-in.jpg", "w": 941, "h": 1672, "a": [560, 640, 330], "b": [572, 685, 290], "frames": 20 },
+  { "src": "shorts/locked-in.jpg", "w": 941, "h": 1672, "a": [505, 240, 330], "b": [500, 262, 290], "frames": 24 },
+  { "src": "shorts/locked-in.jpg", "w": 941, "h": 1672, "a": [300, 400, 580], "b": [645, 320, 580], "frames": 30 }
+] }

@@ -1,0 +1,6 @@
+{ "shots": [
+  { "src": "shorts/dirty-bet.jpg", "w": 941, "h": 1672, "a": [470, 0, 938], "b": [470, 110, 860], "frames": 46 },
+  { "src": "shorts/dirty-bet.jpg", "w": 941, "h": 1672, "a": [755, 545, 370], "b": [772, 598, 315], "frames": 20 },
+  { "src": "shorts/dirty-bet.jpg", "w": 941, "h": 1672, "a": [460, 335, 330], "b": [457, 352, 290], "frames": 24 },
+  { "src": "shorts/dirty-bet.jpg", "w": 941, "h": 1672, "a": [476, 255, 790], "b": [474, 300, 735], "frames": 30 }
+] }
