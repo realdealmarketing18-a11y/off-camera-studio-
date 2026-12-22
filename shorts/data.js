@@ -1,12 +1,28 @@
-// Everything a fan sees on the Shorts page. Edit here; index.html does the rest.
+// Everything a fan sees in the fan app. Edit here; index.html does the rest.
 // LINKS: paste the full https:// address of each girl's page. "all" is used when hers is empty.
 const LINKS = { all: "", saylor: "", marnie: "", leona: "", aiko: "" };
 
 const GIRLS = {
-  saylor: { name: "Saylor", bio: "Malibu, candles, and very bad excuses to stay." },
-  marnie: { name: "Marnie", bio: "London grin. Never lets you skip the last set." },
-  leona: { name: "Leona", bio: "Cool, blonde, and already winning." },
-  aiko: { name: "Aiko", bio: "Pours the last drink. Decides who stays." },
+  saylor: { name: "Saylor", age: 28, line: "Turns the lights off, then asks if you're scared of the dark.",
+    about: [["Where to find her", "Malibu, on the terrace, in satin, with the phone face down."],
+            ["What she's like", "Warm and playful. She'll laugh at you first and pull you closer second."],
+            ["Her rule", "If the power comes back, nobody mentions it."]],
+    photos: ["saylor", "saylor-poolside", "saylor-lounge", "saylor-corridor", "saylor-door", "saylor-knee"] },
+  marnie: { name: "Marnie", age: 28, line: "Locks the gym at midnight. With you still in it.",
+    about: [["Where to find her", "A London gym after closing, or a beach bar in Cabo."],
+            ["What she's like", "Posh accent, filthy grin, terrible loser."],
+            ["Her rule", "You don't leave before the last set."]],
+    photos: ["marnie", "marnie-leona-gym"] },
+  leona: { name: "Leona", age: 29, line: "She'll beat you, and make you thank her for it.",
+    about: [["Where to find her", "The top deck of somebody else's yacht."],
+            ["What she's like", "Ice cold until you win one. Then watch what happens."],
+            ["Her rule", "Loser does what the winner says."]],
+    photos: ["leona", "marnie-leona-gym"] },
+  aiko: { name: "Aiko", age: 27, line: "Pours the last drink. Decides who stays.",
+    about: [["Where to find her", "Behind the bar after last call, or backstage at 2am."],
+            ["What she's like", "Slow smile, sharp tongue. She doesn't flirt, until tonight."],
+            ["Her rule", "The door locks in ten minutes. Pick a side."]],
+    photos: ["aiko"] },
 };
 
 // ask: her line. picks: [word on the button, her reply]. No picks = straight to the gold button.
@@ -54,17 +70,26 @@ const SHORTS = [
 ];
 
 // The front page. Each cover: covers/<id>.mp4 + covers/<id>.jpg and its lettering titles/<id>.png.
-// clip = where the story starts in SHORTS.
+// clips = the free parts, in order (ids from SHORTS). next = the locked part that opens her Fanvue page.
 const COVERS = {
-  "private-spa": { title: "Dirty Massage", clip: "spa-1", note: "3 parts" },
-  "only-one-bed": { title: "Share My Bed", clip: "saylor-spicy-storm-lockin" },
-  "personal-trainer": { title: "Sweat For Me", clip: "marnie-gym-lockin" },
-  "dirty-bet": { title: "Loser Obeys", clip: "marnie-leona-cabo" },
-  "last-call": { title: "Midnight Sins", clip: "aiko-spicy-last-call" },
-  "my-hot-rival": { title: "Hate Me Harder", clip: "leona-yacht-rivals" },
-  "lights-out": { title: "Dark Desire", clip: "saylor-malibu-outage" },
-  "locked-in": { title: "Take Us Both", clip: "marnie-leona-gym" },
-  "backstage-pass": { title: "Backstage Affair", clip: "aiko-backstage" },
+  "private-spa": { title: "Dirty Massage", clips: ["spa-1", "spa-2", "spa-3"],
+    line: "She booked out the whole spa. Then someone knocked.", next: "Her 5pm is in the room. So are you." },
+  "only-one-bed": { title: "Share My Bed", clips: ["saylor-spicy-storm-lockin"],
+    line: "A snowstorm, one cabin, one blanket.", next: "The roads are open. She isn't leaving." },
+  "personal-trainer": { title: "Sweat For Me", clips: ["marnie-gym-lockin"],
+    line: "Her last client left at midnight. You didn't.", next: "Someone else has a key." },
+  "dirty-bet": { title: "Loser Obeys", clips: ["marnie-leona-cabo"],
+    line: "One bet in Cabo. The loser does whatever the winner says.", next: "She wants a rematch, and you're the judge." },
+  "last-call": { title: "Midnight Sins", clips: ["aiko-spicy-last-call"],
+    line: "Last call was an hour ago. She's still pouring.", next: "She locks up. You're inside." },
+  "my-hot-rival": { title: "Hate Me Harder", clips: ["leona-yacht-rivals"],
+    line: "Same yacht. Same sunset. She dressed to win.", next: "Round two is tonight." },
+  "lights-out": { title: "Dark Desire", clips: ["saylor-malibu-outage"],
+    line: "The power came back at 11:52. She switched it off at 11:53.", next: "She tells you why." },
+  "locked-in": { title: "Take Us Both", clips: ["marnie-leona-gym"],
+    line: "Two girls, one gym, and the only keys.", next: "Nobody leaves until it's settled." },
+  "backstage-pass": { title: "Backstage Affair", clips: ["aiko-backstage"],
+    line: "The show ended at 2am. She didn't.", next: "The invite says: Villa. 4am." },
 };
 const HERO = "private-spa";
 const ROWS = [

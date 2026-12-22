@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>AI Model Agency Shorts</title>
-<meta name="claude:search" content="A swipe-up feed of short vertical story clips starring fictional, AI-generated adult women. Each clip stops at a cliffhanger, offers two replies to tap, shows her answer, then links to the next episode. White page with champagne-gold buttons, like Shorts or Reels.">
+<title>AI Model Agency Fan App</title>
+<meta name="claude:search" content="Fan app for fictional, AI-generated adult characters: a front page of moving story covers, a swipe-up feed of short clips with two-choice endings, a profile for each girl with free clips, stories, photos and a Subscribe button, and a Following page.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="rating" content="mature">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light;--page:#fff;--ink:#141311;--muted:#69655d;--line:#dedbd3;--card:#f6f5f2;--tint:#f3ead6;--gold:#d9b870}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
 button,a.go{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;border-radius:12px}
@@ -41,22 +41,53 @@ small{font-size:13px;color:var(--muted);line-height:1.25;display:block}
 .me{justify-self:end;background:var(--ink);color:#fff;border-radius:16px 16px 4px 16px;padding:8px 14px;font-weight:600}
 a.go,.go{display:grid;place-items:center;background:var(--gold);color:var(--ink);font-weight:700;text-decoration:none;min-height:54px;font-size:17px;width:100%}
 .again{font-size:14px;color:var(--muted);text-decoration:underline;justify-self:center;padding:0 12px}
-dialog{border:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));width:min(100%,560px);max-width:none;max-height:86dvh;margin:auto auto 0;border-radius:20px 20px 0 0;color:var(--ink);background:#fff}
-dialog::backdrop{background:rgba(20,19,17,.6)}
-dialog h2{font-size:28px;margin-right:60px}
-.x{position:absolute;right:12px;top:12px;width:44px;font-size:24px}
-.row{display:flex;gap:12px;align-items:center;padding:14px 0 10px}
-.row div{flex:1}
-.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.clips button{padding:0;aspect-ratio:9/16;overflow:hidden;border-radius:10px}
-.clips img{width:100%;height:100%;object-fit:cover;display:block}
-.only{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}
-.only input{width:22px;height:22px;accent-color:var(--ink)}
-#home{position:fixed;inset:0;z-index:4;background:#fff;overflow-y:auto;overflow-x:hidden;padding:env(safe-area-inset-top) 0 calc(32px + env(safe-area-inset-bottom))}
-#home[hidden]{display:none}
-#home header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;position:sticky;top:0;background:#fff;z-index:3}
-#home header b{font:400 24px/1 Anton,Impact,sans-serif;text-transform:uppercase}
-#home h2{font-size:28px;margin:30px 16px 12px}
+#page{height:100dvh;overflow-y:auto;overflow-x:hidden;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+#page[hidden],#feed[hidden]{display:none}
+#page h2{font-size:28px;margin:30px 16px 12px}
+.brand{font:400 24px/1 Anton,Impact,sans-serif;text-transform:uppercase;padding:14px 16px 10px;margin:0}
+.lead{margin:0 16px;color:var(--muted)}
+#tabs{position:fixed;inset:auto 0 0;z-index:3;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+#tabs[hidden]{display:none}
+#tabs b{display:none}
+#tabs button{min-height:58px;font-size:12px;font-weight:600;color:var(--muted);display:grid;justify-items:center;align-content:center;gap:3px;border-radius:0}
+#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#tabs [aria-current]{color:var(--ink)}#tabs [aria-current] svg{fill:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;padding:16px}
+.girl{padding:0;text-align:left;display:block;font-size:14px;color:var(--muted)}
+.girl img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 12%;border-radius:18px;display:block;margin-bottom:10px}
+.girl b{display:block;font:400 24px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--ink);margin-bottom:4px}
+.prof{position:relative}
+.shot{display:block;width:100%;padding:0;border-radius:0;aspect-ratio:1/.9;overflow:hidden}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;display:block}
+.card{position:relative;margin-top:-22px;background:#fff;border-radius:22px 22px 0 0;padding-top:20px}
+.card h1{font-size:52px;margin:0 16px}
+.card h1+small{margin:6px 16px 10px;font-size:14px}
+.card .line{margin:0 16px 16px;font-size:18px;text-wrap:pretty}
+.acts{display:grid;grid-template-columns:1fr auto;gap:10px;margin:0 16px}
+.acts .pill{border-radius:12px;font-size:16px}
+.note{margin:8px 16px 0}
+.free{flex:none;width:31vw;max-width:150px;padding:0;scroll-snap-align:start;text-align:left;font-size:14px;color:var(--muted)}
+.free img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;display:block;margin-bottom:6px}
+.story{margin:0 16px 18px;display:grid;grid-template-columns:112px 1fr;gap:4px 14px;align-content:start}
+.story .cover{border-radius:12px;grid-row:span 9;align-self:start}
+.story h3{font:400 24px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;margin:2px 0 0}
+.part{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 0;text-align:left;border-top:1px solid var(--line);border-radius:0;text-decoration:none;color:inherit;font-size:15px;min-height:46px}
+.part b{flex:none;font-size:14px;border-radius:999px;padding:5px 12px;background:var(--card)}
+.part.lock b{background:var(--gold)}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 16px}
+.pics button{padding:0;overflow:hidden;border-radius:10px;aspect-ratio:3/4}
+.pics img{width:100%;height:100%;object-fit:cover;object-position:50% 10%;display:block}
+.facts{margin:0 16px}.facts dt{font-weight:700}.facts dd{margin:2px 0 14px}
+#stick{position:fixed;z-index:2;left:0;right:0;bottom:calc(59px + env(safe-area-inset-bottom));padding:10px 16px;background:#fff;border-top:1px solid var(--line)}
+#stick[hidden]{display:none}
+.row{display:flex;gap:12px;align-items:center;margin:16px 16px 10px}
+.row .who{min-height:44px}
+.empty{margin:8px 16px 0;display:grid;gap:16px}
+#view{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#141311}
+#view .film{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#view .film::-webkit-scrollbar{display:none}
+#view img{flex:none;width:100vw;height:100%;object-fit:contain;scroll-snap-align:center}
+.x{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;background:#fff;font-size:24px}
 .cover{position:relative;display:block;padding:0;border-radius:18px;overflow:hidden;background:#141311;aspect-ratio:9/16;width:100%}
 .cover video,.cover>img.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cover::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.55))}
@@ -72,10 +103,11 @@ dialog h2{font-size:28px;margin-right:60px}
 .item p{font-size:14px;color:var(--muted);margin-top:8px}
 .ranked .item{padding-left:44px;width:calc(44vw + 44px);max-width:264px}
 .num{position:absolute;left:0;bottom:22px;font:400 150px/1 Anton,Impact,sans-serif;color:#fff;-webkit-text-stroke:3px #a8842f;letter-spacing:-6px;pointer-events:none}
-.faces{display:flex;gap:18px;padding:0 16px;overflow-x:auto}
+.faces{display:flex;gap:16px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
 .faces button{padding:0;flex:none;width:76px;font-size:14px;font-weight:600}
-.faces img{width:76px;height:76px;border-radius:50%;object-fit:cover;display:block;margin-bottom:6px}
-.foot{font-size:13px;color:var(--muted);margin:32px 16px 0}
+.faces img{width:76px;height:76px;border-radius:50%;object-fit:cover;display:block;margin-bottom:6px;outline:2px solid var(--gold);outline-offset:2px}
+.faces{padding-top:6px}
+.foot{font-size:13px;color:var(--muted);margin:32px 16px 16px}
 .back{position:absolute;left:12px;top:12px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:22px;z-index:1}
 #gate{position:fixed;inset:0;z-index:5;background:#fff;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center}
 #gate[hidden]{display:none}
@@ -85,8 +117,11 @@ dialog h2{font-size:28px;margin-right:60px}
 #gate a{color:var(--muted);justify-self:center;padding:10px;font-size:15px}
 .nav{position:fixed;right:28px;top:50%;translate:0 -50%;display:none;gap:10px}
 .nav button{width:52px;height:52px;border-radius:50%;background:var(--card);font-size:22px}
-@media(min-width:700px){#home>*{max-width:1100px;margin-left:auto;margin-right:auto}#home h2{margin:34px auto 14px;padding:0 16px}.hero{padding:0 16px;display:grid;grid-template-columns:440px 1fr;gap:48px;align-items:center}.pitch{display:block;font:400 64px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;text-wrap:balance}.hero .cover{aspect-ratio:auto;height:min(70vh,620px)}}
-@media(min-width:900px){.nav{display:grid}dialog{margin:auto;border-radius:20px}}
+@media(min-width:700px){#page{padding-top:76px}#page>*{max-width:1100px;margin-left:auto;margin-right:auto}#page>h2{margin:34px auto 14px;padding:0 16px}#page>.lead,#page>.foot,#page>.row,#page>.empty{margin-left:auto;margin-right:auto;padding-left:16px;padding-right:16px}#page>.brand{display:none}
+#tabs{inset:0 0 auto;border:0;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 max(16px,calc(50vw - 534px))}#tabs b{display:block;flex:1;font:400 26px/1 Anton,Impact,sans-serif;text-transform:uppercase}#tabs button{padding:0 18px;font-size:15px;display:flex;align-items:center;gap:8px}
+.hero{padding:0 16px;display:grid;grid-template-columns:440px 1fr;gap:48px;align-items:center}.pitch{display:block;font:400 64px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;text-wrap:balance}.hero .cover{aspect-ratio:auto;height:min(70vh,620px)}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.prof{display:grid;grid-template-columns:400px minmax(0,1fr);gap:40px;padding:16px;align-items:start}.shot{position:sticky;top:16px;aspect-ratio:3/4;border-radius:18px}.card{margin:0;padding:0}.prof>.back{left:28px;top:28px}#stick{display:none}}
+@media(min-width:900px){.nav:not([hidden]){display:grid}}
 @media(prefers-reduced-motion:reduce){.end{animation:none}#feed{scroll-behavior:auto}}
 </style>
 </head>
@@ -100,111 +135,149 @@ dialog h2{font-size:28px;margin-right:60px}
     <a href="https://www.google.com/">I'm under 18</a>
   </div>
 </section>
-<section id="home" hidden></section>
-<main id="feed" tabindex="0" aria-label="Shorts"></main>
-<div class="nav"><button id="prev" aria-label="Previous clip">↑</button><button id="next" aria-label="Next clip">↓</button></div>
-<dialog id="girls" aria-labelledby="gt"></dialog>
+<main id="page" hidden></main>
+<div id="stick" hidden></div>
+<nav id="tabs" hidden aria-label="Main"><b>AI Model Agency</b>
+<button data-nav=""><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
+<button data-nav="watch"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10.5 9v6l4.5-3z"/></svg>Shorts</button>
+<button data-nav="girls"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7z"/></svg>Girls</button>
+<button data-nav="following"><svg viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.5 3.5 9.3A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.700c0 6.200-8.5 11.200-8.5 11.200z"/></svg>Following</button></nav>
+<section id="feed" tabindex="0" aria-label="Shorts" hidden></section>
+<div class="nav" hidden><button id="prev" aria-label="Previous clip">↑</button><button id="next" aria-label="Next clip">↓</button></div>
+<dialog id="view" aria-label="Photos"></dialog>
 <script src="data.js"></script>
 <script>
 {
-const $=(s,r=document)=>r.querySelector(s), feed=$("#feed"), girlsBox=$("#girls"), home=$("#home"), gate=$("#gate");
+const $=(s,r=document)=>r.querySelector(s), feed=$("#feed"), page=$("#page"), gate=$("#gate"), tabs=$("#tabs"), stick=$("#stick"), view=$("#view"), arrows=$(".nav");
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const follows=new Set(load("shorts-follow",[]));
-let only=false, muted=true, now=null, open=false;
+const follows=new Set(load("shorts-follow",[]).filter(g=>GIRLS[g])), seen=new Set(load("shorts-seen",[]));
+let only=false, muted=true, now=null, open=false, depth=0, route="";
+const clip=id=>SHORTS.find(s=>s.id===id), S=el=>clip(el.dataset.id);
 const names=s=>s.girls.map(g=>GIRLS[g].name).join(" & ");
-const link=s=>{for(const u of [...s.girls.map(g=>LINKS[g]),LINKS.all])if(/^https:\/\//.test(u))return u;return ""};
+const link=gs=>{for(const u of [...gs.map(g=>LINKS[g]),LINKS.all])if(/^https:\/\//.test(u))return u;return ""};
 const following=s=>s.girls.every(g=>follows.has(g));
 const ai=s=>s.girls.length>1?"AI-generated characters":"AI-generated character";
+const thumb=s=>`clips/${s.part?"thumb-"+s.id:s.id}.jpg`;
+const storyOf=id=>Object.entries(COVERS).find(([,c])=>c.clips.includes(id));
+// Every paid button: her Fanvue page, or "Opening soon" until her link is in data.js.
+const pay=(gs,html,cls="go")=>{const u=link(gs);return u?`<a class="${cls}" href="${u}" target="_blank" rel="noopener">${html}</a>`:`<button class="${cls} soon">${html}</button>`};
 
+/* ---------- moving between pages ---------- */
+const tops={};
+function go(r){tops[depth]=page.scrollTop;depth++;try{history.pushState({r,n:depth},"","#"+r)}catch{try{history.pushState({r,n:depth},"")}catch{}}show(r)}
+function back(){depth>0?history.back():show("")}
+addEventListener("popstate",e=>{tops[depth]=page.scrollTop;depth=e.state?.n||0;show(e.state?.r??location.hash.slice(1),tops[depth]||0)});
+function show(r,top=0){
+  if(gate.hidden===false)return; route=r;
+  const [kind,id]=r.split("/"), watching=kind==="watch";
+  if(view.open)view.close(); if(now)$("video",now).pause();
+  page.querySelectorAll("video").forEach(v=>v.pause());
+  open=watching; page.hidden=tabs.hidden=watching; feed.hidden=arrows.hidden=!watching; stick.hidden=true; subWatch.disconnect();
+  if(watching){draw(id);return}
+  only=false;
+  page.innerHTML=kind==="girl"&&GIRLS[id]?profile(id):kind==="girls"?girlsPage():kind==="following"?followPage():homePage();
+  page.scrollTop=top;
+  const tab=kind==="girl"?"girls":["girls","following"].includes(kind)?kind:"";
+  for(const b of tabs.querySelectorAll("button"))b.dataset.nav===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)page.querySelectorAll("video").forEach(v=>roll.observe(v));
+  const sub=$(".acts",page); if(sub){stick.innerHTML=pay([id],`Subscribe to ${GIRLS[id].name}`);subWatch.observe(sub)}
+}
+const subWatch=new IntersectionObserver(es=>{for(const e of es)stick.hidden=e.isIntersecting||e.boundingClientRect.top>0||open},{root:page});
+const roll=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting&&!page.hidden){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}},{threshold:.35});
+
+/* ---------- pages ---------- */
+const foot=`<p class="foot">All characters are fictional adults made with AI. 18+ only.</p>`;
+function cover(id){const c=COVERS[id];return `<button class="cover" data-open="${c.clips[0]}" aria-label="Watch ${c.title}"><img class="still" src="covers/${id}.jpg" alt=""><video muted loop playsinline preload="none" data-src="covers/${id}.mp4"></video><img class="ttl" src="titles/${id}.png" alt=""></button>`}
+function under(id){const c=COVERS[id];return names(clip(c.clips[0]))+(c.clips.every(x=>seen.has(x))?" · Watched":c.clips.length>1?` · ${c.clips.length} parts`:"")}
+const faces=gs=>`<div class="faces">${gs.map(g=>`<button data-girl="${g}"><img src="faces/${g}.jpg" alt="">${GIRLS[g].name}</button>`).join("")}</div>`;
+function homePage(){const h=COVERS[HERO];return `<p class="brand">AI Model Agency</p>
+  <div class="hero"><div style="position:relative;max-width:440px">${cover(HERO)}<button class="go" data-open="${h.clips[0]}">Watch part 1</button></div><p class="pitch">“${clip(h.clips[0]).ask}”</p></div>
+  <h2>Meet the girls</h2>${faces(Object.keys(GIRLS))}`+
+  ROWS.map(w=>`<h2>${w.name}</h2><div class="rail ${w.ranked?"ranked":""}">${w.covers.map((id,i)=>`<div class="item">${w.ranked?`<span class="num" aria-hidden="true">${i+1}</span>`:""}${cover(id)}<p>${under(id)}</p></div>`).join("")}</div>`).join("")+foot}
+function girlsPage(){return `<h2>The girls</h2><p class="lead">Pick one. She'll take it from there.</p><div class="grid">${Object.entries(GIRLS).map(([g,x])=>`<button class="girl" data-girl="${g}"><img src="photos/${g}-s.jpg" alt=""><b>${x.name}</b>${x.line}</button>`).join("")}</div>`+foot}
+const stories=Object.keys(COVERS);
+const freeClips=list=>`<div class="rail">${[...list].sort((a,b)=>stories.indexOf(storyOf(a.id)[0])-stories.indexOf(storyOf(b.id)[0])).map(s=>`<button class="free" data-open="${s.id}" aria-label="Watch ${storyOf(s.id)[1].title}${s.part?", "+s.part:""}"><img src="${thumb(s)}" alt="" loading="lazy">${storyOf(s.id)[1].title}${s.part?" "+s.part.slice(5):""}</button>`).join("")}</div>`;
+function followBtn(g){const on=follows.has(g);return `<button class="pill" data-follow="${g}" aria-pressed="${on}">${on?"Following":"Follow"}</button>`}
+function followPage(){
+  if(!follows.size)return `<h2>Following</h2><div class="empty"><p>You're not following anyone yet. Follow a girl and her clips show up here.</p>${faces(Object.keys(GIRLS))}</div>`+foot;
+  return `<h2>Following</h2><div class="empty"><button class="go" data-only>Watch only their clips</button></div>`+[...follows].map(g=>`<div class="row"><button class="who" data-girl="${g}"><img src="faces/${g}.jpg" alt=""><span><b>${GIRLS[g].name}</b><small>See her profile</small></span></button>${followBtn(g)}</div>${freeClips(SHORTS.filter(s=>s.girls.includes(g)))}`).join("")+foot}
+function profile(g){
+  const x=GIRLS[g], clips=SHORTS.filter(s=>s.girls.includes(g)), hers=Object.entries(COVERS).filter(([,c])=>clip(c.clips[0]).girls.includes(g));
+  return `<div class="prof"><button class="back" aria-label="Back">‹</button><button class="shot" data-pic="0" aria-label="See ${x.name}'s photos"><img src="photos/${g}.jpg" alt="${x.name}, an AI-generated character"></button>
+  <div class="card"><h1>${x.name}</h1><small>${x.age} · AI-generated character</small><p class="line">${x.line}</p>
+  <div class="acts">${pay([g],"Subscribe")}${followBtn(g)}</div><small class="note">${link([g])?"Opens her Fanvue page. 18+.":"Her page for subscribers opens soon. 18+."}</small>
+  <h2>Watch free</h2>${freeClips(clips)}
+  <h2>Her stories</h2>${hers.map(([id,c])=>`<div class="story">${cover(id)}<h3>${c.title}</h3><p>${c.line}</p>${c.clips.map((k,i)=>`<button class="part" data-open="${k}"><span>${c.clips.length>1?"Part "+(i+1):"The first part"}</span><b>${seen.has(k)?"Watch again":"Watch free"}</b></button>`).join("")}${pay([g,...clip(c.clips[0]).girls],`<span>${c.next}</span><b>Unlock</b>`,"part lock")}</div>`).join("")}
+  ${x.photos.length>1?`<h2>Photos</h2><div class="pics">${x.photos.map((p,i)=>`<button data-pic="${i}" aria-label="Photo ${i+1}"><img src="photos/${p}-s.jpg" alt="" loading="lazy"></button>`).join("")}</div>`:""}
+  <h2>About ${x.name}</h2><dl class="facts">${x.about.map(([q,a])=>`<dt>${q}</dt><dd>${a}</dd>`).join("")}</dl>
+  <h2>More girls</h2>${faces(Object.keys(GIRLS).filter(o=>o!==g))}${foot}</div></div>`}
+function photos(g,i){view.innerHTML=`<div class="film" tabindex="0">${GIRLS[g].photos.map((p,n)=>`<img src="photos/${p}.jpg" alt="${GIRLS[g].name}, photo ${n+1}">`).join("")}</div><button class="x" aria-label="Close">×</button>`;view.showModal();$(".film",view).scrollLeft=i*innerWidth}
+view.addEventListener("click",e=>{if(e.target.closest(".x"))view.close()});
+
+function toggle(gs){const on=gs.every(g=>follows.has(g));for(const g of gs)on?follows.delete(g):follows.add(g);save("shorts-follow",[...follows]);paintFollow()}
+tabs.addEventListener("click",e=>{const b=e.target.closest("button");if(b)b.dataset.nav===route?page.scrollTo({top:0,behavior:"smooth"}):go(b.dataset.nav)});
+document.addEventListener("click",e=>{const b=e.target.closest(".soon");if(b){const t=$("b",b)||b;t.textContent=t===b?"Her page opens soon":"Soon"}});
+page.addEventListener("click",e=>{
+  const f=q=>e.target.closest(q), o=f("[data-open]"), g=f("[data-girl]"), p=f("[data-pic]"), w=f("[data-follow]");
+  if(f(".back"))back();
+  else if(o)go("watch/"+o.dataset.open);
+  else if(g)go("girl/"+g.dataset.girl);
+  else if(p)photos(route.split("/")[1],+p.dataset.pic);
+  else if(f("[data-only]")){only=true;go("watch")}
+  else if(w){toggle([w.dataset.follow]);if(route==="following"){const y=page.scrollTop;show(route,y)}else w.outerHTML=followBtn(w.dataset.follow)}
+});
+
+/* ---------- the swipe feed ---------- */
 function draw(startId){
   const list=SHORTS.filter(s=>!only||s.girls.some(g=>follows.has(g)));
-  feed.innerHTML=list.map(s=>`<article class="short" data-id="${s.id}" aria-label="${s.title}">
+  feed.innerHTML=list.map(s=>`<article class="short" data-id="${s.id}" aria-label="${storyOf(s.id)[1].title}">
     <div class="stage"><video muted playsinline preload="none" poster="clips/${s.id}.jpg" data-src="clips/${s.id}.mp4"></video>
-      <button class="back" aria-label="Back to covers">‹</button>${s.sound?`<button class="snd">Sound on</button>`:""}<div class="time"></div><div class="end" hidden></div></div>
-    <div class="bar"><button class="who" aria-label="See all clips with ${names(s)}">${s.girls.map(g=>`<img src="faces/${g}.jpg" alt="">`).join("")}<span><b>${names(s)}${s.part?" · "+s.part:""}</b><small>${ai(s)}</small></span></button>
-      <button class="pill follow"></button><button class="pill girls">Girls</button></div></article>`).join("");
+      <button class="back" aria-label="Back">‹</button>${s.sound?`<button class="snd">Sound on</button>`:""}<div class="time"></div><div class="end" hidden></div></div>
+    <div class="bar"><button class="who" aria-label="${names(s)}, see profile">${s.girls.map(g=>`<img src="faces/${g}.jpg" alt="">`).join("")}<span><b>${names(s)}${s.part?" · "+s.part:""}</b><small>${ai(s)}</small></span></button>
+      <button class="pill follow"></button></div></article>`).join("");
   now=null; paintFollow();
   for(const el of feed.children)watch.observe(el);
   const to=startId&&feed.querySelector(`[data-id="${startId}"]`); feed.scrollTop=to?to.offsetTop:0;
 }
-const seen=new Set(load("shorts-seen",[]));
-function cover(id,cls=""){const c=COVERS[id];return `<button class="cover ${cls}" data-open="${c.clip}" aria-label="Watch ${c.title}"><img class="still" src="covers/${id}.jpg" alt=""><video muted loop playsinline preload="none" data-src="covers/${id}.mp4"></video><img class="ttl" src="titles/${id}.png" alt=""></button>`}
-function names2(id){const c=COVERS[id],s=SHORTS.find(x=>x.id===c.clip);return names(s)+(seen.has(c.clip)?" · Watched":c.note?" · "+c.note:"")}
-const roll=new IntersectionObserver(es=>{for(const e of es){const v=e.target;if(e.isIntersecting&&!home.hidden){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}},{threshold:.35});
-function showHome(){
-  open=false; if(now)$("video",now).pause();
-  const top=home.scrollTop, x=[...home.querySelectorAll(".rail")].map(e=>e.scrollLeft);
-  home.innerHTML=`<header><b>AI Model Agency</b><button class="pill girls">Girls</button></header>
-   <div class="hero"><div style="position:relative;max-width:440px">${cover(HERO)}<button class="go" data-open="${COVERS[HERO].clip}">Watch part 1</button></div><p class="pitch">“${SHORTS.find(s=>s.id===COVERS[HERO].clip).ask}”</p></div>`+
-   ROWS.map(w=>`<h2>${w.name}</h2><div class="rail ${w.ranked?"ranked":""}">${w.covers.map((id,i)=>`<div class="item">${w.ranked?`<span class="num" aria-hidden="true">${i+1}</span>`:""}${cover(id)}<p>${names2(id)}</p></div>`).join("")}</div>`).join("")+
-   `<h2>Meet the girls</h2><div class="faces">${Object.keys(GIRLS).map(g=>`<button data-girl="${g}"><img src="faces/${g}.jpg" alt="">${GIRLS[g].name}</button>`).join("")}</div>
-   <p class="foot">All characters are fictional adults made with AI. 18+ only.</p>`;
-  home.hidden=false; home.scrollTop=top; home.querySelectorAll(".rail").forEach((e,i)=>e.scrollLeft=x[i]||0);
-  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)home.querySelectorAll("video").forEach(v=>roll.observe(v));
-}
-function openClip(id){home.hidden=true;home.querySelectorAll("video").forEach(v=>v.pause());open=true;draw(id)}
-home.addEventListener("click",e=>{const o=e.target.closest("[data-open]"),g=e.target.closest("[data-girl]");if(o){only=false;openClip(o.dataset.open)}else if(g)sheet(g.dataset.girl);else if(e.target.closest(".girls"))sheet()});
-const S=el=>SHORTS.find(s=>s.id===el.dataset.id);
 function paintFollow(){for(const el of feed.children){const b=$(".follow",el),on=following(S(el));b.textContent=on?"Following":"Follow";b.setAttribute("aria-pressed",on)}}
 function arm(el){const v=el&&$("video",el);if(v&&!v.src){v.src=v.dataset.src;v.preload="auto"}return v}
 function play(el){
-  if(now&&now!==el){const o=$("video",now);o.pause()}
-  const fresh=now!==el; now=el; if(!open)return;
+  if(!open)return; if(now&&now!==el)$("video",now).pause();
+  const fresh=now!==el; now=el;
   const v=arm(el); arm(el.nextElementSibling);
   if(fresh){v.currentTime=0;$(".end",el).hidden=true}
-  v.muted=muted; paintSound(); v.play().catch(()=>{v.muted=muted=true;paintSound();v.play().catch(()=>{})});
+  v.muted=muted; paintSound(); v.play().catch(()=>{if(!open||now!==el)return;v.muted=muted=true;paintSound();v.play().catch(()=>{})});
 }
 function paintSound(){for(const b of feed.querySelectorAll(".snd"))b.textContent=muted?"Sound on":"Mute"}
 const watch=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)play(e.target)},{root:feed,threshold:.6});
-
+const next=s=>pay(s.girls,"See what happens next");
 function ask(el){
   const s=S(el), box=$(".end",el); if(!box.hidden)return;
-  
-  box.innerHTML=`<h2>${s.ask}</h2>`+(s.picks?`<div class="two">${s.picks.map((p,i)=>`<button data-pick="${i}">${p[0]}</button>`).join("")}</div>`:goHtml(s))+`<button class="again">Watch again</button>`;
+  box.innerHTML=`<h2>${s.ask}</h2>`+(s.picks?`<div class="two">${s.picks.map((p,i)=>`<button data-pick="${i}">${p[0]}</button>`).join("")}</div>`:next(s))+`<button class="again">Watch again</button>`;
   box.hidden=false; seen.add(s.id); save("shorts-seen",[...seen]);
 }
-const goHtml=s=>{const u=link(s);return u?`<a class="go" href="${u}" target="_blank" rel="noopener">See what happens next</a>`:`<button class="go nolink">See what happens next</button>`};
 function reply(el,i){
   const s=S(el),[word,text]=s.picks[i];
-  $(".end",el).innerHTML=`<p class="me">${word}</p><p class="said">${text}</p>${goHtml(s)}<small style="text-align:center">${names(s)}: ${ai(s)}. 18+ page.</small><button class="again">Watch again</button>`;
-}
-function toggle(gs){const on=gs.every(g=>follows.has(g));for(const g of gs)on?follows.delete(g):follows.add(g);save("shorts-follow",[...follows]);paintFollow()}
-function sheet(first){
-  const order=Object.keys(GIRLS).sort((a,b)=>(b===first)-(a===first)||follows.has(b)-follows.has(a));
-  girlsBox.innerHTML=`<h2 id="gt">Pick your girl</h2><button class="x" aria-label="Close">×</button>
-   <label class="only"><input type="checkbox" id="only" ${only?"checked":""} ${follows.size||only?"":"disabled"}> Only show girls I follow</label>`+
-   order.map(g=>`<div class="row"><img src="faces/${g}.jpg" alt=""><div><b>${GIRLS[g].name}</b><small>${GIRLS[g].bio}</small></div><button class="pill" data-follow="${g}" aria-pressed="${follows.has(g)}">${follows.has(g)?"Following":"Follow"}</button></div>
-   <div class="clips">${SHORTS.filter(s=>s.girls.includes(g)).map(s=>`<button data-go="${s.id}" aria-label="${s.title}${s.part?", "+s.part:""}"><img src="clips/${s.part?"thumb-"+s.id:s.id}.jpg" alt="" loading="lazy"></button>`).join("")}</div>`).join("");
-  if(!girlsBox.open)girlsBox.showModal(); if(now)$("video",now).pause();
+  $(".end",el).innerHTML=`<p class="me">${word}</p><p class="said">${text}</p>${next(s)}<small style="text-align:center">${names(s)}: ${ai(s)}. 18+ page.</small><button class="again">Watch again</button>`;
 }
 feed.addEventListener("click",e=>{
   const el=e.target.closest(".short"), t=e.target; if(!el)return; const v=$("video",el);
-  if(t.closest(".back"))showHome();
-  else if(t.closest(".snd")){muted=!muted;v.muted=muted;paintSound();if(!muted&&v.ended===false)v.play().catch(()=>{})}
+  if(t.closest(".back"))back();
+  else if(t.closest(".snd")){muted=!muted;v.muted=muted;paintSound();if(!muted&&!v.ended)v.play().catch(()=>{})}
   else if(t.closest(".follow"))toggle(S(el).girls);
-  else if(t.closest(".who"))sheet(S(el).girls[0]);
-  else if(t.closest(".girls"))sheet();
+  else if(t.closest(".who")){const f=[...t.closest(".who").querySelectorAll("img")].indexOf(t);go("girl/"+S(el).girls[Math.max(f,0)])}
   else if(t.dataset.pick)reply(el,+t.dataset.pick);
   else if(t.closest(".again")){$(".end",el).hidden=true;v.currentTime=0;v.play().catch(()=>{})}
-  else if(t.closest(".nolink"))t.textContent="Her page link isn't added yet";
   else if(t===v)v.paused?v.play().catch(()=>{}):v.pause();
 });
 feed.addEventListener("ended",e=>ask(e.target.closest(".short")),true);
 feed.addEventListener("error",e=>{if(e.target.tagName==="VIDEO"&&e.target.closest(".short")===now)ask(now)},true);
 feed.addEventListener("timeupdate",e=>{const v=e.target;v.parentNode.querySelector(".time").style.width=(v.currentTime/v.duration*100||0)+"%"},true);
-girlsBox.addEventListener("click",e=>{
-  const t=e.target, f=t.dataset.follow, go=t.closest("[data-go]");
-  if(t===girlsBox||t.closest(".x"))girlsBox.close();
-  else if(f){toggle([f]);if(only&&!follows.size)only=false;const y=girlsBox.scrollTop;t.textContent=follows.has(f)?"Following":"Follow";t.setAttribute("aria-pressed",follows.has(f));$("#only").disabled=!follows.size;if(!follows.size)$("#only").checked=false;girlsBox.scrollTop=y}
-  else if(go){only=false;girlsBox.close();openClip(go.dataset.go)}
-});
-girlsBox.addEventListener("change",e=>{if(e.target.id==="only"){only=e.target.checked;girlsBox.close();openClip()}});
-girlsBox.addEventListener("close",()=>{if(open&&now&&$(".end",now).hidden)$("video",now).play().catch(()=>{})});
 const step=d=>{const t=d>0?now?.nextElementSibling:now?.previousElementSibling;t?.scrollIntoView({behavior:"smooth"})};
 $("#next").onclick=()=>step(1); $("#prev").onclick=()=>step(-1);
-addEventListener("keydown",e=>{if(girlsBox.open||!open)return;if(e.key==="ArrowDown"){e.preventDefault();step(1)}if(e.key==="ArrowUp"){e.preventDefault();step(-1)}});
+addEventListener("keydown",e=>{if(!open)return;if(e.key==="ArrowDown"){e.preventDefault();step(1)}if(e.key==="ArrowUp"){e.preventDefault();step(-1)}});
 document.addEventListener("visibilitychange",()=>{const v=now&&$("video",now);if(v&&open)document.hidden?v.pause():$(".end",now).hidden&&v.play().catch(()=>{})});
-const start=()=>{gate.hidden=true;showHome()};
+const start=()=>{gate.hidden=true;let r="";try{r=history.state?.r??location.hash.slice(1);depth=history.state?.n||0}catch{}show(r)};
 $("#enter").onclick=()=>{save("shorts-18",true);start()};
 if(load("shorts-18",false))start();
 }
