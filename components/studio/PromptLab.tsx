@@ -16,6 +16,7 @@ export function PromptLab({
   gpu,
   onSelect,
   onOpenPipeline,
+  startOnStories = false,
   onSaveGpu,
   onSaveStory,
   onDeleteStory,
@@ -31,6 +32,8 @@ export function PromptLab({
   gpu: GpuSettings;
   onSelect: (id: string) => void;
   onOpenPipeline?: () => void;
+  /** Start on her stories instead of the prompts. */
+  startOnStories?: boolean;
   onSaveGpu: (gpu: GpuSettings) => Promise<void>;
   onSaveStory: (story: Partial<StoryArc> & { id?: string }) => Promise<void>;
   onDeleteStory: (id: string) => Promise<void>;
@@ -41,7 +44,7 @@ export function PromptLab({
   const model = models.find((item) => item.id === selectedId) ?? models[0];
   const [view, setView] = useState<"presets" | "formats" | "covers">("presets");
   const [gpuDraft, setGpuDraft] = useState(gpu);
-  const [showCampaigns, setShowCampaigns] = useState(false);
+  const [showCampaigns, setShowCampaigns] = useState(startOnStories);
 
   if (!model) return <p className="text-sm text-muted">Select a model to generate prompts.</p>;
 

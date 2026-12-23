@@ -80,8 +80,27 @@ export interface Model {
   pipeline?: PipelineState;
   /** Master portraits being made in Higgsfield, or the options it made, to pick from. */
   portraitJob?: PortraitJob;
+  /** Character sheet: front, back and face in one picture. */
+  sheetUrl?: string;
+  /** Her one-tap content set (lib/contentPack.ts). The stories themselves are saved as stories. */
+  pack?: ContentPack;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PackShot {
+  group: string;
+  title: string;
+  prompt: string;
+}
+
+export interface ContentPack {
+  tagline: string;
+  about: string;
+  posts: { title: string; copy: string }[];
+  shots: PackShot[];
+  storyIds: string[];
+  createdAt: string;
 }
 
 export interface PipelineState {

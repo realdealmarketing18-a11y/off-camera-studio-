@@ -1,6 +1,6 @@
 // Everything a fan sees in the fan app. Edit here; index.html does the rest.
 // LINKS: paste the full https:// address of each girl's page. "all" is used when hers is empty.
-const LINKS = { all: "", saylor: "", marnie: "", leona: "", aiko: "" };
+const LINKS = { all: "", saylor: "", marnie: "", leona: "", aiko: "", tessa: "" };
 
 const GIRLS = {
   saylor: { name: "Saylor", age: 28, line: "Turns the lights off, then asks if you're scared of the dark.",
@@ -23,6 +23,11 @@ const GIRLS = {
             ["What she's like", "Slow smile, sharp tongue. She doesn't flirt, until tonight."],
             ["Her rule", "The door locks in ten minutes. Pick a side."]],
     photos: ["aiko"] },
+  tessa: { name: "Tessa", age: 27, line: "She blushes first. Then she says what you were thinking.",
+    about: [["Where to find her", "Her vintage dress shop in New Orleans, after closing."],
+            ["What she's like", "Quiet for ten minutes. Then you forget who's supposed to be the shy one."],
+            ["Her rule", "If you pick the dress, you have to see it on."]],
+    photos: ["tessa", "tessa-close"] },
 };
 
 // ask: her line. picks: [word on the button, her reply]. No picks = straight to the gold button.

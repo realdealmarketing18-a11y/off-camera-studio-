@@ -54,14 +54,14 @@ const freeClips=list=>`<div class="rail">${[...list].sort((a,b)=>stories.indexOf
 function followBtn(g){const on=follows.has(g);return `<button class="pill" data-follow="${g}" aria-pressed="${on}">${on?"Following":"Follow"}</button>`}
 function followPage(){
   if(!follows.size)return `<h2>Following</h2><div class="empty"><p>You're not following anyone yet. Follow a girl and her clips show up here.</p>${faces(Object.keys(GIRLS))}</div>`+foot;
-  return `<h2>Following</h2><div class="empty"><button class="go" data-only>Watch only their clips</button></div>`+[...follows].map(g=>`<div class="row"><button class="who" data-girl="${g}"><img src="fan/faces/${g}.jpg" alt=""><span><b>${GIRLS[g].name}</b><small>See her profile</small></span></button>${followBtn(g)}</div>${freeClips(SHORTS.filter(s=>s.girls.includes(g)))}`).join("")+foot}
+  return `<h2>Following</h2>${SHORTS.some(s=>s.girls.some(g=>follows.has(g)))?`<div class="empty"><button class="go" data-only>Watch only their clips</button></div>`:""}`+[...follows].map(g=>`<div class="row"><button class="who" data-girl="${g}"><img src="fan/faces/${g}.jpg" alt=""><span><b>${GIRLS[g].name}</b><small>See her profile</small></span></button>${followBtn(g)}</div>${freeClips(SHORTS.filter(s=>s.girls.includes(g)))}`).join("")+foot}
 function profile(g){
   const x=GIRLS[g], clips=SHORTS.filter(s=>s.girls.includes(g)), hers=Object.entries(COVERS).filter(([,c])=>clip(c.clips[0]).girls.includes(g));
   return `<div class="prof"><button class="back" aria-label="Back">‹</button><button class="shot" data-pic="0" aria-label="See ${x.name}'s photos"><img src="fan/photos/${g}.jpg" alt="${x.name}, an AI-generated character"></button>
   <div class="card"><h1>${x.name}</h1><small>${x.age} · AI-generated character</small><p class="line">${x.line}</p>
   <div class="acts"><button class="go dark" data-chat="${g}">Chat with ${x.name}</button>${pay([g],"Subscribe")}${followBtn(g)}</div><small class="note">${link([g])?"Opens her Fanvue page. 18+.":"Her page for subscribers opens soon. 18+."}</small>
-  <h2>Watch free</h2>${freeClips(clips)}
-  <h2>Her stories</h2>${hers.map(([id,c])=>`<div class="story">${cover(id)}<h3>${c.title}</h3><p>${c.line}</p>${c.clips.map((k,i)=>`<button class="part" data-open="${k}"><span>${c.clips.length>1?"Part "+(i+1):"The first part"}</span><b>${seen.has(k)?"Watch again":"Watch free"}</b></button>`).join("")}${pay([g,...clip(c.clips[0]).girls],`<span>${c.next}</span><b>Unlock</b>`,"part lock")}</div>`).join("")}
+  ${hers.length?`<h2>Watch free</h2>${freeClips(clips)}
+  <h2>Her stories</h2>`:`<h2>Her stories</h2><p class="lead">Her first one is on the way. Until then, talk to her.</p>`}${hers.map(([id,c])=>`<div class="story">${cover(id)}<h3>${c.title}</h3><p>${c.line}</p>${c.clips.map((k,i)=>`<button class="part" data-open="${k}"><span>${c.clips.length>1?"Part "+(i+1):"The first part"}</span><b>${seen.has(k)?"Watch again":"Watch free"}</b></button>`).join("")}${pay([g,...clip(c.clips[0]).girls],`<span>${c.next}</span><b>Unlock</b>`,"part lock")}</div>`).join("")}
   ${x.photos.length>1?`<h2>Photos</h2><div class="pics">${x.photos.map((p,i)=>`<button data-pic="${i}" aria-label="Photo ${i+1}"><img src="fan/photos/${p}-s.jpg" alt="" loading="lazy"></button>`).join("")}</div>`:""}
   <h2>About ${x.name}</h2><dl class="facts">${x.about.map(([q,a])=>`<dt>${q}</dt><dd>${a}</dd>`).join("")}</dl>
   <h2>More girls</h2>${faces(Object.keys(GIRLS).filter(o=>o!==g))}${foot}</div></div>`}
@@ -222,7 +222,7 @@ LINES SHE NEVER CROSSES
 
 THINGS SHE CAN ADD, each on its own line at the very end, only when it fits the moment
 [[photo:NAME]] sends one of her photos. NAMES: ${Object.entries(c.photos).map(([k,v])=>`${k} (${v})`).join("; ")}
-[[clip:ID]] sends one of her free clips. IDS: ${films.map(s=>`${s.id} (${storyOf(s.id)[1].title})`).join("; ")}
+[[clip:ID]] sends one of her free clips. IDS: ${films.map(s=>`${s.id} (${storyOf(s.id)[1].title})`).join("; ")||"none yet, so never use this tag"}
 [[page]] shows the button to her page for subscribers. Use it when they ask for more than she shows here, or ask how to see more. Rarely otherwise.
 [[remember:FACT]] saves one short, harmless fact they told you, such as their name, job or a running joke. Never health, money, address, or anything private.
 Always finish with [[ideas:A|B|C]], three short things they might say next, in their voice, under 6 words each and different in mood.

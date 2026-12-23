@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { buildCharacterCard } from "@/lib/prompts";
 import { getStoryTemplate, hasStoryFromTemplate } from "@/lib/storyTemplates";
 import type { Campaign, GpuSettings, Model, StoryArc } from "@/lib/types";
+import { ContentPack } from "./ContentPack";
 import { GenerateTab } from "./GenerateTab";
 import { LiveProfile } from "./LiveProfile";
 import { BrandLockup } from "./Logo";
@@ -43,6 +44,11 @@ const leave = () => window.dispatchEvent(new Event("fan"));
 export function StudioApp() {
   const [tab, setTab] = useState<TabId>("studio");
   const [step, setStep] = useState(1);
+  const [storiesFirst, setStoriesFirst] = useState(false);
+  useEffect(() => {
+    if (tab !== "prompts") setStoriesFirst(false);
+    window.scrollTo(0, 0);
+  }, [tab]);
   const [models, setModels] = useState<Model[]>([]);
   const [stories, setStories] = useState<StoryArc[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -155,6 +161,7 @@ export function StudioApp() {
       onSelect={setSelectedModelId}
       toast={showToast}
       onOpenPipeline={() => setTab("pipeline")}
+      startOnStories={storiesFirst}
       onSaveGpu={async (next) => {
         const response = await fetch("/api/gpu", {
           method: "PATCH",
@@ -329,6 +336,19 @@ export function StudioApp() {
                 <p role="alert" className="mx-auto max-w-md py-16 text-center text-sm text-danger">
                   {loadError}
                 </p>
+              ) : null}
+              {ready && tab === "studio" && selected ? (
+                <ContentPack
+                  key={selected.id}
+                  model={selected}
+                  stories={stories}
+                  onRefresh={refresh}
+                  onOpenStories={() => {
+                    setStoriesFirst(true);
+                    setTab("prompts");
+                  }}
+                  toast={showToast}
+                />
               ) : null}
               {ready && tab === "studio" ? (
                 <ModelStudio
