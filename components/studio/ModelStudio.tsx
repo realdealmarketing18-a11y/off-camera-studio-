@@ -47,9 +47,11 @@ const LOOK_FILES: Record<string, string> = {
 const FACE_FILES: Record<string, string> = { "Clean-Shaven": "shaven", "Light Stubble": "light", "Heavy Stubble": "heavy", "Short Beard": "short", "Full Beard": "full", Goatee: "goatee", Mustache: "mustache" };
 /** The men's photos are still being made. Until then his choices show a colour or plain text, never an empty picture. */
 const MALE_PHOTOS_READY = false;
+const BODY_PHOTOS_READY = false;
 const lookPhoto = (kind: "style" | "color" | "eyes" | "face" | "body", male: boolean, item: string) => {
   const file = (kind === "face" ? FACE_FILES : LOOK_FILES)[item];
   if (male && !MALE_PHOTOS_READY) return null;
+  if (kind === "body" && !BODY_PHOTOS_READY) return null;
   return file ? `looks/${male ? "m" : "w"}-${kind}-${file}.jpg` : null;
 };
 
