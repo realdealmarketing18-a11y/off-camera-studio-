@@ -150,7 +150,7 @@ const SHORT_LABELS: Record<string, string> = {
 };
 
 /** A look shown on a model: the photo fills the card with its name on top. "Custom" is a full-width bar. */
-function LookCard({ photo, label, active, onClick, wide, tall, hex, className = "" }: { photo: string | null; label: string; active: boolean; onClick: () => void; wide?: boolean; tall?: boolean; hex?: string; className?: string }) {
+function LookCard({ photo, label, active, onClick, wide, tall, hex, below, className = "" }: { photo: string | null; below?: boolean; label: string; active: boolean; onClick: () => void; wide?: boolean; tall?: boolean; hex?: string; className?: string }) {
   const ring = active ? "border-ink ring-2 ring-ink" : "border-line";
   if (label === "Custom") {
     return (
@@ -164,6 +164,17 @@ function LookCard({ photo, label, active, onClick, wide, tall, hex, className = 
     return (
       <button type="button" aria-pressed={active} onClick={onClick} className={`flex min-h-14 items-center justify-center rounded-2xl border-2 px-2 text-center text-sm font-semibold ${active ? "border-ink bg-ink text-page" : "border-line bg-page"} ${className}`}>
         {label}
+      </button>
+    );
+  }
+  // Size photos keep the label underneath, so it never covers the part being shown.
+  if (below && photo) {
+    return (
+      <button type="button" aria-pressed={active} onClick={onClick} className={`relative block w-full overflow-hidden rounded-2xl border-2 bg-white ${ring} ${className}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo} alt="" loading="lazy" className="aspect-[10/13] w-full object-cover" />
+        <span className="block py-1.5 text-center text-[13px] font-semibold leading-4">{SHORT_LABELS[label] ?? label}</span>
+        {active ? <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-ink text-page"><Check size={14} /></span> : null}
       </button>
     );
   }
@@ -607,13 +618,13 @@ export function ModelStudio({
             <>
               <SwipeRow title="Breast size" name="bust" custom={draft.bustSize === "Custom"} onCustom={() => patch({ bustSize: "Custom" })}>
                 {BUST_SIZES.filter((item) => item !== "Custom").map((item) => (
-                  <LookCard key={item} tall photo={lookPhoto("bust", male, item)} label={item === "Natural Medium" ? "Medium" : item === "Full" ? "Large" : item === "Very Full" ? "XL" : item} active={draft.bustSize === item} onClick={() => patch({ bustSize: item })} />
+                  <LookCard key={item} tall below photo={lookPhoto("bust", male, item)} label={item === "Natural Medium" ? "Medium" : item === "Full" ? "Large" : item === "Very Full" ? "XL" : item} active={draft.bustSize === item} onClick={() => patch({ bustSize: item })} />
                 ))}
               </SwipeRow>
               {draft.bustSize === "Custom" ? <TextInput placeholder="Describe her breast size" value={draft.customBustSize} onChange={(e) => patch({ customBustSize: e.target.value })} /> : null}
               <SwipeRow title="Butt size" name="hips" custom={draft.hipBuild === "Custom"} onCustom={() => patch({ hipBuild: "Custom" })}>
                 {HIP_BUILDS.filter((item) => item !== "Custom").map((item) => (
-                  <LookCard key={item} tall photo={lookPhoto("hips", male, item)} label={item === "Slim" ? "Skinny" : item === "Curvy" ? "Medium" : item === "Bold Hourglass" ? "Large" : item} active={draft.hipBuild === item} onClick={() => patch({ hipBuild: item })} />
+                  <LookCard key={item} tall below photo={lookPhoto("hips", male, item)} label={item === "Slim" ? "Skinny" : item === "Curvy" ? "Medium" : item === "Bold Hourglass" ? "Large" : item} active={draft.hipBuild === item} onClick={() => patch({ hipBuild: item })} />
                 ))}
               </SwipeRow>
               {draft.hipBuild === "Custom" ? <TextInput placeholder="Describe her butt size" value={draft.customHipBuild} onChange={(e) => patch({ customHipBuild: e.target.value })} /> : null}
