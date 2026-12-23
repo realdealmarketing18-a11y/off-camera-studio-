@@ -1,7 +1,7 @@
 import { adultAgePhrase, adultAgeShort } from "./age";
 import { NICHES, fitVoice, resolveVal, SCENES, type ScenePreset } from "./catalog";
 import { fitNiche } from "./maleNiches";
-import { describeModel } from "./modelLook";
+import { bodyOf, describeModel, measurements } from "./modelLook";
 import type { AspectRatio, Model } from "./types";
 
 export function getScene(id: string): ScenePreset {
@@ -59,7 +59,7 @@ export function buildEditorialProse(
         ]
       : []),
     "Subject:",
-    `Clearly adult ${ageShort} fictional ${genderNoun} (${model.name} — ${agePhrase} — anchored to ${model.masterRefPath || model.portraitUrl || "master reference"}), ${look.ethnicity}, with ${look.figure}, captured in a dynamic, high-impact pose.`,
+    `Clearly adult ${ageShort} fictional ${genderNoun} (${model.name} — ${agePhrase} — anchored to ${model.masterRefPath || model.portraitUrl || "master reference"}), ${look.ethnicity}, with ${bodyOf(model)}, captured in a dynamic, high-impact pose.`,
     "",
     "Person · Expression:",
     `${look.eyes[0].toUpperCase()}${look.eyes.slice(1)} holding an intense, confident gaze directly toward the camera; ${look.expression}, ${look.presence}; ${model.customFaceDetails.trim() || "full glossy lips"}. ${look.hair[0].toUpperCase()}${look.hair.slice(1)}, fine strand details catching warm light. ${look.skin[0].toUpperCase()}${look.skin.slice(1)} with visible pores, sub-surface scattering, and ${model.customPhysicalDetails.trim() || "dewy-hydrated glow"}.`,
@@ -68,7 +68,7 @@ export function buildEditorialProse(
     `Wearing ${scene.wardrobe} (${scene.topType} in ${scene.topColor}; ${scene.bottomType} in ${scene.bottomColor}), form-fitting and sculpted to highlight the silhouette, accented by ${scene.jewelry}. Pose: ${scene.pose}. Arms: ${scene.arms}.`,
     "",
     "Avoid:",
-    "text, logos, watermarks, slim or flat build, boxy t-shirts, stiff stock poses, teen or youthful features, school or uniform framing, bad hands, deformed limbs, plastic airbrushed skin, flat overcast lighting.",
+    "text, logos, watermarks, a different body shape than described, boxy t-shirts, stiff stock poses, teen or youthful features, school or uniform framing, bad hands, deformed limbs, plastic airbrushed skin, flat overcast lighting.",
   ].join("\n");
 }
 
@@ -143,11 +143,11 @@ export function buildStructuredJson(
       gender: model.gender,
       age: agePhrase,
       ethnicity,
-      appearance: `Noticeably ${body.toLowerCase()} physique with symmetrical adult features`,
+      appearance: bodyOf(model),
       body: {
         type: body,
         bust,
-        waist: "Narrow and defined",
+        measurements: measurements(model),
         hips_glutes: hips,
         skin: `${skin} tone, ${model.customPhysicalDetails.trim() || "dewy-hydrated texture, visible pores, sub-surface scattering"}`,
       },
@@ -187,7 +187,7 @@ export function buildStructuredJson(
       jewelry: [scene.jewelry],
     },
     negatives:
-      "cartoon, low resolution, blurry clutter, text, logos, watermarks, slim or skinny flat build, boxy t-shirts, stiff standing pose, teen or youthful features, school uniform, extra fingers, deformed limbs, plastic airbrushed skin, flat overcast lighting",
+      "cartoon, low resolution, blurry clutter, text, logos, watermarks, a different body shape than described, boxy t-shirts, stiff standing pose, teen or youthful features, school uniform, extra fingers, deformed limbs, plastic airbrushed skin, flat overcast lighting",
   };
 
   return JSON.stringify(payload, null, 2);
@@ -212,7 +212,7 @@ export function buildCharacterCard(model: Model): string {
     `- Eyes: ${resolveVal(model.eyeColor, model.customEyeColor)}`,
     model.gender === "Male"
       ? `- Body: ${resolveVal(model.bodyType, model.customBodyType)}`
-      : `- Body: ${resolveVal(model.bodyType, model.customBodyType)} · ${resolveVal(model.bustSize, model.customBustSize)} · ${resolveVal(model.hipBuild, model.customHipBuild)}`,
+      : `- Body: ${resolveVal(model.bodyType, model.customBodyType)} · ${resolveVal(model.bustSize, model.customBustSize)} · ${resolveVal(model.hipBuild, model.customHipBuild)} · ${measurements(model)}`,
     `- Voice: ${resolveVal(fitVoice(model.voice, model.gender === "Male"), model.customVoice)}`,
     `- Personality: ${resolveVal(model.personality, model.customPersonality)}`,
     `- Occupation: ${resolveVal(model.occupation, model.customOccupation)}`,

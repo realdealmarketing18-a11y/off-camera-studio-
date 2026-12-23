@@ -130,6 +130,23 @@ export async function downloadFile(filename: string, content: string, type: stri
   URL.revokeObjectURL(url);
 }
 
+/** Saves a picture to the phone, so it can be attached in another app. False when the save was refused. */
+export async function savePicture(src: string, name: string): Promise<boolean> {
+  const blob = await (await fetch(src)).blob();
+  const filename = `${name}.${blob.type.includes("png") ? "png" : "jpg"}`;
+  if (typeof window !== "undefined" && window.claude?.use) {
+    const dl = (await window.claude.use("downloads").catch(() => null)) as { save(f: { filename: string; data: Blob }): Promise<unknown> } | null;
+    if (!dl) return false;
+    return dl.save({ filename, data: blob }).then(() => true, () => false);
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  return true;
+}
+
 export function LookLockToggle({
   on,
   onToggle,

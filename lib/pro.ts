@@ -8,6 +8,7 @@
 import { MAX_AGE, MIN_AGE, adultAgePhrase, clampAge } from "./age";
 import { NICHES, facialHairText, fitHair, fitVoice, resolveVal } from "./catalog";
 import { MALE_NICHE, fitNiche } from "./maleNiches";
+import { bodyOf, describeModel, hairOf, measurements } from "./modelLook";
 import type { Model } from "./types";
 
 export const PRO_MIN_AGE = MIN_AGE;
@@ -369,22 +370,23 @@ export function traits(m: Model) {
   const fittedVoice = fitVoice(m.voice, male);
   const voiceName = resolveVal(fittedVoice, m.customVoice);
   const voice = VOICE_PRESETS[fittedVoice] ?? VOICE_PRESETS.Custom;
-  const body = resolveVal(m.bodyType, m.customBodyType);
   return {
     name: m.name,
     first: m.name.split(" ")[0],
     male,
     age: adultAgePhrase(m.age, male ? "Male" : "Female").toLowerCase(),
     ethnicity: resolveVal(m.ethnicity, m.customEthnicity),
-    skin: resolveVal(m.skinTone, m.customSkinTone),
+    skin: describeModel(m).skin,
     hairStyle: resolveVal(fitHair(m.hairStyle, male), m.customHairStyle),
     hairColor: resolveVal(m.hairColor, m.customHairColor),
     eyes: resolveVal(m.eyeColor, m.customEyeColor),
-    body: male ? `${body.toLowerCase()} masculine build` : `${body.toLowerCase()} build with a curvy hourglass silhouette`,
+    body: bodyOf(m),
+    measurements: measurements(m),
+    hair: hairOf(m),
     bust: resolveVal(m.bustSize, m.customBustSize),
     hips: resolveVal(m.hipBuild, m.customHipBuild),
-    face: [facialHairText(m), m.customFaceDetails.trim()].filter(Boolean).join(", "),
-    details: m.customPhysicalDetails.trim(),
+    face: describeModel(m).face,
+    details: describeModel(m).details,
     personality: resolveVal(m.personality, m.customPersonality),
     voiceName,
     timbre: voice.timbre,
@@ -399,24 +401,13 @@ export function traits(m: Model) {
   };
 }
 
-function hairText(t: { hairColor: string; hairStyle: string }) {
-  const c = t.hairColor.trim().replace(/\s+hair$/i, "");
-  const st = t.hairStyle.trim().replace(/\s+hair$/i, "");
-  const h = (x: string) => (/\bhair\b/i.test(x) ? x : `${x} hair`);
-  // A typed, described style ("thick, tousled, swept back"): colour first, then the description.
-  if (st.includes(",")) return `${h(c)}, ${st.replace(/\s+hair\b/i, "")}`;
-  if (!st || c.toLowerCase().includes(st.toLowerCase())) return h(c);
-  if (st.toLowerCase().includes(c.toLowerCase())) return h(st);
-  return h(`${c} ${st.toLowerCase()}`);
-}
-
 /** One line of who the model is: age, ethnicity, skin, hair, eyes, build, face, details. */
 export function lookOf(m: Model) {
   return look(traits(m));
 }
 
 function look(t: ReturnType<typeof traits>) {
-  return `${t.name}, a fictional ${t.age} (${t.ethnicity}), ${t.skin} skin, ${hairText(t)}, ${t.eyes.replace(/\s+eyes$/i, "")} eyes, ${t.body}${t.face ? `, ${t.face}` : ""}${t.details ? `, ${t.details}` : ""}`;
+  return `${t.name}, a fictional ${t.age} (${t.ethnicity}), ${t.skin}, ${t.hair}, ${t.eyes.replace(/\s+eyes$/i, "")} eyes. Body, match exactly: ${t.body}${t.face ? `, ${t.face}` : ""}${t.details ? `, ${t.details}` : ""}`;
 }
 
 export const SAFE_NEG = "no nudity, nothing explicit, no teen or youthful features, no school or uniform framing, no text, no logos, no watermarks";
@@ -497,13 +488,13 @@ function prosePrompt_(m: Model, aspect = "3:4") {
     `${look(t)}. Keep identity locked to her character sheet.`,
     "",
     "Person · Expression:",
-    `${t.personality}, confident gaze straight into the lens, ${t.eyes} eyes catching the light, ${t.hairColor} hair with fine strand detail.`,
+    `${t.personality}, confident gaze straight into the lens, ${t.eyes.replace(/\s+eyes$/i, "")} eyes catching the light, fine hair strand detail.`,
     "",
     "Clothing · Pose:",
     `Wearing ${t.outfit}. Pose: ${st.pose}, while ${t.action}.`,
     "",
     "Avoid:",
-    `${st.avoid}, slim or flat build, bad hands, ${st.id === "AI Look" ? "" : "plastic airbrushed skin, "}${SAFE_NEG}.`,
+    `${st.avoid}, a different body shape than described, bad hands, ${st.id === "AI Look" ? "" : "plastic airbrushed skin, "}${SAFE_NEG}.`,
   ].join("\n");
 }
 
@@ -521,9 +512,10 @@ function jsonPrompt_(m: Model, aspect = "3:4") {
         age: t.age,
         ethnicity: t.ethnicity,
         skin_tone: t.skin,
-        hair: { color: t.hairColor, style: t.hairStyle },
+        hair: t.hair,
         eyes: t.eyes,
         body: t.body,
+        measurements: t.measurements,
         ...(t.male ? {} : { bust: t.bust, hips: t.hips }),
         face: t.face || (t.male ? "strong jawline, defined brows, easy confident smile" : "full lips, defined brows, confident soft smile"),
         identity_lock: "Match her 3-panel character sheet exactly.",

@@ -24,7 +24,7 @@ import {
   type Setup,
 } from "@/lib/studioPresets";
 import type { Model } from "@/lib/types";
-import { Chip, GhostButton, TextArea, TextInput, copyText } from "./ui";
+import { Chip, GhostButton, TextArea, TextInput, copyText, savePicture } from "./ui";
 
 type Slot = "action" | "scene";
 const SLOTS: { id: Slot; label: string; items: PickItem[] }[] = [
@@ -305,6 +305,31 @@ export function GenerateTab({
           </div>
         ) : null}
 
+        {setup.medium === "photo" && model.portraitUrl ? (
+          <div className="space-y-3 rounded-xl border border-line p-3" data-attach>
+            <p className="text-sm font-semibold text-ink">Attach {model.sheetUrl ? "these with" : "this with"} the prompt, or the picture won&apos;t be {first}</p>
+            <div className="flex gap-3">
+              {[["photo", model.portraitUrl], ["body sheet", model.sheetUrl]].map(([label, src]) =>
+                src ? (
+                  <button
+                    key={label}
+                    type="button"
+                    className="w-[92px] text-center text-xs font-semibold text-ink"
+                    onClick={async () => {
+                      const saved = await savePicture(src, `${first}-${label}`.toLowerCase().replace(" ", "-")).catch(() => false);
+                      toast(saved ? `${first}'s ${label} saved` : "Press and hold the picture to save it");
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`${first}'s ${label}`} className="aspect-[3/4] w-full rounded-lg border border-line object-cover object-top" />
+                    <span className="mt-1 block py-1 underline">Save {label}</span>
+                  </button>
+                ) : null,
+              )}
+            </div>
+          </div>
+        ) : null}
+
         <button
           type="button"
           disabled={issues.length > 0 || locks.length > 0}
@@ -322,7 +347,7 @@ export function GenerateTab({
           <Copy size={16} /> Copy prompt
         </button>
         <p className="text-xs leading-5 text-muted">
-          Attach {first}&apos;s {setup.medium === "video" ? "start frame and character sheet" : "character sheet"} when you paste it.{" "}
+          {setup.medium === "video" ? `Attach ${first}'s start frame and character sheet when you paste it. ` : ""}
           {quality.credits ? `About ${quality.credits} credits for ${quality.output}. ` : ""}Copying is free. Nothing is posted or charged from here.
         </p>
       </section>

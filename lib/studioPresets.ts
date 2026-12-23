@@ -1,6 +1,7 @@
 // The tap-to-pick Generate screen: presets, the prompt builder and the guardrail check.
 import data from "@/src/data/studioPresets.json";
 import { bannedTerm } from "./presets";
+import { bodyOf, describeModel } from "./modelLook";
 import { agePhrase } from "./pro";
 import type { Model } from "./types";
 
@@ -90,14 +91,23 @@ export const outfitLabel = (s: Setup) => s.ownOutfit?.trim() || byId(STUDIO_OUTF
 /** Every choice on screen has a photo. One without waits in the JSON until its photo is added. */
 export const withPhoto = <T extends PickItem>(list: T[]): T[] => list.filter((x) => x.photo);
 
+/** Every choice made for her, body and measurements included. */
 function look(m: Model): string {
-  const style = (m.customHairStyle || `${m.hairColor} ${m.hairStyle} hair`).trim();
-  const color = m.customHairStyle ? m.customHairColor.trim() : "";
-  const opening = style.split(" ").slice(0, 3).join(" ");
-  // Some models repeat the cut inside the colour note ("Long wavy split-dye: blonde…"): keep only what follows it.
-  const hair = !color || color === style ? style : color.startsWith(opening) ? `${style}, ${color.split(": ").pop()}` : `${style}, ${color}`;
-  const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
-  return `${lower(hair)}, ${(m.customEyeColor || `${m.eyeColor} eyes`).toLowerCase()}, ${m.skinTone.toLowerCase()} skin, ${m.bodyType.toLowerCase()} build`;
+  return `${features(m)}; body: ${bodyOf(m)}`;
+}
+
+/** The same without her body, for the format that gives the body a line of its own. */
+function features(m: Model): string {
+  const d = describeModel(m);
+  return [d.ethnicity, d.hair, d.eyes, d.skin, d.face, d.details].filter(Boolean).join("; ");
+}
+
+/** With a photo she is copied from it. Without one the words are all there is, so nothing may point at a picture. */
+function identity(m: Model): string {
+  const first = m.name.split(" ")[0] || "her";
+  return m.portraitUrl || m.sheetUrl
+    ? `use the attached picture${m.sheetUrl ? "s" : ""} of ${first} as the only reference for her face and hair. Preserve her exact face shape, eyes, nose, lips, jawline, freckles, hair and skin tone. Keep her natural facial asymmetry. Do not copy the clothes or place from it.`
+    : "there is no reference picture. Create one new face and keep to every detail below; do not swap any of them.";
 }
 
 export function buildStudioPrompt(s: Setup, m: Model): string {
@@ -108,6 +118,9 @@ export function buildStudioPrompt(s: Setup, m: Model): string {
     name: m.name,
     age: agePhrase(m.age),
     look: look(m),
+    features: features(m),
+    identity: identity(m),
+    body: bodyOf(m),
     setting: scene.setting,
     light: scene.light,
     seat: scene.seat,

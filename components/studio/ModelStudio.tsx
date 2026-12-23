@@ -23,8 +23,9 @@ import { adultAgePhrase } from "@/lib/age";
 import { previewVoice, stopVoice } from "@/lib/voice";
 import { emptyDraft } from "@/lib/seed";
 import { MALE_NICHES, fitNiche } from "@/lib/maleNiches";
-import { PORTRAIT_LOOKS, type PortraitLook } from "@/lib/modelLook";
+import { PORTRAIT_LOOKS, feet, heightOf, measurements, type PortraitLook } from "@/lib/modelLook";
 import { STORY_TEMPLATES, getStoryTemplate } from "@/lib/storyTemplates";
+import { LOOK_ROWS_READY, OLD_LOOKS } from "@/lib/looksReady";
 import type { Model } from "@/lib/types";
 import { ChevronBar } from "./ChevronBar";
 import { checkApi } from "./HiggsfieldPanel";
@@ -52,15 +53,25 @@ const PHOTO_FILES = {
   style: LOOK_FILES, color: LOOK_FILES, eyes: LOOK_FILES, body: LOOK_FILES, face: FACE_FILES, bust: BUST_FILES, hips: HIP_FILES,
   niche: NICHE_FILES, vibe: VIBE_FILES, mood: lowerFiles(PERSONALITIES), eth: lowerFiles(ETHNICITIES),
 };
-/** The men's photos are still being made. Until then his choices show a colour or plain text, never an empty picture. */
-const MALE_PHOTOS_READY = false;
 const lookPhoto = (kind: keyof typeof PHOTO_FILES, male: boolean, item: string) => {
-  const file = (PHOTO_FILES[kind] as Record<string, string>)[item];
-  if (!file || (male && !MALE_PHOTOS_READY)) return null;
-  return `looks/${male ? "m" : "w"}${kind === "eyes" ? "" : "2"}-${kind}-${file}.jpg`;
+  const files = PHOTO_FILES[kind] as Record<string, string>;
+  const file = files[item];
+  if (!file) return null;
+  // A row changes to its new photos only when all of them exist, so it never mixes two looks or shows an empty picture.
+  const who = male ? "m" : "w";
+  if (LOOK_ROWS_READY.includes(`${who}2-${kind}`)) return `looks/${who}2-${kind}-${file}.jpg`;
+  const old = `${who}-${kind}-${file}`;
+  return OLD_LOOKS.includes(old) ? `looks/${old}.jpg` : null;
 };
 
 type Draft = ReturnType<typeof emptyDraft>;
+
+/** Which typed boxes each card replaces. The cut and colour of her hair are often typed together, so either card clears both. */
+const TYPED_FOR: Record<string, (keyof Draft)[]> = {
+  ethnicity: ["customEthnicity"], skinTone: ["customSkinTone"], hairStyle: ["customHairStyle", "customHairColor"], hairColor: ["customHairColor", "customHairStyle"], eyeColor: ["customEyeColor"],
+  bodyType: ["customBodyType", "customPhysicalDetails"], bustSize: ["customBustSize", "customPhysicalDetails"], hipBuild: ["customHipBuild", "customPhysicalDetails"],
+  facialHair: ["customFacialHair"], voice: ["customVoice"], personality: ["customPersonality"], niche: ["customNiche"], outfitVibe: ["customOutfitVibe"],
+};
 
 /** The starter story picked in step 5, created when the model is saved. */
 export interface SaveResult {
@@ -204,6 +215,7 @@ function draftFromModel(model: Model | null): Draft {
     customEyeColor: model.customEyeColor,
     bodyType: model.bodyType,
     customBodyType: model.customBodyType,
+    heightIn: model.heightIn,
     bustSize: model.bustSize,
     customBustSize: model.customBustSize,
     hipBuild: model.hipBuild,
@@ -286,6 +298,7 @@ export function ModelStudio({
   const kind = kindOf(draft);
   const male = kind === "male";
   const her = male ? "his" : "her";
+  const sized = { ...draft, id: model?.id };
 
   function pickKind(next: (typeof MODEL_KINDS)[number]["id"]) {
     const maleBodies: string[] = MALE_BODY_CARDS.map((c) => c.id);
@@ -298,18 +311,18 @@ export function ModelStudio({
       niche: fitNiche(draft.niche, toMale, NICHES),
       // Her name and her own typed details (lips, hair, figure) are about her, so they go too.
       ...(swapped
-        ? { name: "", portraitUrl: "", masterRefPath: "", customFaceDetails: "", customPhysicalDetails: "", ...(draft.hairStyle === "Custom" ? { hairStyle: toMale ? "Short" : "Long", customHairStyle: "" } : {}), ...(draft.hairColor === "Custom" ? { hairColor: "Espresso Brown", customHairColor: "" } : {}), ...(draft.niche === "Custom" ? { customNiche: "" } : {}) }
+        ? { name: "", portraitUrl: "", masterRefPath: "", customFaceDetails: "", customPhysicalDetails: "", heightIn: undefined, ...(draft.hairStyle === "Custom" ? { hairStyle: toMale ? "Short" : "Long", customHairStyle: "" } : {}), ...(draft.hairColor === "Custom" ? { hairColor: "Espresso Brown", customHairColor: "" } : {}), ...(draft.niche === "Custom" ? { customNiche: "" } : {}) }
         : {}),
     };
     if (toMale) {
-      patch({ ...fit, gender: "Male", photoStyle: "Realistic Editorial", bodyType: maleBodies.includes(draft.bodyType) ? draft.bodyType : "Athletic", outfitVibe: "Niche default" });
+      patch({ ...fit, gender: "Male", photoStyle: "Realistic Editorial", bodyType: maleBodies.includes(draft.bodyType) ? draft.bodyType : "Athletic", outfitVibe: "Niche default" }, true);
     } else {
       patch({
         ...fit,
         gender: "Female",
         photoStyle: next === "ai" ? "AI Look" : "Realistic Editorial",
         bodyType: maleBodies.includes(draft.bodyType) ? "Curvy Hourglass" : draft.bodyType,
-      });
+      }, true);
     }
   }
 
@@ -332,8 +345,20 @@ export function ModelStudio({
 
   useEffect(() => () => stopVoice(), []);
 
-  function patch(partial: Partial<Draft>) {
-    setDraft((current) => ({ ...current, ...partial }));
+  function patch(partial: Partial<Draft>, keepTyped = false) {
+    setDraft((current) => {
+      const next: Draft = { ...current, ...partial };
+      if (keepTyped) return next;
+      // Typed words beat the cards in every prompt, so tapping a card has to clear the words it replaces.
+      for (const [key, typed] of Object.entries(TYPED_FOR)) {
+        const value = partial[key as keyof Draft];
+        if (value === undefined || value === "Custom") continue;
+        for (const field of typed) if (!(field in partial)) (next as unknown as Record<string, string>)[field] = "";
+      }
+      if (partial.eyeColor && !("customFaceDetails" in partial))
+        next.customFaceDetails = current.customFaceDetails.split(",").filter((bit) => !/\beyes?\b/i.test(bit)).join(",").trim();
+      return next;
+    });
   }
 
   function clean(d: Draft): Draft {
@@ -554,6 +579,18 @@ export function ModelStudio({
               {draft.hipBuild === "Custom" ? <TextInput placeholder="Describe her butt size" value={draft.customHipBuild} onChange={(e) => patch({ customHipBuild: e.target.value })} /> : null}
             </>
           )}
+          <SectionBlock title="Height and measurements" hint={`These go into every prompt, so ${her} body stays the same.`}>
+            <div className="flex items-center gap-3">
+              <button type="button" aria-label="Shorter" className="h-11 w-11 rounded-xl border border-line disabled:opacity-30" disabled={heightOf(sized) <= (male ? 66 : 62)} onClick={() => patch({ heightIn: heightOf(sized) - 1 })}>
+                −
+              </button>
+              <div className="display flex-1 text-center text-4xl">{feet(heightOf(sized))}</div>
+              <button type="button" aria-label="Taller" className="h-11 w-11 rounded-xl border border-line disabled:opacity-30" disabled={heightOf(sized) >= (male ? 78 : 74)} onClick={() => patch({ heightIn: heightOf(sized) + 1 })}>
+                +
+              </button>
+            </div>
+            <p className="text-center text-sm font-semibold text-ink" data-measurements>{measurements(sized)}</p>
+          </SectionBlock>
           <SectionBlock title={`Age · ${PRO_MIN_AGE}–${PRO_MAX_AGE}`}>
             <div className="flex items-center gap-3">
               <button

@@ -1,7 +1,7 @@
 // One tap, a model's whole starter set: her profile, 5 posts, 3 stories (each with its 3 video
 // scripts) and every picture prompt. Everything is a draft: nothing is posted and no credits are spent.
 
-import { describeModel, genderNoun } from "./modelLook";
+import { bodyOf, describeModel, genderNoun } from "./modelLook";
 import { buildDrama } from "./miniDrama";
 import { dramaSource, generateStory } from "./storyEngine";
 import type { ContentPack, Model, PackShot, StoryArc } from "./types";
@@ -63,10 +63,12 @@ function photo(m: Model, scene: string, outfit: string, light: string, aspect: s
   const them = male ? "him" : "her";
   const his = male ? "his" : "her";
   const eyes = m.customEyeColor.trim().toLowerCase() || look.eyes;
-  const hair = m.customHairColor.trim().toLowerCase() || look.hair;
+  const hair = look.hair;
   const refs = m.sheetUrl
-    ? `The ${noun} in the two attached pictures is one fictional AI-generated character, an adult of ${m.age}. The first picture is ${his} photo, the second is ${his} character sheet. Keep ${them} exactly the same: face, ${eyes}, ${hair}, natural skin tone. Copy ${his} body shape and proportions from the character sheet, no slimmer and no fuller.`
-    : `The ${noun} in the attached photo is a fictional AI-generated character, an adult of ${m.age}. Keep ${them} exactly the same: face, ${eyes}, ${hair}, body and natural skin tone.`;
+    ? `The ${noun} in the two attached pictures is one fictional AI-generated character, an adult of ${m.age}. The first picture is ${his} photo, the second is ${his} character sheet. Keep ${them} exactly the same: ${look.face || "face"}; ${eyes}; ${hair}; ${look.skin}. Copy ${his} body from the character sheet, no slimmer and no flatter: ${bodyOf(m)}.`
+    : !m.portraitUrl
+      ? `There is no reference picture. Create one new fictional AI-generated ${noun}, an adult of ${m.age}, exactly as described: ${[look.ethnicity, look.hair, look.eyes, look.skin, look.face].filter(Boolean).join("; ")}. Body, match exactly: ${bodyOf(m)}. Do not swap any detail.`
+      : `The ${noun} in the attached photo is a fictional AI-generated character, an adult of ${m.age}. Keep ${them} exactly the same: ${look.face || "face"}; ${eyes}; ${hair}; ${look.skin}. Body, match exactly: ${bodyOf(m)}.`;
   return `Create a photo, ${aspect}. It must look like a real, unretouched photo taken spontaneously by another person, not a render, not an ad, not a beauty shot.
 
 ${refs}

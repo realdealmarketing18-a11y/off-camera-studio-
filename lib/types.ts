@@ -49,6 +49,8 @@ export interface Model {
   bustSize: string;
   customBustSize: string;
   hipBuild: string;
+  /** Height in inches. Empty: 5'7" for a woman, 6'0" for a man. */
+  heightIn?: number;
   customHipBuild: string;
   customPhysicalDetails: string;
   customFaceDetails: string;

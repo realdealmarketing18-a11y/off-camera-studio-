@@ -5,6 +5,7 @@
 import { adultAgePhrase, adultAgeShort } from "./age";
 import { NICHES, facialHairText, fitHair, fitVoice, resolveVal } from "./catalog";
 import { MALE_NICHE, fitNiche } from "./maleNiches";
+import { MODEL_PROFILES, type ModelProfile } from "./modelProfiles";
 import { forGender } from "./pro";
 import type { Model } from "./types";
 
@@ -94,17 +95,17 @@ export const BODY: Phrases = {
 };
 
 export const BUST: Phrases = {
-  Small: "a small bust",
-  "Natural Medium": "a natural medium bust",
-  Full: "a full bust",
-  "Very Full": "a very full bust",
+  Small: "a small, natural bust",
+  "Natural Medium": "a medium, natural bust",
+  Full: "a large, full, busty chest",
+  "Very Full": "an extra-large, very full, very busty chest",
 };
 
 export const HIPS: Phrases = {
-  Slim: "slim hips",
-  Athletic: "athletic, toned hips",
-  Curvy: "curvy hips",
-  "Bold Hourglass": "wide hourglass hips",
+  Slim: "slim, narrow hips and a small bottom",
+  Athletic: "toned, athletic hips and firm glutes",
+  Curvy: "round, curvy hips and a full bottom",
+  "Bold Hourglass": "very wide hips, thick thighs and a large, round bottom",
 };
 
 /** Personality decides the expression. */
@@ -206,13 +207,70 @@ export const VIBE: Phrases = {
 
 function pick(map: Phrases, value: string, custom: string): string {
   const resolved = resolveVal(value, custom).trim();
-  if (value === "Custom") return resolved;
+  // Typed words win: tapping a card in the wizard clears them, so whatever is left was meant.
+  if (value === "Custom" || custom.trim()) return lowerFirst(resolved);
   return map[value] ?? resolved.toLowerCase();
 }
 
-function hairColour(model: Model): string {
-  const colour = pick(HAIR_COLOR, model.hairColor, model.customHairColor);
-  return /\bhair\b/i.test(colour) ? colour : `${colour} hair`;
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+const HAIR_CUT = /\b(long|short|shoulder|chin|wav|curl|coil|straight|sleek|bob|lob|braid|bun|pony|bang|fringe|crop|buzz|locs|pixie)/i;
+const HAIR_TONE = /\b(blonde?|brown|brunette|black|red|auburn|copper|ginger|silver|gr[ae]y|white|pink|blue|purple|lavender|green|platinum|chestnut|espresso|honey|dye|bronde)\b/i;
+
+/** One part of a roster model's detailed profile, while her own description for that part is still in place. */
+function profileOf(model: { id?: string }, typed: string | undefined): ModelProfile | undefined {
+  return model.id && typed?.trim() ? MODEL_PROFILES[model.id] : undefined;
+}
+
+/** Her hair in one phrase, however it was typed: some models have the cut and the colour in one box. */
+export function hairOf(model: Model): string {
+  const male = model.gender === "Male";
+  const mine = profileOf(model, model.customHairStyle || model.customHairColor);
+  if (mine) return mine.hair;
+  const cut = model.customHairStyle.trim();
+  const tone = model.customHairColor.trim();
+  const colour = pick(HAIR_COLOR, model.hairColor, tone);
+  const colourHair = /\bhair\b/i.test(colour) ? colour : `${colour} hair`;
+  if (tone && HAIR_CUT.test(tone)) return colourHair;
+  if (cut && !tone && HAIR_TONE.test(cut)) return lowerFirst(cut);
+  if (cut) return `${lowerFirst(cut)}, ${tone ? lowerFirst(tone) : colourHair}`;
+  return `${colourHair}, ${male ? pick(MALE_HAIR_STYLE, fitHair(model.hairStyle, true), "") : pick(HAIR_STYLE, model.hairStyle, "")}`;
+}
+
+/** Waist in inches for each body, then what her bust and hips add to it. */
+const WAIST: Record<string, number> = { "Curvy Hourglass": 26, "Slim-Thick": 25, "Bold Voluptuous": 30, "Athletic Curvy": 27, "Athletic Sculpted": 25, "Plus-Size Curvy": 40 };
+const BUST_PLUS: Record<string, [number, string]> = { Small: [7, "B cup"], "Natural Medium": [9, "C cup"], Full: [12, "DD cup"], "Very Full": [15, "G cup"] };
+const HIP_PLUS: Record<string, number> = { Slim: 9, Athletic: 10, Curvy: 13, "Bold Hourglass": 16 };
+const MALE_SIZE: Record<string, [number, number]> = { Athletic: [42, 32], Muscular: [48, 34], Lean: [38, 30] };
+
+type Sized = Pick<Model, "gender" | "heightIn" | "bodyType" | "customBodyType" | "bustSize" | "customBustSize" | "hipBuild" | "customHipBuild" | "customPhysicalDetails"> & { id?: string };
+
+export const heightOf = (model: Sized) => model.heightIn || (model.id && MODEL_PROFILES[model.id]?.heightIn) || (model.gender === "Male" ? 72 : 67);
+export const feet = (inches: number) => `${Math.floor(inches / 12)} ft ${inches % 12} in`;
+
+/** Her numbers, worked out from the body, bust and hips picked: `5 ft 7 in tall, bust 38 in (DD cup), waist 26 in, hips 42 in`. */
+export function measurements(model: Sized): string {
+  const out = [`${feet(heightOf(model))} tall`];
+  const mine = profileOf(model, model.customPhysicalDetails);
+  if (mine) return [...out, `bust ${mine.bust} in (${mine.cup})`, `waist ${mine.waist} in`, `hips ${mine.hips} in`].join(", ");
+  if (model.gender === "Male") {
+    const size = model.customBodyType.trim() ? undefined : MALE_SIZE[model.bodyType];
+    if (size) out.push(`chest ${size[0]} in`, `waist ${size[1]} in`);
+    return out.join(", ");
+  }
+  const waist = model.customBodyType.trim() ? undefined : WAIST[model.bodyType];
+  const bust = model.customBustSize.trim() ? undefined : BUST_PLUS[model.bustSize];
+  const hips = model.customHipBuild.trim() ? undefined : HIP_PLUS[model.hipBuild];
+  if (waist) {
+    if (bust) out.push(`bust ${waist + bust[0]} in (${bust[1]})`);
+    out.push(`waist ${waist} in`);
+    if (hips) out.push(`hips ${waist + hips} in`);
+  }
+  return out.join(", ");
+}
+
+/** Her whole body in one phrase: shape in words, then the numbers. */
+export function bodyOf(model: Model): string {
+  return `${describeModel(model).figure}; ${measurements(model)}`;
 }
 
 export function genderNoun(model: Pick<Model, "gender">): string {
@@ -275,12 +333,13 @@ function describeModel_(model: Model): ModelLook {
   return {
     subject: `a fictional, clearly adult ${adultAgeShort(model.age)} ${genderNoun(model)}`,
     ethnicity: pick(ETHNICITY, model.ethnicity, model.customEthnicity),
-    hair: `${hairColour(model)}, ${male ? pick(MALE_HAIR_STYLE, fitHair(model.hairStyle, true), model.customHairStyle) : pick(HAIR_STYLE, model.hairStyle, model.customHairStyle)}`,
+    hair: hairOf(model),
     eyes: pick(EYES, model.eyeColor, model.customEyeColor),
-    skin: pick(SKIN, model.skinTone, model.customSkinTone),
-    figure: figure.length > 1 ? `${figure.slice(0, -1).join(", ")} and ${figure[figure.length - 1]}` : figure.join(""),
-    details: model.customPhysicalDetails.trim().replace(/[.\s]+$/, ""),
-    face: [facialHairText(model), model.customFaceDetails.trim().replace(/[.\s]+$/, "")].filter(Boolean).join(", "),
+    skin: profileOf(model, model.customFaceDetails)?.skin ?? pick(SKIN, model.skinTone, model.customSkinTone),
+    figure: profileOf(model, model.customPhysicalDetails)?.body ?? (figure.length > 1 ? `${figure.slice(0, -1).join(", ")} and ${figure[figure.length - 1]}` : figure.join("")),
+    // Her profile already says all of this, in more detail.
+    details: profileOf(model, model.customPhysicalDetails) ? "" : model.customPhysicalDetails.trim().replace(/[.\s]+$/, ""),
+    face: [facialHairText(model), profileOf(model, model.customFaceDetails)?.face ?? model.customFaceDetails.trim().replace(/[.\s]+$/, "")].filter(Boolean).join(", "),
     expression: pick(EXPRESSION, model.personality, model.customPersonality),
     presence: pick(PRESENCE, fitVoice(model.voice, male), model.customVoice),
     gaze: pick(GAZE, model.relationship, model.customRelationship),
@@ -302,7 +361,7 @@ export function lookLine(model: Model): string {
     look.hair,
     look.eyes,
     look.skin,
-    look.figure,
+    bodyOf(model),
     look.details,
     look.face,
   ]
@@ -361,7 +420,7 @@ function editorialPortrait(model: Model, look: ModelLook, withAvoid: boolean): s
       : "Hyper-photorealistic: tactile skin with visible micro-pores and fine vellus hair, sub-surface light scattering, visible fabric weave and tension, specular highlights on sun-warmed skin, authentic colour palette, filmic contrast grade.",
     "",
     "Subject:",
-    `${identity(model, look)}. Build: ${look.figure}.${look.details ? ` ${look.details}.` : ""} Locked identity: this face, hair, complexion and build stay identical in every future image.`,
+    `${identity(model, look)}. Body, match exactly: ${bodyOf(model)}.${look.details ? ` ${look.details}.` : ""} Locked identity: this face, hair, complexion and build stay identical in every future image.`,
     "",
     "Person · Expression:",
     `${look.eyes[0].toUpperCase()}${look.eyes.slice(1)} with intricate iris detail and sharp catchlights; ${look.face ? `${look.face}; ` : ""}${look.hair}, natural roots and loose flyaways; ${look.skin}; subtle makeup. Expression: ${look.expression}. Presence: ${look.presence}. Gaze: ${look.gaze}.`,
@@ -382,7 +441,7 @@ function candidPortrait(model: Model, look: ModelLook, withNegative: boolean): s
     `${look.outfitDetail[0].toUpperCase()}${look.outfitDetail.slice(1)}. Authentic physical materials, realistic construction and stitching, natural creases and small reflections; never flat CGI textures. Fully clothed.`,
     "",
     "Character Appearance:",
-    `${look.agePhrase[0].toUpperCase()}${look.agePhrase.slice(1)} with ${look.figure}.${look.details ? ` ${look.details}.` : ""} ${look.hair[0].toUpperCase()}${look.hair.slice(1)}, falling naturally; ${look.eyes}; ${look.face ? `${look.face}; ` : ""}${look.skin}; subtle flattering makeup. Realistic proportions, natural skin texture, subtle facial asymmetry, visible pores, individual hair strands.`,
+    `${look.agePhrase[0].toUpperCase()}${look.agePhrase.slice(1)} with ${bodyOf(model)}.${look.details ? ` ${look.details}.` : ""} ${look.hair[0].toUpperCase()}${look.hair.slice(1)}, falling naturally; ${look.eyes}; ${look.face ? `${look.face}; ` : ""}${look.skin}; subtle flattering makeup. Realistic proportions, natural skin texture, subtle facial asymmetry, visible pores, individual hair strands.`,
     "",
     "Environment:",
     `${look.candidPlace[0].toUpperCase()}${look.candidPlace.slice(1)}, unaware of the camera; natural clutter and authentic venue details.`,
@@ -397,7 +456,7 @@ function candidPortrait(model: Model, look: ModelLook, withNegative: boolean): s
     "Ordinary venue or outdoor light mixed with a subtle direct smartphone flash, slightly uneven illumination, realistic shadows, natural highlights on fabric and jewellery, authentic skin tones. No professional lighting.",
     "",
     "Human Realism:",
-    `Natural skin texture, visible pores, subtle imperfections, realistic facial anatomy, relaxed shoulders, believable posture, natural ${model.gender === "Male" ? "" : "curvy "}proportions. ${look.presence[0].toUpperCase()}${look.presence.slice(1)}; she looks like a real woman enjoying the moment.`,
+    `Natural skin texture, visible pores, subtle imperfections, realistic facial anatomy, relaxed shoulders, believable posture, the exact body described above. ${look.presence[0].toUpperCase()}${look.presence.slice(1)}; she looks like a real woman enjoying the moment.`,
     "",
     "Composition:",
     "Vertical 3:4, three-quarter body, handheld at about eye level, slightly imperfect framing, a foreground element partly entering the frame, naturally busy background, face clearly visible and looking into the lens.",
@@ -431,7 +490,7 @@ export function portraitPrompt(model: Model, options: PortraitPromptOptions = {}
     candid ? "Candid iPhone photo, 24mm, flash, real venue, no bokeh." : model.style === "Anime" ? "Anime character portrait." : "Editorial portrait, 85mm f/1.8.",
     `${look.agePhrase}, ${look.ethnicity}.`,
     `${look.hair}; ${look.eyes}; ${look.skin}.`,
-    `${look.figure}.`,
+    `${bodyOf(model)}.`,
     `${look.expression}.`,
     `Wearing ${look.outfit}, fully clothed.`,
     candid ? `At ${look.candidPlace.split(":")[0]}.` : `${look.backdrop}.`,
