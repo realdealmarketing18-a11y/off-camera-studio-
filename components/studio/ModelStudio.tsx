@@ -66,6 +66,19 @@ const lookPhoto = (kind: keyof typeof PHOTO_FILES, male: boolean, item: string) 
 
 type Draft = ReturnType<typeof emptyDraft>;
 
+/** A suggested name nobody on the roster has yet. */
+const freeName = (taken: string[], male: boolean) => {
+  const all: readonly string[] = male ? MALE_NAME_SUGGESTIONS : NAME_SUGGESTIONS;
+  const free = all.filter((n) => !taken.includes(n));
+  return (free.length ? free : all)[Math.floor(Math.random() * (free.length || all.length))];
+};
+
+/** Everything that makes her look like herself. */
+const LOOK_KEYS = [
+  "age", "gender", "photoStyle", "ethnicity", "customEthnicity", "skinTone", "customSkinTone", "hairStyle", "customHairStyle", "hairColor", "customHairColor", "eyeColor", "customEyeColor",
+  "bodyType", "customBodyType", "heightIn", "bustSize", "customBustSize", "hipBuild", "customHipBuild", "facialHair", "customFacialHair", "customFaceDetails", "customPhysicalDetails",
+] as const satisfies readonly (keyof Draft)[];
+
 /** Which typed boxes each card replaces. The cut and colour of her hair are often typed together, so either card clears both. */
 const TYPED_FOR: Record<string, (keyof Draft)[]> = {
   ethnicity: ["customEthnicity"], skinTone: ["customSkinTone"], hairStyle: ["customHairStyle", "customHairColor"], hairColor: ["customHairColor", "customHairStyle"], eyeColor: ["customEyeColor"],
@@ -375,9 +388,30 @@ export function ModelStudio({
     };
   }
 
-  async function persistDraft() {
-    if (!model) return;
-    await onSave(clean(draft), model.id);
+  // A locked model keeps her look. Changing it here builds a new model instead of saving over her.
+  const saved = draftFromModel(model);
+  const buildingNew = Boolean(model?.locked) && LOOK_KEYS.some((key) => (draft[key] ?? "") !== (saved[key] ?? ""));
+
+  /** What to save and where: over the open model, or as a new one without the old one's name and pictures. */
+  function saveTarget(): [Draft, string | undefined] {
+    if (!buildingNew) return [clean(draft), model?.id];
+    // Her photo and the typed notes about her face and figure are hers alone, unless they were changed here.
+    const fresh = {
+      ...(draft.portraitUrl === saved.portraitUrl ? { portraitUrl: "", masterRefPath: "" } : {}),
+      ...(draft.customFaceDetails === saved.customFaceDetails ? { customFaceDetails: "" } : {}),
+      ...(draft.customPhysicalDetails === saved.customPhysicalDetails ? { customPhysicalDetails: "" } : {}),
+    };
+    const name = !draft.name.trim() || draft.name === saved.name ? freeName(models.map((m) => m.name), male) : draft.name;
+    return [clean({ ...draft, ...fresh, name, bio: draft.bio === saved.bio ? "" : draft.bio }), undefined];
+  }
+
+  async function persistDraft(finished: boolean): Promise<string | undefined> {
+    // The new model is saved once, at the end. Until then her choices stay on this screen.
+    if (!model || (buildingNew && !finished)) return;
+    const [next, id] = saveTarget();
+    const result = await onSave(next, id);
+    if (!id) toast(`${next.name} saved as a new model`);
+    return result.id;
   }
 
   async function goToStep(next: number) {
@@ -386,7 +420,7 @@ export function ModelStudio({
       onStep(5);
       return;
     }
-    await persistDraft();
+    await persistDraft(next === 6);
     onStep(next);
   }
 
@@ -412,6 +446,12 @@ export function ModelStudio({
     <div className="space-y-4">
       <h1 className="display hidden text-5xl leading-none lg:block">Create your model</h1>
       <ChevronBar step={step} onChange={(next) => void goToStep(next)} />
+      {buildingNew ? (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-tint p-3 text-sm" data-building-new>
+          <p className="text-ink">You&apos;re building a new model. {saved.name.split(" ")[0] || "The open one"} won&apos;t be changed.</p>
+          <button type="button" className="shrink-0 text-xs font-semibold underline" onClick={() => setDraft(saved)}>Undo</button>
+        </div>
+      ) : null}
 
       {step === 1 ? (
         <div className="space-y-4">
@@ -741,8 +781,8 @@ export function ModelStudio({
               {model ? (
                 <GhostButton
                   onClick={async () => {
-                    await persistDraft();
-                    if (await generatePortraits(model.id)) toast("Sent to Higgsfield · 4 portraits on the way");
+                    const id = await persistDraft(true);
+                    if (id && (await generatePortraits(id))) toast("Sent to Higgsfield · 4 portraits on the way");
                   }}
                 >
                   Generate 4 portraits now
@@ -812,9 +852,10 @@ export function ModelStudio({
                 onStep(5);
                 return;
               }
+              const [next, id] = saveTarget();
               const result = await onSave(
-                clean(draft),
-                model?.id,
+                next,
+                id,
                 starter ? { templateId: starter.id, partnerId: partnerId || undefined } : undefined,
               );
               const busy = model?.portraitJob?.requests.some((r) => !["completed", "failed", "nsfw", "canceled"].includes(r.status));

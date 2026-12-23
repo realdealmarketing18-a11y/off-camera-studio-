@@ -8,7 +8,7 @@
 
 import { clampAge } from "./age";
 import { slugify } from "./catalog";
-import { SEED_GPU, SEED_MODELS, SEED_STORIES } from "./seed";
+import { SEED_GPU, SEED_MODELS, SEED_STORIES, emptyDraft } from "./seed";
 import type { Campaign, GpuSettings, Model, StoryArc } from "./types";
 
 type Kind = "models" | "stories" | "campaigns";
@@ -211,7 +211,7 @@ async function createModel(input: Partial<Model>): Promise<Model> {
   let n = 2;
   while (models.some((m) => m.id === id)) id = `${slugify(name)}-${n++}`;
   const model = {
-    ...(SEED_MODELS[0] as Model),
+    ...emptyDraft(),
     ...input,
     id,
     locked: false,

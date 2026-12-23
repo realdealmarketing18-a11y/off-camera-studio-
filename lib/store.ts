@@ -1,6 +1,6 @@
 import { clampAge } from "./age";
 import { slugify } from "./catalog";
-import { SEED_GPU, SEED_MODELS, SEED_STORIES } from "./seed";
+import { SEED_GPU, SEED_MODELS, SEED_STORIES, emptyDraft } from "./seed";
 import { loadStoreText, saveStoreText } from "./storage";
 import type { Campaign, GpuSettings, Model, StoryArc, StoryRender, StudioStore } from "./types";
 
@@ -67,7 +67,7 @@ export async function createModel(input: Partial<Model>): Promise<Model> {
       id = `${slugify(name)}-${n++}`;
     }
     const model: Model = {
-      ...(SEED_MODELS[0] as Model),
+      ...emptyDraft(),
       ...input,
       id,
       locked: false,
