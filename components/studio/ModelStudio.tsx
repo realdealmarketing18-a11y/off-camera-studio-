@@ -96,7 +96,7 @@ function LookCard({ photo, label, active, onClick, wide, tall, hint }: { photo: 
       onClick={onClick}
       className={`flex flex-col overflow-hidden rounded-xl border-2 bg-page text-left ${active ? "border-ink" : "border-line"}`}
     >
-      <span className={`block w-full shrink-0 ${wide ? "aspect-[2/1]" : tall ? "aspect-[5/8]" : "aspect-[4/5]"}`}>
+      <span className={`block w-full shrink-0 ${wide ? "aspect-[5/2]" : tall ? "aspect-[5/8]" : "aspect-[4/5]"}`}>
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover" />
