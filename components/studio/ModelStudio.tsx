@@ -45,8 +45,11 @@ const LOOK_FILES: Record<string, string> = {
   "Dark Brown": "dark-brown", "Warm Brown": "warm-brown", "Amber / Hazel": "hazel", Green: "green", Blue: "blue", Violet: "violet", Grey: "grey",
 };
 const FACE_FILES: Record<string, string> = { "Clean-Shaven": "shaven", "Light Stubble": "light", "Heavy Stubble": "heavy", "Short Beard": "short", "Full Beard": "full", Goatee: "goatee", Mustache: "mustache" };
+/** The men's photos are still being made. Until then his choices show a colour or plain text, never an empty picture. */
+const MALE_PHOTOS_READY = false;
 const lookPhoto = (kind: "style" | "color" | "eyes" | "face" | "body", male: boolean, item: string) => {
   const file = (kind === "face" ? FACE_FILES : LOOK_FILES)[item];
+  if (male && !MALE_PHOTOS_READY) return null;
   return file ? `looks/${male ? "m" : "w"}-${kind}-${file}.jpg` : null;
 };
 
@@ -88,7 +91,8 @@ function Card({ active, onClick, children, className = "" }: { active: boolean; 
 const LOOK_GRID = "grid grid-cols-3 gap-2 sm:grid-cols-5";
 
 /** A look shown on a face: tap the photo to pick it. "Custom" has a pencil in place of a photo. */
-function LookCard({ photo, label, active, onClick, wide, tall, hint }: { photo: string | null; label: string; active: boolean; onClick: () => void; wide?: boolean; tall?: boolean; hint?: string }) {
+function LookCard({ photo, label, active, onClick, wide, tall, hint, hex }: { photo: string | null; label: string; active: boolean; onClick: () => void; wide?: boolean; tall?: boolean; hint?: string; hex?: string }) {
+  const custom = label === "Custom";
   return (
     <button
       type="button"
@@ -96,19 +100,23 @@ function LookCard({ photo, label, active, onClick, wide, tall, hint }: { photo: 
       onClick={onClick}
       className={`flex flex-col overflow-hidden rounded-xl border-2 bg-page text-left ${active ? "border-ink" : "border-line"}`}
     >
-      <span className={`block w-full shrink-0 ${wide ? "aspect-[5/2]" : tall ? "aspect-[5/8]" : "aspect-[4/5]"}`}>
+      {photo || custom || hex ? (
+      <span className={`block w-full shrink-0 ${!photo ? "min-h-16 flex-1" : wide ? "aspect-[5/2]" : tall ? "aspect-[5/8]" : "aspect-[4/5]"}`}>
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover" />
-        ) : (
+        ) : custom ? (
           <span className="grid h-full place-items-center bg-tint text-accent">
             <Pencil size={22} />
           </span>
+        ) : (
+          <span className="block h-full" style={{ background: hex }} />
         )}
       </span>
-      <span className={`flex min-h-9 w-full flex-1 items-center justify-between gap-1 px-2 py-1.5 text-xs leading-4 ${active ? "bg-ink font-bold text-page" : "text-ink"}`}>
+      ) : null}
+      <span className={`flex min-h-9 w-full items-center ${photo ? "flex-1" : ""} justify-between gap-1 px-2 py-1.5 text-xs leading-4 ${active ? "bg-ink font-bold text-page" : "text-ink"}`}>
         <span>
-          {label === "Custom" ? "Describe your own" : label}
+          {custom ? "Describe your own" : label}
           {hint ? <span className={`block font-normal ${active ? "text-page/80" : "text-muted"}`}>{hint}</span> : null}
         </span>
         {active ? <Check size={14} className="shrink-0" /> : null}
@@ -472,7 +480,7 @@ export function ModelStudio({
           <SectionBlock title="Hair colour">
             <div className={LOOK_GRID} data-looks="color">
               {HAIR_COLORS.map((item) => (
-                <LookCard key={item.label} photo={lookPhoto("color", male, item.label)} label={item.label} active={draft.hairColor === item.label} onClick={() => patch({ hairColor: item.label })} />
+                <LookCard key={item.label} photo={lookPhoto("color", male, item.label)} label={item.label} hex={item.hex} active={draft.hairColor === item.label} onClick={() => patch({ hairColor: item.label })} />
               ))}
             </div>
             {draft.hairColor === "Custom" ? (
@@ -482,7 +490,7 @@ export function ModelStudio({
           <SectionBlock title="Eye colour">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-looks="eyes">
               {EYE_COLORS.map((item) => (
-                <LookCard key={item.label} wide photo={lookPhoto("eyes", male, item.label)} label={item.label} active={draft.eyeColor === item.label} onClick={() => patch({ eyeColor: item.label })} />
+                <LookCard key={item.label} wide photo={lookPhoto("eyes", male, item.label)} label={item.label} hex={item.hex} active={draft.eyeColor === item.label} onClick={() => patch({ eyeColor: item.label })} />
               ))}
             </div>
             {draft.eyeColor === "Custom" ? (
