@@ -172,7 +172,7 @@ function LookCard({ photo, label, active, onClick, wide, tall, hex, below, class
     return (
       <button type="button" aria-pressed={active} onClick={onClick} className={`relative block w-full overflow-hidden rounded-2xl border-2 bg-white ${ring} ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo} alt="" loading="lazy" className="aspect-[10/13] w-full object-cover" />
+        <img src={photo} alt="" loading="lazy" className={`${tall ? "aspect-[10/13]" : "aspect-square"} w-full object-cover`} />
         <span className="block py-1.5 text-center text-[13px] font-semibold leading-4">{SHORT_LABELS[label] ?? label}</span>
         {active ? <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-ink text-page"><Check size={14} /></span> : null}
       </button>
@@ -567,7 +567,7 @@ export function ModelStudio({
             <SectionBlock title="Facial hair">
               <div className={LOOK_GRID} data-looks="face">
                 {Object.keys(FACIAL_HAIR).map((item) => (
-                  <LookCard key={item} photo={lookPhoto("face", male, item)} label={item} active={(draft.facialHair || "Light Stubble") === item} onClick={() => patch({ facialHair: item })} />
+                  <LookCard key={item} below photo={lookPhoto("face", male, item)} label={item} active={(draft.facialHair || "Light Stubble") === item} onClick={() => patch({ facialHair: item })} />
                 ))}
               </div>
               {draft.facialHair === "Custom" ? (
