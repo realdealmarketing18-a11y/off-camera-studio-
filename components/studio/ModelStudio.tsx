@@ -31,12 +31,6 @@ import { checkApi } from "./HiggsfieldPanel";
 import { PortraitPicker } from "./PortraitPicker";
 import { Chip, GhostButton, SectionBlock, TextInput, VoltButton } from "./ui";
 
-/** One of our own models per ethnicity. Add a file to public/ethnicity and a line here to fill a card. */
-const ETHNICITY_PHOTOS: Record<string, string> = {
-  White: "ethnicity/white.jpg",
-  Asian: "ethnicity/asian.jpg",
-};
-
 /** One photo per look, all of the same example woman or man, in public/looks. */
 const LOOK_FILES: Record<string, string> = {
   "Jet Black": "jet-black", "Espresso Brown": "espresso", Chestnut: "chestnut", "Honey Blonde": "honey", "Platinum Blonde": "platinum", "Copper Red": "copper", "Split-Dye / Streaks": "split", "Pastel Pink": "pink",
@@ -47,12 +41,23 @@ const LOOK_FILES: Record<string, string> = {
 const BUST_FILES: Record<string, string> = { Small: "small", "Natural Medium": "medium", Full: "large", "Very Full": "xl" };
 const HIP_FILES: Record<string, string> = { Slim: "slim", Athletic: "athletic", Curvy: "medium", "Bold Hourglass": "large" };
 const FACE_FILES: Record<string, string> = { "Clean-Shaven": "shaven", "Light Stubble": "light", "Heavy Stubble": "heavy", "Short Beard": "short", "Full Beard": "full", Goatee: "goatee", Mustache: "mustache" };
+const NICHE_FILES: Record<string, string> = {
+  "Editorial Lingerie & Stockings": "lingerie", "Tiny Bikinis & Coastal Rocks": "bikini", "Fitted Gym Rompers (Mid-Squat)": "gym", "Backless Satin & Penthouse": "satin", "Festival & After-Hours": "festival", "Luxury Resort & Yacht": "yacht",
+  "After-Hours Gym & Iron": "gym", "Grey Sweats & Morning Loft": "loft", "Surf Break & Sunrise": "surf", "Rooftop Bar & Tailored Suit": "suit", "Open Shirt & Penthouse Night": "penthouse", "Mountain Cabin & Firepit": "cabin",
+};
+const VIBE_FILES: Record<string, string> = { "Satin & Silk Night-Out": "satin", "Sporty Chic": "sporty", "Coastal Resort": "coastal", "Lace Lingerie Editorial": "lace", "Streetwear Glam": "street" };
+const lowerFiles = (list: readonly string[]) => Object.fromEntries(list.filter((x) => x !== "Custom").map((x) => [x, x.toLowerCase()]));
+/** Every kind of choice and the photo file for each option. */
+const PHOTO_FILES = {
+  style: LOOK_FILES, color: LOOK_FILES, eyes: LOOK_FILES, body: LOOK_FILES, face: FACE_FILES, bust: BUST_FILES, hips: HIP_FILES,
+  niche: NICHE_FILES, vibe: VIBE_FILES, mood: lowerFiles(PERSONALITIES), eth: lowerFiles(ETHNICITIES),
+};
 /** The men's photos are still being made. Until then his choices show a colour or plain text, never an empty picture. */
 const MALE_PHOTOS_READY = false;
-const lookPhoto = (kind: "style" | "color" | "eyes" | "face" | "body" | "bust" | "hips", male: boolean, item: string) => {
-  const file = (kind === "face" ? FACE_FILES : kind === "bust" ? BUST_FILES : kind === "hips" ? HIP_FILES : LOOK_FILES)[item];
-  if (male && !MALE_PHOTOS_READY) return null;
-  return file ? `looks/${male ? "m" : "w"}-${kind}-${file}.jpg` : null;
+const lookPhoto = (kind: keyof typeof PHOTO_FILES, male: boolean, item: string) => {
+  const file = (PHOTO_FILES[kind] as Record<string, string>)[item];
+  if (!file || (male && !MALE_PHOTOS_READY)) return null;
+  return `looks/${male ? "m" : "w"}${kind === "eyes" ? "" : "2"}-${kind}-${file}.jpg`;
 };
 
 type Draft = ReturnType<typeof emptyDraft>;
@@ -114,6 +119,9 @@ const SHORT_LABELS: Record<string, string> = {
   "Jet Black": "Black", "Espresso Brown": "Espresso", "Honey Blonde": "Honey", "Platinum Blonde": "Platinum", "Copper Red": "Ginger", "Split-Dye / Streaks": "Split-dye", "Pastel Pink": "Pink",
   "Brown with Highlights": "Highlights", "Blonde, Dark Roots": "Dark roots", "Pastel Blue": "Blue", "Cherry Red": "Red", "Lavender Purple": "Purple", "Emerald Green": "Green",
   "Fringe / bangs": "Bangs", "Long & sleek": "Long", "Long braids": "Braided", "High ponytail": "Ponytail", "Bob / lob": "Short", "Beach waves": "Wavy",
+  "Editorial Lingerie & Stockings": "Lace & blazer", "Tiny Bikinis & Coastal Rocks": "Beach", "Fitted Gym Rompers (Mid-Squat)": "Gym", "Backless Satin & Penthouse": "Penthouse", "Festival & After-Hours": "Festival", "Luxury Resort & Yacht": "Yacht",
+  "After-Hours Gym & Iron": "Gym", "Grey Sweats & Morning Loft": "Morning loft", "Surf Break & Sunrise": "Surf", "Rooftop Bar & Tailored Suit": "Rooftop suit", "Open Shirt & Penthouse Night": "Penthouse", "Mountain Cabin & Firepit": "Cabin",
+  "Satin & Silk Night-Out": "Satin night", "Coastal Resort": "Coastal", "Lace Lingerie Editorial": "Lace & silk", "Streetwear Glam": "Streetwear",
   "Curvy Hourglass": "Hourglass", "Athletic Sculpted": "Sculpted", "Athletic Curvy": "Fit & curvy",
 };
 
@@ -251,7 +259,7 @@ export function ModelStudio({
   hub: ReactNode;
 }) {
   const [draft, setDraft] = useState<Draft>(draftFromModel(model));
-  const [speaking, setSpeaking] = useState(false);
+  const [speaking, setSpeaking] = useState("");
   const [starterId, setStarterId] = useState("");
   const [partnerId, setPartnerId] = useState("");
   const [hfConnected, setHfConnected] = useState(false);
@@ -357,20 +365,21 @@ export function ModelStudio({
     onStep(next);
   }
 
-  async function playVoice() {
-    if (speaking) {
-      stopVoice();
-      setSpeaking(false);
+  /** Plays a sample of one voice. Tapping the one that is playing stops it; tapping another switches to it. */
+  async function playVoice(voice: string) {
+    stopVoice();
+    if (speaking === voice) {
+      setSpeaking("");
       return;
     }
-    setSpeaking(true);
+    setSpeaking(voice);
     try {
       const first = draft.name.trim().split(" ")[0] || "your model";
-      await previewVoice(fitVoice(draft.voice, male), voiceScript({ ...(model as Model), ...draft, name: first } as Model), male);
+      await previewVoice(voice, voiceScript({ ...(model as Model), ...draft, voice, name: first } as Model), male);
     } catch (error) {
       toast(error instanceof Error ? error.message : "Voice preview failed");
     } finally {
-      setSpeaking(false);
+      setSpeaking((now) => (now === voice ? "" : now));
     }
   }
 
@@ -440,7 +449,7 @@ export function ModelStudio({
                 <LookCard
                   key={item}
                   tall
-                  photo={(male ? undefined : ETHNICITY_PHOTOS[item]) ?? null}
+                  photo={lookPhoto("eth", male, item)}
                   hex={tone?.hex}
                   label={item}
                   active={draft.ethnicity === item}
@@ -591,56 +600,65 @@ export function ModelStudio({
               </GhostButton>
             </div>
           </SectionBlock>
-          <SectionBlock title="Niche">
-            <div className="flex flex-wrap gap-2">
-              {(male ? MALE_NICHES : NICHES).map((item) => (
-                <Chip key={item} label={item} active={fitNiche(draft.niche, male, NICHES) === item} onClick={() => patch({ niche: item })} />
-              ))}
-            </div>
-            {draft.niche === "Custom" ? <TextInput placeholder={male ? "His niche" : "Her niche"} value={draft.customNiche} onChange={(e) => patch({ customNiche: e.target.value })} /> : null}
-          </SectionBlock>
-          <SectionBlock title="Personality">
-            <div className="flex flex-wrap gap-2">
-              {PERSONALITIES.map((item) => (
-                <Chip key={item} label={item} active={draft.personality === item} onClick={() => patch({ personality: item })} />
-              ))}
-            </div>
-            {draft.personality === "Custom" ? (
-              <TextInput placeholder={male ? "His personality" : "Her personality"} value={draft.customPersonality} onChange={(e) => patch({ customPersonality: e.target.value })} />
-            ) : null}
-          </SectionBlock>
-          <SectionBlock title="Outfit vibe" hint={`“Niche default” dresses ${male ? "him" : "her"} to match ${her} niche.`}>
-            <div className="flex flex-wrap gap-2">
-              {OUTFIT_VIBES.filter((v) => !male || v === "Niche default" || v === "Custom").map((item) => (
-                <Chip key={item} label={item} active={(draft.outfitVibe || "Niche default") === item} onClick={() => patch({ outfitVibe: item })} />
-              ))}
-            </div>
-            {draft.outfitVibe === "Custom" ? (
-              <TextInput placeholder={`Describe ${her} outfit`} value={draft.customOutfitVibe ?? ""} onChange={(e) => patch({ customOutfitVibe: e.target.value })} />
-            ) : null}
-          </SectionBlock>
-          <SectionBlock title="Voice">
-            <div className="flex flex-wrap gap-2">
-              {(male ? MALE_VOICES : VOICES).map((item) => (
-                <Chip key={item} label={item} active={fitVoice(draft.voice, male) === item} onClick={() => patch({ voice: item })} />
-              ))}
+          <SwipeRow title="Niche" name="niche" custom={draft.niche === "Custom"} onCustom={() => patch({ niche: "Custom" })}>
+            {(male ? MALE_NICHES : NICHES).filter((item) => item !== "Custom").map((item) => (
+              <LookCard key={item} tall photo={lookPhoto("niche", male, item)} label={item} active={fitNiche(draft.niche, male, NICHES) === item} onClick={() => patch({ niche: item })} />
+            ))}
+          </SwipeRow>
+          {draft.niche === "Custom" ? <TextInput placeholder={male ? "His niche" : "Her niche"} value={draft.customNiche} onChange={(e) => patch({ customNiche: e.target.value })} /> : null}
+          <SwipeRow title="Personality" name="mood" custom={draft.personality === "Custom"} onCustom={() => patch({ personality: "Custom" })}>
+            {PERSONALITIES.filter((item) => item !== "Custom").map((item) => (
+              <LookCard key={item} photo={lookPhoto("mood", male, item)} label={item} active={draft.personality === item} onClick={() => patch({ personality: item })} />
+            ))}
+          </SwipeRow>
+          {draft.personality === "Custom" ? (
+            <TextInput placeholder={male ? "His personality" : "Her personality"} value={draft.customPersonality} onChange={(e) => patch({ customPersonality: e.target.value })} />
+          ) : null}
+          <SwipeRow title="Outfit vibe" name="vibe" custom={draft.outfitVibe === "Custom"} onCustom={() => patch({ outfitVibe: "Custom" })}>
+            {OUTFIT_VIBES.filter((v) => v !== "Custom" && (!male || v === "Niche default")).map((item) => (
+              <LookCard
+                key={item}
+                tall
+                photo={item === "Niche default" ? lookPhoto("niche", male, fitNiche(draft.niche, male, NICHES)) : lookPhoto("vibe", male, item)}
+                label={item === "Niche default" ? `Match ${her} niche` : item}
+                active={(draft.outfitVibe || "Niche default") === item}
+                onClick={() => patch({ outfitVibe: item })}
+              />
+            ))}
+          </SwipeRow>
+          {draft.outfitVibe === "Custom" ? (
+            <TextInput placeholder={`Describe ${her} outfit`} value={draft.customOutfitVibe ?? ""} onChange={(e) => patch({ customOutfitVibe: e.target.value })} />
+          ) : null}
+          <SectionBlock title="Voice" hint="Tap a voice to hear it.">
+            <div className="grid grid-cols-2 gap-2" data-looks="voice">
+              {(male ? MALE_VOICES : VOICES).filter((item) => item !== "Custom").map((item) => {
+                const on = fitVoice(draft.voice, male) === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      patch({ voice: item });
+                      void playVoice(item);
+                    }}
+                    className={`flex min-h-[72px] items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left ${on ? "border-ink bg-ink text-page" : "border-line bg-page"}`}
+                  >
+                    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${on ? "bg-page text-ink" : "bg-ink text-page"}`}>{speaking === item ? <Square size={13} /> : <Play size={13} />}</span>
+                    <span className="min-w-0 text-sm font-semibold leading-4">{item}</span>
+                  </button>
+                );
+              })}
+              <LookCard photo={null} label="Custom" active={draft.voice === "Custom"} onClick={() => patch({ voice: "Custom" })} />
             </div>
             {draft.voice === "Custom" ? <TextInput placeholder={`Describe ${her} voice`} value={draft.customVoice} onChange={(e) => patch({ customVoice: e.target.value })} /> : null}
-            <button
-              type="button"
-              onClick={() => void playVoice()}
-              className="flex items-center gap-2 rounded-full border border-ink px-4 py-2.5 text-sm font-semibold text-accent"
-            >
-              {speaking ? <Square size={14} /> : <Play size={14} />}
-              {speaking ? "Stop preview" : "Play Voice Preview"}
-            </button>
           </SectionBlock>
           <SectionBlock title="Starter story · created when you save the model">
-            <div className="flex flex-wrap gap-2">
-              <Chip label="None" active={!starter} onClick={() => setStarterId("")} />
+            <div className={LOOK_GRID} data-looks="story">
               {STORY_TEMPLATES.map((template) => (
-                <Chip key={template.id} label={template.title} active={starterId === template.id} onClick={() => setStarterId(template.id)} />
+                <LookCard key={template.id} tall photo={lookPhoto("niche", male, male ? "After-Hours Gym & Iron" : "Fitted Gym Rompers (Mid-Squat)")} label={template.title} active={starterId === template.id} onClick={() => setStarterId(template.id)} />
               ))}
+              <LookCard photo={null} label="No story" active={!starter} onClick={() => setStarterId("")} />
             </div>
             {starter ? (
               <div className="space-y-3">
@@ -699,7 +717,7 @@ export function ModelStudio({
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
-              className="text-sm"
+              className="block w-full min-w-0 max-w-full text-sm"
               onChange={async (event) => {
                 const file = event.target.files?.[0];
                 if (!file) return;
