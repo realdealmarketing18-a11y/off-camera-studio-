@@ -606,7 +606,7 @@ export function ModelStudio({
               <LookCard
                 key={item.id}
                 tall
-                below={!male}
+                below
                 photo={lookPhoto("body", male, item.id)}
                 label={"label" in item ? item.label : item.id}
                 active={draft.bodyType === item.id}
