@@ -58,6 +58,11 @@ export const HAIR_COLORS = [
   { label: "Pastel Pink", hex: "#E9A7BC" },
   { label: "Brown with Highlights", hex: "#8A5A33" },
   { label: "Blonde, Dark Roots", hex: "#D9BC82" },
+  { label: "Silver", hex: "#B9BCC2" },
+  { label: "Pastel Blue", hex: "#8DB9DA" },
+  { label: "Cherry Red", hex: "#8E1424" },
+  { label: "Lavender Purple", hex: "#A88BC4" },
+  { label: "Emerald Green", hex: "#22593A" },
   { label: "Custom", hex: "#C5A059" },
 ] as const;
 
@@ -82,8 +87,8 @@ export const BODY_TYPES = [
   "Custom",
 ] as const;
 
-export const BUST_SIZES = ["Natural Medium", "Full", "Very Full", "Custom"] as const;
-export const HIP_BUILDS = ["Athletic", "Curvy", "Bold Hourglass", "Custom"] as const;
+export const BUST_SIZES = ["Small", "Natural Medium", "Full", "Very Full", "Custom"] as const;
+export const HIP_BUILDS = ["Slim", "Athletic", "Curvy", "Bold Hourglass", "Custom"] as const;
 
 export const VOICES = [
   "Sultry",

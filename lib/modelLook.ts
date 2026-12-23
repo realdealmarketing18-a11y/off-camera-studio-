@@ -67,6 +67,11 @@ export const HAIR_COLOR: Phrases = {
   "Pastel Pink": "soft pastel-pink hair",
   "Brown with Highlights": "dark brown hair with bold caramel-blonde face-framing highlights",
   "Blonde, Dark Roots": "bright blonde hair with visible dark brown roots",
+  "Silver": "bright metallic silver hair",
+  "Pastel Blue": "pastel blue hair",
+  "Cherry Red": "deep cherry-red hair",
+  "Lavender Purple": "soft lavender-purple hair",
+  "Emerald Green": "deep emerald-green hair",
 };
 
 export const EYES: Phrases = {
@@ -89,12 +94,14 @@ export const BODY: Phrases = {
 };
 
 export const BUST: Phrases = {
+  Small: "a small bust",
   "Natural Medium": "a natural medium bust",
   Full: "a full bust",
   "Very Full": "a very full bust",
 };
 
 export const HIPS: Phrases = {
+  Slim: "slim hips",
   Athletic: "athletic, toned hips",
   Curvy: "curvy hips",
   "Bold Hourglass": "wide hourglass hips",

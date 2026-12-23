@@ -2,7 +2,7 @@
 
 import { Camera, Check, Pencil, Play, Shuffle, Sparkles, Square, User } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { ETHNICITIES, EYE_COLORS, FACIAL_HAIR, HAIR_COLORS, HAIR_STYLES, MALE_HAIR_STYLES, MALE_VOICES, NICHES, PERSONALITIES, SKIN_TONES, VOICES, fitHair, fitVoice } from "@/lib/catalog";
+import { BUST_SIZES, ETHNICITIES, EYE_COLORS, FACIAL_HAIR, HAIR_COLORS, HAIR_STYLES, HIP_BUILDS, MALE_HAIR_STYLES, MALE_VOICES, NICHES, PERSONALITIES, SKIN_TONES, VOICES, fitHair, fitVoice } from "@/lib/catalog";
 import {
   BODY_CARDS,
   MALE_BODY_CARDS,
@@ -40,7 +40,7 @@ const ETHNICITY_PHOTOS: Record<string, string> = {
 /** One photo per look, all of the same example woman or man, in public/looks. */
 const LOOK_FILES: Record<string, string> = {
   "Jet Black": "jet-black", "Espresso Brown": "espresso", Chestnut: "chestnut", "Honey Blonde": "honey", "Platinum Blonde": "platinum", "Copper Red": "copper", "Split-Dye / Streaks": "split", "Pastel Pink": "pink",
-  Braided: "braided", Long: "long", Bangs: "bangs", Ponytail: "ponytail", Short: "short", Buns: "buns", Wavy: "wavy", Curly: "curly", "Messy Bun": "messy", "Brown with Highlights": "highlights", "Blonde, Dark Roots": "roots", "Buzz Cut": "buzz", "Textured Crop": "crop", "Slicked Back": "slick",
+  Braided: "braided", Long: "long", Bangs: "bangs", Ponytail: "ponytail", Short: "short", Buns: "buns", Wavy: "wavy", Curly: "curly", "Messy Bun": "messy", "Brown with Highlights": "highlights", "Blonde, Dark Roots": "roots", "Silver": "silver", "Pastel Blue": "blue", "Cherry Red": "red", "Lavender Purple": "purple", "Emerald Green": "green", "Buzz Cut": "buzz", "Textured Crop": "crop", "Slicked Back": "slick",
   "Curvy Hourglass": "hourglass", "Slim-Thick": "slim-thick", "Bold Voluptuous": "voluptuous", "Athletic Curvy": "athletic-curvy", "Athletic Sculpted": "sculpted", "Plus-Size Curvy": "plus", Athletic: "athletic", Muscular: "muscular", Lean: "lean",
   "Dark Brown": "dark-brown", "Warm Brown": "warm-brown", "Amber / Hazel": "hazel", Green: "green", Blue: "blue", Violet: "violet", Grey: "grey",
 };
@@ -90,37 +90,47 @@ function Card({ active, onClick, children, className = "" }: { active: boolean; 
 
 const LOOK_GRID = "grid grid-cols-3 gap-2 sm:grid-cols-5";
 
-/** A look shown on a face: tap the photo to pick it. "Custom" has a pencil in place of a photo. */
-function LookCard({ photo, label, active, onClick, wide, tall, hint, hex }: { photo: string | null; label: string; active: boolean; onClick: () => void; wide?: boolean; tall?: boolean; hint?: string; hex?: string }) {
-  const custom = label === "Custom";
+/** One-line names for the photo cards. The full name is still what goes in the prompts. */
+const SHORT_LABELS: Record<string, string> = {
+  "Jet Black": "Black", "Espresso Brown": "Espresso", "Honey Blonde": "Honey", "Platinum Blonde": "Platinum", "Copper Red": "Ginger", "Split-Dye / Streaks": "Split-dye", "Pastel Pink": "Pink",
+  "Brown with Highlights": "Highlights", "Blonde, Dark Roots": "Dark roots", "Pastel Blue": "Blue", "Cherry Red": "Red", "Lavender Purple": "Purple", "Emerald Green": "Green",
+  "Fringe / bangs": "Bangs", "Long & sleek": "Long", "Long braids": "Braided", "High ponytail": "Ponytail", "Bob / lob": "Short", "Beach waves": "Wavy",
+  "Curvy Hourglass": "Hourglass", "Athletic Sculpted": "Sculpted", "Athletic Curvy": "Fit & curvy",
+};
+
+/** A look shown on a model: the photo fills the card with its name on top. "Custom" is a full-width bar. */
+function LookCard({ photo, label, active, onClick, wide, tall, hex, className = "" }: { photo: string | null; label: string; active: boolean; onClick: () => void; wide?: boolean; tall?: boolean; hex?: string; className?: string }) {
+  const ring = active ? "border-ink ring-2 ring-ink" : "border-line";
+  if (label === "Custom") {
+    return (
+      <button type="button" aria-pressed={active} onClick={onClick} className={`col-span-full flex min-h-14 items-center justify-center gap-2.5 rounded-2xl border-2 bg-page text-sm font-semibold ${ring}`}>
+        <span className="grid h-8 w-8 place-items-center rounded-full border border-dashed border-accent text-accent"><Pencil size={14} /></span>
+        Describe your own
+      </button>
+    );
+  }
+  if (!photo && !hex) {
+    return (
+      <button type="button" aria-pressed={active} onClick={onClick} className={`flex min-h-14 items-center justify-center rounded-2xl border-2 px-2 text-center text-sm font-semibold ${active ? "border-ink bg-ink text-page" : "border-line bg-page"} ${className}`}>
+        {label}
+      </button>
+    );
+  }
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`flex flex-col overflow-hidden rounded-xl border-2 bg-page text-left ${active ? "border-ink" : "border-line"}`}
+      className={`relative block w-full overflow-hidden rounded-2xl border-2 bg-white text-left ${wide ? "aspect-[2/1]" : tall ? "aspect-[10/13]" : "aspect-square"} ${ring} ${className}`}
     >
-      {photo || custom || hex ? (
-      <span className={`block w-full shrink-0 ${!photo ? "min-h-16 flex-1" : wide ? "aspect-[5/2]" : tall ? "aspect-[5/8]" : "aspect-[4/5]"}`}>
-        {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover" />
-        ) : custom ? (
-          <span className="grid h-full place-items-center bg-tint text-accent">
-            <Pencil size={22} />
-          </span>
-        ) : (
-          <span className="block h-full" style={{ background: hex }} />
-        )}
-      </span>
-      ) : null}
-      <span className={`flex min-h-9 w-full items-center ${photo ? "flex-1" : ""} justify-between gap-1 px-2 py-1.5 text-xs leading-4 ${active ? "bg-ink font-bold text-page" : "text-ink"}`}>
-        <span>
-          {custom ? "Describe your own" : label}
-          {hint ? <span className={`block font-normal ${active ? "text-page/80" : "text-muted"}`}>{hint}</span> : null}
-        </span>
-        {active ? <Check size={14} className="shrink-0" /> : null}
-      </span>
+      {photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <span className="absolute inset-0" style={{ background: hex }} />
+      )}
+      <span className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-2.5 pb-1.5 ${wide ? "pt-3" : "pt-6"} text-[13px] font-semibold leading-4 text-white`}>{SHORT_LABELS[label] ?? label}</span>
+      {active ? <span className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-ink text-page"><Check size={14} /></span> : null}
     </button>
   );
 }
@@ -404,35 +414,19 @@ export function ModelStudio({
       {step === 2 ? (
         <div className="space-y-5">
           <StepTitle title="Model & Ethnicity" hint={`Tap the model that looks closest to ${her} ethnicity. The skin tone follows, and you can fine-tune it below.`} />
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          <div className={LOOK_GRID} data-looks="ethnicity">
             {ETHNICITIES.map((item) => {
               const tone = ETHNICITY_TONES[item];
-              const photo = male ? undefined : ETHNICITY_PHOTOS[item];
               return (
-                <Card
+                <LookCard
                   key={item}
+                  tall
+                  photo={(male ? undefined : ETHNICITY_PHOTOS[item]) ?? null}
+                  hex={tone?.hex}
+                  label={item}
                   active={draft.ethnicity === item}
                   onClick={() => patch(tone && tone.skin !== "Custom" ? { ethnicity: item, skinTone: tone.skin } : { ethnicity: item })}
-                >
-                  <span className="relative block aspect-[3/4] w-full" data-ethnicity={item}>
-                    {photo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={photo} alt="" className="h-full w-full object-cover object-top" />
-                    ) : (
-                      <span className="flex h-full flex-col items-center justify-center gap-2 px-2 text-center">
-                        {item === "Custom" ? (
-                          <Pencil size={22} className="text-muted" />
-                        ) : (
-                          <>
-                            <span className="h-9 w-9 rounded-full border border-black/10" style={{ background: tone?.hex }} />
-                            <span className="text-[11px] text-muted">Photo needed</span>
-                          </>
-                        )}
-                      </span>
-                    )}
-                  </span>
-                  <span className="block px-2.5 py-2 text-sm font-semibold">{item === "Custom" ? "Describe your own" : item}</span>
-                </Card>
+                />
               );
             })}
           </div>
@@ -503,19 +497,41 @@ export function ModelStudio({
       {step === 4 ? (
         <div className="space-y-5">
           <StepTitle title="Body & Silhouette" hint={`Every model is a fictional adult ${male ? "man" : "woman"}, ${PRO_MIN_AGE}–${PRO_MAX_AGE}.`} />
-          <div className={`grid gap-2 ${male ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-3"}`} data-looks="body">
-            {(male ? MALE_BODY_CARDS : BODY_CARDS).map((item) => (
-              <LookCard
-                key={item.id}
-                tall
-                photo={lookPhoto("body", male, item.id)}
-                label={"label" in item ? item.label : item.id}
-                hint={item.hint}
-                active={draft.bodyType === item.id}
-                onClick={() => patch({ bodyType: item.id, ...("bustSize" in item ? { bustSize: item.bustSize, hipBuild: item.hipBuild } : {}) })}
-              />
-            ))}
-          </div>
+          <SectionBlock title="Body type">
+            <div className="grid grid-cols-3 gap-2" data-looks="body">
+              {(male ? MALE_BODY_CARDS : BODY_CARDS).map((item) => (
+                <LookCard
+                  key={item.id}
+                  tall
+                  photo={lookPhoto("body", male, item.id)}
+                  label={"label" in item ? item.label : item.id}
+                  active={draft.bodyType === item.id}
+                  onClick={() => patch({ bodyType: item.id, ...("bustSize" in item ? { bustSize: item.bustSize, hipBuild: item.hipBuild } : {}) })}
+                />
+              ))}
+            </div>
+            <p className="text-sm text-muted">{(male ? MALE_BODY_CARDS : BODY_CARDS).find((item) => item.id === draft.bodyType)?.hint ?? "Tap the shape you want."}</p>
+          </SectionBlock>
+          {male ? null : (
+            <>
+              <SectionBlock title="Bust">
+                <div className="grid grid-cols-4 gap-2" data-looks="bust">
+                  {BUST_SIZES.map((item) => (
+                    <LookCard key={item} photo={null} label={item === "Natural Medium" ? "Medium" : item === "Very Full" ? "Extra full" : item} active={draft.bustSize === item} onClick={() => patch({ bustSize: item })} />
+                  ))}
+                </div>
+                {draft.bustSize === "Custom" ? <TextInput placeholder="Describe her bust" value={draft.customBustSize} onChange={(e) => patch({ customBustSize: e.target.value })} /> : null}
+              </SectionBlock>
+              <SectionBlock title="Hips">
+                <div className="grid grid-cols-4 gap-2" data-looks="hips">
+                  {HIP_BUILDS.map((item) => (
+                    <LookCard key={item} photo={null} label={item === "Bold Hourglass" ? "Wide" : item} active={draft.hipBuild === item} onClick={() => patch({ hipBuild: item })} />
+                  ))}
+                </div>
+                {draft.hipBuild === "Custom" ? <TextInput placeholder="Describe her hips" value={draft.customHipBuild} onChange={(e) => patch({ customHipBuild: e.target.value })} /> : null}
+              </SectionBlock>
+            </>
+          )}
           <SectionBlock title={`Age · ${PRO_MIN_AGE}–${PRO_MAX_AGE}`}>
             <div className="flex items-center gap-3">
               <button
