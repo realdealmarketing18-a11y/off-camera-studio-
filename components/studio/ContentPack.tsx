@@ -47,7 +47,7 @@ export function ContentPack({
   const [busy, setBusy] = useState("");
   const [problem, setProblem] = useState("");
   const pack = model.pack;
-  const first = model.name.split(" ")[0];
+  const first = model.name.trim().split(/\s+/)[0];
   const mine = pack ? pack.storyIds.map((id) => stories.find((s) => s.id === id)).filter((s): s is StoryArc => Boolean(s)) : [];
   const groups = pack ? [...new Set(pack.shots.map((s) => s.group))] : [];
 
@@ -73,6 +73,9 @@ export function ContentPack({
       setBusy("");
     }
   }
+
+  // Nothing to make until the model has a name.
+  if (!first) return null;
 
   return (
     <section data-testid="content-pack" className="studio-card mb-6 space-y-4 p-4 md:p-5">
