@@ -67,19 +67,21 @@ function photo(m: Model, scene: string, outfit: string, light: string, aspect: s
   const refs = m.sheetUrl
     ? `The ${noun} in the two attached pictures is one fictional AI-generated character, an adult of ${m.age}. The first picture is ${his} photo, the second is ${his} character sheet. Keep ${them} exactly the same: face, ${eyes}, ${hair}, natural skin tone. Copy ${his} body shape and proportions from the character sheet, no slimmer and no fuller.`
     : `The ${noun} in the attached photo is a fictional AI-generated character, an adult of ${m.age}. Keep ${them} exactly the same: face, ${eyes}, ${hair}, body and natural skin tone.`;
-  return `Create a photo, ${aspect}. It must look like a real, unretouched photo, not a render, not an ad, not a beauty shot.
+  return `Create a photo, ${aspect}. It must look like a real, unretouched photo taken spontaneously by another person, not a render, not an ad, not a beauty shot.
 
 ${refs}
 
 Scene: ${scene}. ${male ? "He" : "She"} wears ${outfit}.${crowd ? `\n\n${crowd}` : ""}
 
-Camera: 35mm film photo, 50mm lens at f/2, ISO 1600, visible film grain, slightly soft, slightly off-level.
-Light: only ${light}. One side of the face falls into soft shadow, but the eyes are easy to see. Muted, natural colours, no orange glow.
-Skin: visible pores, fine lines, small blemishes, uneven tone, a little shine only on the nose and forehead. No smoothing.
+Camera: 35mm analog colour film, 50mm lens at f/2, ISO 1600, handheld, slightly off-level. Focus on the eyes with gradual softness, subtle organic grain.
+Light: only ${light}. One side of the face falls into soft shadow, but the eyes are easy to see. Muted, natural colours, realistic white balance, no orange glow, natural reflections in the eyes.
+Skin: visible natural pores, fine lines, peach fuzz, small blemishes, uneven pigmentation, natural under-eye texture, a little shine only where the light hits. Keep the natural facial asymmetry. No smoothing.
+Hair: individual strands, loose flyaways, a few strands out of place.
+Moment: caught mid-expression, relaxed jaw, a slightly uneven smile, relaxed shoulders, natural hands. Real fabric with wrinkles, stitching and folds.
 
 Everyone is clearly an adult and fully dressed. ${layout}
 
-Avoid: airbrushed skin, orange tan, glossy skin, perfect hair, HDR, studio lighting, everything in focus. No text, no logo, no watermark.`;
+Avoid: plastic or waxy skin, airbrushing, beauty filters, heavy makeup, perfect symmetry, overly white teeth, orange tan, perfect hair, CGI, HDR, studio lighting, artificial glow, body reshaping, extra fingers, everything in focus. No text, no logo, no watermark.`;
 }
 
 const TALL = "tall vertical 9:16";

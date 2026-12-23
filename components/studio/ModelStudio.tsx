@@ -44,11 +44,13 @@ const LOOK_FILES: Record<string, string> = {
   "Curvy Hourglass": "hourglass", "Slim-Thick": "slim-thick", "Bold Voluptuous": "voluptuous", "Athletic Curvy": "athletic-curvy", "Athletic Sculpted": "sculpted", "Plus-Size Curvy": "plus", Athletic: "athletic", Muscular: "muscular", Lean: "lean",
   "Dark Brown": "dark-brown", "Warm Brown": "warm-brown", "Amber / Hazel": "hazel", Green: "green", Blue: "blue", Violet: "violet", Grey: "grey",
 };
+const BUST_FILES: Record<string, string> = { Small: "small", "Natural Medium": "medium", Full: "large", "Very Full": "xl" };
+const HIP_FILES: Record<string, string> = { Slim: "slim", Athletic: "athletic", Curvy: "medium", "Bold Hourglass": "large" };
 const FACE_FILES: Record<string, string> = { "Clean-Shaven": "shaven", "Light Stubble": "light", "Heavy Stubble": "heavy", "Short Beard": "short", "Full Beard": "full", Goatee: "goatee", Mustache: "mustache" };
 /** The men's photos are still being made. Until then his choices show a colour or plain text, never an empty picture. */
 const MALE_PHOTOS_READY = false;
-const lookPhoto = (kind: "style" | "color" | "eyes" | "face" | "body", male: boolean, item: string) => {
-  const file = (kind === "face" ? FACE_FILES : LOOK_FILES)[item];
+const lookPhoto = (kind: "style" | "color" | "eyes" | "face" | "body" | "bust" | "hips", male: boolean, item: string) => {
+  const file = (kind === "face" ? FACE_FILES : kind === "bust" ? BUST_FILES : kind === "hips" ? HIP_FILES : LOOK_FILES)[item];
   if (male && !MALE_PHOTOS_READY) return null;
   return file ? `looks/${male ? "m" : "w"}-${kind}-${file}.jpg` : null;
 };
@@ -89,6 +91,23 @@ function Card({ active, onClick, children, className = "" }: { active: boolean; 
 }
 
 const LOOK_GRID = "grid grid-cols-3 gap-2 sm:grid-cols-5";
+
+/** A row of photo cards that swipes sideways, with a small Custom button in the corner. */
+function SwipeRow({ title, name, custom, onCustom, children }: { title: string; name: string; custom: boolean; onCustom: () => void; children: ReactNode }) {
+  return (
+    <section className="studio-card space-y-3 p-4 md:p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-lg font-semibold text-ink">{title}</h3>
+        <button type="button" aria-pressed={custom} onClick={onCustom} className={`flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold ${custom ? "border-ink bg-ink text-page" : "border-line bg-page"}`}>
+          <Pencil size={14} /> Custom
+        </button>
+      </div>
+      <div className="hide-scroll -mx-4 grid snap-x auto-cols-[30%] grid-flow-col gap-2 overflow-x-auto px-4 py-1 md:auto-cols-[150px]" data-looks={name}>
+        {children}
+      </div>
+    </section>
+  );
+}
 
 /** One-line names for the photo cards. The full name is still what goes in the prompts. */
 const SHORT_LABELS: Record<string, string> = {
@@ -497,39 +516,33 @@ export function ModelStudio({
       {step === 4 ? (
         <div className="space-y-5">
           <StepTitle title="Body & Silhouette" hint={`Every model is a fictional adult ${male ? "man" : "woman"}, ${PRO_MIN_AGE}–${PRO_MAX_AGE}.`} />
-          <SectionBlock title="Body type">
-            <div className="grid grid-cols-3 gap-2" data-looks="body">
-              {(male ? MALE_BODY_CARDS : BODY_CARDS).map((item) => (
-                <LookCard
-                  key={item.id}
-                  tall
-                  photo={lookPhoto("body", male, item.id)}
-                  label={"label" in item ? item.label : item.id}
-                  active={draft.bodyType === item.id}
-                  onClick={() => patch({ bodyType: item.id, ...("bustSize" in item ? { bustSize: item.bustSize, hipBuild: item.hipBuild } : {}) })}
-                />
-              ))}
-            </div>
-            <p className="text-sm text-muted">{(male ? MALE_BODY_CARDS : BODY_CARDS).find((item) => item.id === draft.bodyType)?.hint ?? "Tap the shape you want."}</p>
-          </SectionBlock>
+          <SwipeRow title="Body type" name="body" custom={draft.bodyType === "Custom"} onCustom={() => patch({ bodyType: "Custom" })}>
+            {(male ? MALE_BODY_CARDS : BODY_CARDS).map((item) => (
+              <LookCard
+                key={item.id}
+                tall
+                photo={lookPhoto("body", male, item.id)}
+                label={"label" in item ? item.label : item.id}
+                active={draft.bodyType === item.id}
+                onClick={() => patch({ bodyType: item.id, ...("bustSize" in item ? { bustSize: item.bustSize, hipBuild: item.hipBuild } : {}) })}
+              />
+            ))}
+          </SwipeRow>
+          {draft.bodyType === "Custom" ? <TextInput placeholder={`Describe ${her} body`} value={draft.customBodyType} onChange={(e) => patch({ customBodyType: e.target.value })} /> : null}
           {male ? null : (
             <>
-              <SectionBlock title="Bust">
-                <div className="grid grid-cols-4 gap-2" data-looks="bust">
-                  {BUST_SIZES.map((item) => (
-                    <LookCard key={item} photo={null} label={item === "Natural Medium" ? "Medium" : item === "Very Full" ? "Extra full" : item} active={draft.bustSize === item} onClick={() => patch({ bustSize: item })} />
-                  ))}
-                </div>
-                {draft.bustSize === "Custom" ? <TextInput placeholder="Describe her bust" value={draft.customBustSize} onChange={(e) => patch({ customBustSize: e.target.value })} /> : null}
-              </SectionBlock>
-              <SectionBlock title="Hips">
-                <div className="grid grid-cols-4 gap-2" data-looks="hips">
-                  {HIP_BUILDS.map((item) => (
-                    <LookCard key={item} photo={null} label={item === "Bold Hourglass" ? "Wide" : item} active={draft.hipBuild === item} onClick={() => patch({ hipBuild: item })} />
-                  ))}
-                </div>
-                {draft.hipBuild === "Custom" ? <TextInput placeholder="Describe her hips" value={draft.customHipBuild} onChange={(e) => patch({ customHipBuild: e.target.value })} /> : null}
-              </SectionBlock>
+              <SwipeRow title="Breast size" name="bust" custom={draft.bustSize === "Custom"} onCustom={() => patch({ bustSize: "Custom" })}>
+                {BUST_SIZES.filter((item) => item !== "Custom").map((item) => (
+                  <LookCard key={item} tall photo={lookPhoto("bust", male, item)} label={item === "Natural Medium" ? "Medium" : item === "Full" ? "Large" : item === "Very Full" ? "XL" : item} active={draft.bustSize === item} onClick={() => patch({ bustSize: item })} />
+                ))}
+              </SwipeRow>
+              {draft.bustSize === "Custom" ? <TextInput placeholder="Describe her breast size" value={draft.customBustSize} onChange={(e) => patch({ customBustSize: e.target.value })} /> : null}
+              <SwipeRow title="Butt size" name="hips" custom={draft.hipBuild === "Custom"} onCustom={() => patch({ hipBuild: "Custom" })}>
+                {HIP_BUILDS.filter((item) => item !== "Custom").map((item) => (
+                  <LookCard key={item} tall photo={lookPhoto("hips", male, item)} label={item === "Slim" ? "Skinny" : item === "Curvy" ? "Medium" : item === "Bold Hourglass" ? "Large" : item} active={draft.hipBuild === item} onClick={() => patch({ hipBuild: item })} />
+                ))}
+              </SwipeRow>
+              {draft.hipBuild === "Custom" ? <TextInput placeholder="Describe her butt size" value={draft.customHipBuild} onChange={(e) => patch({ customHipBuild: e.target.value })} /> : null}
             </>
           )}
           <SectionBlock title={`Age · ${PRO_MIN_AGE}–${PRO_MAX_AGE}`}>

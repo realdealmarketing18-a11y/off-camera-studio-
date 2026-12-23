@@ -67,7 +67,7 @@ export function defaultSetup(modelId: string): Setup {
     scene: m.defaultScene,
     outfit: m.defaultOutfit,
     action: STUDIO_ACTIONS[0].id,
-    format: "iphone-12",
+    format: "real-photo",
     quality: "quick-test",
     camera: CAMERA_MOVES[0].id,
     episode1: true,

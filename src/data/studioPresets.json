@@ -563,6 +563,12 @@
   ],
   "formats": [
     {
+      "id": "real-photo",
+      "label": "Real Photo · best for ChatGPT",
+      "kind": "photo",
+      "template": "Create a vertical 9:16 photograph of {{name}}, a fictional AI-generated character, a {{age}}. It must read as a real, unretouched photograph captured spontaneously by another person.\nIdentity: use the attached picture of {{name}} as the only reference for her. Preserve her exact face shape, eyes, nose, lips, jawline, freckles, hair, skin tone and natural body proportions: {{look}}. Keep her natural facial asymmetry. No beautification, no reshaping. If a second picture is attached, use it only for the outfit.\nScene: {{setting}}, with ordinary background objects.\nOutfit: wearing {{outfit}}. Realistic fabric texture, stitching, wrinkles, gravity, tension and folds. Clothed, PG-13.\nPose: {{action}}. Natural weight distribution, relaxed shoulders, anatomically correct hands, believable finger placement.\nExpression: warm, knowing half-smile, eyes on the camera, caught mid-moment. Relaxed jaw, subtle micro-expression, the smile slightly uneven.\nCamera: 35mm analog colour film, 50mm prime lens at f/2, ISO 1600, handheld, slightly off-level. Focus on her eyes with gradual softness, natural depth of field, subtle organic grain.\nLight: {{light}}, coming from one side. Believable shadows and falloff, natural reflections in her eyes, muted colours, realistic white balance, no orange cast.\nSkin: visible natural pores, fine lines, peach fuzz, subtle blemishes, uneven pigmentation, natural under-eye texture, a little sheen only where the light hits.\nHair: individual strands, loose flyaways, uneven waves, a few strands falling across her face.\nAvoid: plastic skin, waxy skin, airbrushing, beauty filters, heavy makeup, perfect symmetry, artificial eyes, overly white teeth, exaggerated pores, CGI, 3D rendering, HDR, excessive sharpening, studio lighting, artificial glow, body reshaping, face changing, distorted anatomy, extra fingers, no nudity, no teen or youthful features, no text, no logos, no watermarks."
+    },
+    {
       "id": "iphone-12",
       "label": "iPhone Realism · 12 sections",
       "kind": "photo",
