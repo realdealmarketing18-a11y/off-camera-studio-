@@ -382,3 +382,6 @@ export function slugify(name: string): string {
     .replace(/^-+|-+$/g, "");
   return clean || "new-ai-model";
 }
+
+/** The ethnicity as it should read for him or her: a man is Latino, not Latina. */
+export const ethnicityFor = (ethnicity: string, male: boolean) => (male && ethnicity === "Latina" ? "Latino" : ethnicity);

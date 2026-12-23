@@ -1,5 +1,5 @@
 import { adultAgePhrase, adultAgeShort } from "./age";
-import { NICHES, fitVoice, resolveVal, SCENES, type ScenePreset } from "./catalog";
+import { NICHES, ethnicityFor, fitVoice, resolveVal, SCENES, type ScenePreset } from "./catalog";
 import { fitNiche } from "./maleNiches";
 import { bodyOf, describeModel, measurements } from "./modelLook";
 import type { AspectRatio, Model } from "./types";
@@ -79,7 +79,7 @@ export function buildStructuredJson(
   lookLock = true,
 ): string {
   const scene = getScene(sceneId);
-  const ethnicity = resolveVal(model.ethnicity, model.customEthnicity);
+  const ethnicity = ethnicityFor(resolveVal(model.ethnicity, model.customEthnicity), model.gender === "Male");
   const skin = resolveVal(model.skinTone, model.customSkinTone);
   const hairStyle = resolveVal(model.hairStyle, model.customHairStyle);
   const hairColor = resolveVal(model.hairColor, model.customHairColor);
@@ -202,7 +202,7 @@ export function buildCharacterCard(model: Model): string {
     "",
     `- Style: ${model.style}`,
     `- Engine: ${model.engine}`,
-    `- Ethnicity: ${resolveVal(model.ethnicity, model.customEthnicity)}`,
+    `- Ethnicity: ${ethnicityFor(resolveVal(model.ethnicity, model.customEthnicity), model.gender === "Male")}`,
     `- Skin: ${resolveVal(model.skinTone, model.customSkinTone)}`,
     `- Hair: ${model.customHairColor.trim() || model.hairColor} · ${
       model.customHairStyle.trim() && model.customHairStyle.trim() !== model.customHairColor.trim()

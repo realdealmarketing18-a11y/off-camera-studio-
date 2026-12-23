@@ -2,7 +2,7 @@
 
 import { Camera, Check, Pencil, Play, Shuffle, Sparkles, Square, User } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { BUST_SIZES, ETHNICITIES, EYE_COLORS, FACIAL_HAIR, HAIR_COLORS, HAIR_STYLES, HIP_BUILDS, MALE_HAIR_STYLES, MALE_VOICES, NICHES, PERSONALITIES, SKIN_TONES, VOICES, fitHair, fitVoice } from "@/lib/catalog";
+import { BUST_SIZES, ETHNICITIES, EYE_COLORS, FACIAL_HAIR, HAIR_COLORS, HAIR_STYLES, HIP_BUILDS, MALE_HAIR_STYLES, MALE_VOICES, NICHES, PERSONALITIES, SKIN_TONES, VOICES, ethnicityFor, fitHair, fitVoice } from "@/lib/catalog";
 import {
   BODY_CARDS,
   MALE_BODY_CARDS,
@@ -527,7 +527,7 @@ export function ModelStudio({
                   tall
                   photo={lookPhoto("eth", male, item)}
                   hex={tone?.hex}
-                  label={item}
+                  label={ethnicityFor(item, male)}
                   active={draft.ethnicity === item}
                   onClick={() => patch(tone && tone.skin !== "Custom" ? { ethnicity: item, skinTone: tone.skin } : { ethnicity: item })}
                 />
@@ -556,7 +556,7 @@ export function ModelStudio({
           <SectionBlock title="Hair style">
             <div className={LOOK_GRID} data-looks="style">
               {(male ? MALE_HAIR_STYLES : HAIR_STYLES).map((item) => (
-                <LookCard key={item} photo={lookPhoto("style", male, item)} label={item === "Custom" ? item : (male ? MALE_HAIR_STYLE_HINTS : HAIR_STYLE_HINTS)[item]} active={fitHair(draft.hairStyle, male) === item} onClick={() => patch({ hairStyle: item })} />
+                <LookCard key={item} below photo={lookPhoto("style", male, item)} label={item === "Custom" ? item : (male ? MALE_HAIR_STYLE_HINTS : HAIR_STYLE_HINTS)[item]} active={fitHair(draft.hairStyle, male) === item} onClick={() => patch({ hairStyle: item })} />
               ))}
             </div>
             {draft.hairStyle === "Custom" ? (

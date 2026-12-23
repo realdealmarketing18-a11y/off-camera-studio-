@@ -6,7 +6,7 @@
 // "step" framing, no youthful framing.
 
 import { MAX_AGE, MIN_AGE, adultAgePhrase, clampAge } from "./age";
-import { NICHES, facialHairText, fitHair, fitVoice, resolveVal } from "./catalog";
+import { NICHES, ethnicityFor, facialHairText, fitHair, fitVoice, resolveVal } from "./catalog";
 import { MALE_NICHE, fitNiche } from "./maleNiches";
 import { bodyOf, describeModel, hairOf, measurements } from "./modelLook";
 import type { Model } from "./types";
@@ -375,7 +375,7 @@ export function traits(m: Model) {
     first: m.name.split(" ")[0],
     male,
     age: adultAgePhrase(m.age, male ? "Male" : "Female").toLowerCase(),
-    ethnicity: resolveVal(m.ethnicity, m.customEthnicity),
+    ethnicity: ethnicityFor(resolveVal(m.ethnicity, m.customEthnicity), m.gender === "Male"),
     skin: describeModel(m).skin,
     hairStyle: resolveVal(fitHair(m.hairStyle, male), m.customHairStyle),
     hairColor: resolveVal(m.hairColor, m.customHairColor),
