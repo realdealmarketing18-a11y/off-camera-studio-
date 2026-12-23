@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Pencil, Play, Shuffle, Sparkles, Square, User } from "lucide-react";
+import { Camera, Check, Pencil, Play, Shuffle, Sparkles, Square, User } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ETHNICITIES, EYE_COLORS, FACIAL_HAIR, HAIR_COLORS, HAIR_STYLES, MALE_HAIR_STYLES, MALE_VOICES, NICHES, PERSONALITIES, SKIN_TONES, VOICES, fitHair, fitVoice } from "@/lib/catalog";
 import {
@@ -37,6 +37,18 @@ const ETHNICITY_PHOTOS: Record<string, string> = {
   Asian: "ethnicity/asian.jpg",
 };
 
+/** One photo per look, all of the same example woman or man, in public/looks. */
+const LOOK_FILES: Record<string, string> = {
+  "Jet Black": "jet-black", "Espresso Brown": "espresso", Chestnut: "chestnut", "Honey Blonde": "honey", "Platinum Blonde": "platinum", "Copper Red": "copper", "Split-Dye / Streaks": "split", "Pastel Pink": "pink",
+  Braided: "braided", Long: "long", Bangs: "bangs", Ponytail: "ponytail", Short: "short", Buns: "buns", Wavy: "wavy", "Buzz Cut": "buzz", "Textured Crop": "crop", "Slicked Back": "slick",
+  "Dark Brown": "dark-brown", "Warm Brown": "warm-brown", "Amber / Hazel": "hazel", Green: "green", Blue: "blue", Violet: "violet", Grey: "grey",
+};
+const FACE_FILES: Record<string, string> = { "Clean-Shaven": "shaven", "Light Stubble": "light", "Heavy Stubble": "heavy", "Short Beard": "short", "Full Beard": "full", Goatee: "goatee", Mustache: "mustache" };
+const lookPhoto = (kind: "style" | "color" | "eyes" | "face", male: boolean, item: string) => {
+  const file = (kind === "face" ? FACE_FILES : LOOK_FILES)[item];
+  return file ? `looks/${male ? "m" : "w"}-${kind}-${file}.jpg` : null;
+};
+
 type Draft = ReturnType<typeof emptyDraft>;
 
 /** The starter story picked in step 5, created when the model is saved. */
@@ -68,6 +80,35 @@ function Card({ active, onClick, children, className = "" }: { active: boolean; 
         }`}
       />
       {children}
+    </button>
+  );
+}
+
+const LOOK_GRID = "grid grid-cols-3 gap-2 sm:grid-cols-5";
+
+/** A look shown on a face: tap the photo to pick it. "Custom" has a pencil in place of a photo. */
+function LookCard({ photo, label, active, onClick, wide }: { photo: string | null; label: string; active: boolean; onClick: () => void; wide?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`flex flex-col overflow-hidden rounded-xl border-2 bg-page text-left ${active ? "border-ink" : "border-line"}`}
+    >
+      <span className={`block w-full shrink-0 ${wide ? "aspect-[2/1]" : "aspect-[4/5]"}`}>
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover" />
+        ) : (
+          <span className="grid h-full place-items-center bg-tint text-accent">
+            <Pencil size={22} />
+          </span>
+        )}
+      </span>
+      <span className={`flex min-h-9 w-full flex-1 items-center justify-between gap-1 px-2 py-1.5 text-xs leading-4 ${active ? "bg-ink font-bold text-page" : "text-ink"}`}>
+        {label === "Custom" ? "Describe your own" : label}
+        {active ? <Check size={14} className="shrink-0" /> : null}
+      </span>
     </button>
   );
 }
@@ -401,14 +442,11 @@ export function ModelStudio({
 
       {step === 3 ? (
         <div className="space-y-5">
-          <StepTitle title="Face & Hair" hint={male ? "Hair, facial hair, colour and eyes. Defaults are already picked." : "Hair style, hair colour and eyes. Defaults are already picked."} />
+          <StepTitle title="Face & Hair" hint={male ? "Tap the look you want for him. These are example faces; his own comes from your choices." : "Tap the look you want for her. These are example faces; her own comes from your choices."} />
           <SectionBlock title="Hair style">
-            <div className="grid grid-cols-4 gap-2">
+            <div className={LOOK_GRID} data-looks="style">
               {(male ? MALE_HAIR_STYLES : HAIR_STYLES).map((item) => (
-                <Card key={item} active={fitHair(draft.hairStyle, male) === item} onClick={() => patch({ hairStyle: item })} className="px-2.5 py-3">
-                  <span className="block text-sm font-semibold">{item}</span>
-                  <span className="block text-[10px] leading-3 text-muted">{(male ? MALE_HAIR_STYLE_HINTS : HAIR_STYLE_HINTS)[item]}</span>
-                </Card>
+                <LookCard key={item} photo={lookPhoto("style", male, item)} label={item === "Custom" ? item : (male ? MALE_HAIR_STYLE_HINTS : HAIR_STYLE_HINTS)[item]} active={fitHair(draft.hairStyle, male) === item} onClick={() => patch({ hairStyle: item })} />
               ))}
             </div>
             {draft.hairStyle === "Custom" ? (
@@ -417,9 +455,9 @@ export function ModelStudio({
           </SectionBlock>
           {male ? (
             <SectionBlock title="Facial hair">
-              <div className="flex flex-wrap gap-2">
+              <div className={LOOK_GRID} data-looks="face">
                 {Object.keys(FACIAL_HAIR).map((item) => (
-                  <Chip key={item} label={item} active={(draft.facialHair || "Light Stubble") === item} onClick={() => patch({ facialHair: item })} />
+                  <LookCard key={item} photo={lookPhoto("face", male, item)} label={item} active={(draft.facialHair || "Light Stubble") === item} onClick={() => patch({ facialHair: item })} />
                 ))}
               </div>
               {draft.facialHair === "Custom" ? (
@@ -428,9 +466,9 @@ export function ModelStudio({
             </SectionBlock>
           ) : null}
           <SectionBlock title="Hair colour">
-            <div className="flex flex-wrap gap-1">
+            <div className={LOOK_GRID} data-looks="color">
               {HAIR_COLORS.map((item) => (
-                <Dot key={item.label} hex={item.hex} label={item.label} active={draft.hairColor === item.label} onClick={() => patch({ hairColor: item.label })} />
+                <LookCard key={item.label} photo={lookPhoto("color", male, item.label)} label={item.label} active={draft.hairColor === item.label} onClick={() => patch({ hairColor: item.label })} />
               ))}
             </div>
             {draft.hairColor === "Custom" ? (
@@ -438,9 +476,9 @@ export function ModelStudio({
             ) : null}
           </SectionBlock>
           <SectionBlock title="Eye colour">
-            <div className="flex flex-wrap gap-1">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-looks="eyes">
               {EYE_COLORS.map((item) => (
-                <Dot key={item.label} hex={item.hex} label={item.label} active={draft.eyeColor === item.label} onClick={() => patch({ eyeColor: item.label })} />
+                <LookCard key={item.label} wide photo={lookPhoto("eyes", male, item.label)} label={item.label} active={draft.eyeColor === item.label} onClick={() => patch({ eyeColor: item.label })} />
               ))}
             </div>
             {draft.eyeColor === "Custom" ? (

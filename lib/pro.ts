@@ -161,7 +161,7 @@ export const HAIR_STYLE_HINTS: Record<string, string> = {
   Bangs: "Fringe / bangs",
   Ponytail: "High ponytail",
   Short: "Bob / lob",
-  Buns: "Space buns",
+  Buns: "Top bun",
   Wavy: "Beach waves",
   Custom: "Your own",
 };
