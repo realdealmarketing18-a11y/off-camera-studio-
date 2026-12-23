@@ -97,8 +97,18 @@ const COVERS = {
   "backstage-pass": { pic: "backstage-pass-4", title: "Backstage Affair", clips: ["aiko-backstage"],
     line: "The show ended at 2am. She didn't.", next: "The invite says: Villa. 4am." },
 };
-const HERO = "private-spa";
+// Home page. The big sliding banner, then the category circles, then the rows.
+const BANNER = ["private-spa", "only-one-bed", "dirty-bet", "last-call", "my-hot-rival"];
+const KINDS = {
+  "romance": { name: "Romance", covers: ["only-one-bed", "lights-out", "private-spa"] },
+  "rivals": { name: "Rivals", covers: ["my-hot-rival", "dirty-bet", "locked-in"] },
+  "after-hours": { name: "After hours", covers: ["last-call", "personal-trainer", "backstage-pass", "lights-out"] },
+  "locked-in": { name: "Locked in", covers: ["personal-trainer", "only-one-bed", "locked-in"] },
+  "two-girls": { name: "Two girls", covers: ["locked-in", "dirty-bet"] },
+};
 const ROWS = [
   { name: "Our top 5", ranked: true, covers: ["only-one-bed", "personal-trainer", "dirty-bet", "last-call", "my-hot-rival"] },
-  { name: "After dark", covers: ["lights-out", "locked-in", "backstage-pass"] },
+  { name: "New stories", id: "all", fresh: true, covers: ["backstage-pass", "locked-in", "lights-out", "private-spa"] },
+  { kind: "after-hours" },
+  { kind: "rivals" },
 ];

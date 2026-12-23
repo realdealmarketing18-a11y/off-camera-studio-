@@ -17,7 +17,7 @@ import {
   loadRecent,
   missingLocks,
   outfitLabel,
-  photoFor,
+  withPhoto,
   surprise,
   withMedium,
   type PickItem,
@@ -28,8 +28,8 @@ import { Chip, GhostButton, TextArea, TextInput, copyText } from "./ui";
 
 type Slot = "action" | "scene";
 const SLOTS: { id: Slot; label: string; items: PickItem[] }[] = [
-  { id: "action", label: "Action", items: STUDIO_ACTIONS },
-  { id: "scene", label: "Scene", items: STUDIO_SCENES },
+  { id: "action", label: "Action", items: withPhoto(STUDIO_ACTIONS) },
+  { id: "scene", label: "Scene", items: withPhoto(STUDIO_SCENES) },
 ];
 
 function Photo({ src }: { src: string | null }) {
@@ -148,16 +148,25 @@ export function GenerateTab({
 
       <section className="space-y-2">
         <Heading>{`${first}'s outfit`}</Heading>
-        <div className="flex flex-wrap gap-2" data-testid="outfits">
-          {STUDIO_OUTFITS.map((o) => (
-            <Chip
-              key={o.id}
-              label={o.label}
-              active={!setup.ownOutfit && setup.outfit === o.id}
-              onClick={() => set({ outfit: o.id, ownOutfit: undefined })}
-              icon={<span className="h-3.5 w-3.5 rounded-full border border-[#B8B3A8]" style={{ background: o.color }} />}
-            />
-          ))}
+        <p className="text-xs text-muted">The photos show the clothes. The picture you make will be {first}.</p>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5" data-testid="outfits">
+          {withPhoto(STUDIO_OUTFITS).map((o) => {
+            const on = !setup.ownOutfit && setup.outfit === o.id;
+            return (
+              <button
+                key={o.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => set({ outfit: o.id, ownOutfit: undefined })}
+                className={`flex flex-col overflow-hidden rounded-xl border-2 bg-card text-left ${on ? "border-ink" : "border-line"}`}
+              >
+                <span className="block aspect-[4/5] w-full shrink-0">
+                  <Photo src={o.photo} />
+                </span>
+                <span className={`block px-2 py-1.5 text-xs leading-4 ${on ? "font-bold text-accent" : "text-ink"}`}>{o.label}</span>
+              </button>
+            );
+          })}
         </div>
         <TextInput
           aria-label="Your own outfit"
@@ -182,7 +191,7 @@ export function GenerateTab({
                 className="flex flex-col overflow-hidden rounded-xl border border-line bg-card text-left"
               >
                 <span className="block aspect-[4/3] w-full shrink-0">
-                  <Photo src={photoFor(item, model.id)} />
+                  <Photo src={item.photo} />
                 </span>
                 <span className="block px-2.5 py-2">
                   <span className="block text-[11px] text-muted">{slot.label}</span>
@@ -377,7 +386,7 @@ export function GenerateTab({
                     className={`flex flex-col overflow-hidden rounded-xl border-2 text-left ${on ? "border-ink" : "border-line"}`}
                   >
                     <span className="block aspect-[4/5] w-full shrink-0">
-                      <Photo src={photoFor(item, model.id)} />
+                      <Photo src={item.photo} />
                     </span>
                     <span className="block px-3 py-2 text-sm font-semibold leading-5 text-ink">{item.label}</span>
                   </button>

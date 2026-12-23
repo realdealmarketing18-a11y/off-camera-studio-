@@ -15,30 +15,29 @@
     {
       "id": "leona-halden",
       "defaultScene": "yacht",
-      "defaultOutfit": "red-one-shoulder"
+      "defaultOutfit": "champagne-halter"
     },
     {
       "id": "aiko-calder",
       "defaultScene": "speakeasy",
-      "defaultOutfit": "satin-corset"
+      "defaultOutfit": "burgundy-halter"
     },
     {
       "id": "valentina-reyes",
-      "defaultScene": "dance-studio",
-      "defaultOutfit": "coral-dance"
+      "defaultScene": "ocean-terrace",
+      "defaultOutfit": "burgundy-halter"
     },
     {
       "id": "nia-laurent",
-      "defaultScene": "jazz-club",
-      "defaultOutfit": "gold-gown"
+      "defaultScene": "speakeasy",
+      "defaultOutfit": "champagne-halter"
     },
     {
       "id": "tessa-quinn",
-      "defaultScene": "dress-shop",
+      "defaultScene": "spa",
       "defaultOutfit": "green-lace"
     }
   ],
-  "photoModel": "saylor-rowan",
   "hiddenModels": [
     "Senna Vire"
   ],
@@ -55,7 +54,7 @@
       "fromStories": [
         "story-marnie-spicy-spa-day"
       ],
-      "photo": "stories/keyframes/spa-saylor-lounge.jpg"
+      "photo": "studio/picks/s-spa.jpg"
     },
     {
       "id": "ocean-terrace",
@@ -70,7 +69,7 @@
         "story-saylor-malibu-outage",
         "story-marnie-leona-cabo"
       ],
-      "photo": null
+      "photo": "studio/picks/s-terrace.jpg"
     },
     {
       "id": "cabin",
@@ -80,11 +79,11 @@
       "seat": "the thick rug cushions by the fire",
       "lean": "the timber window frame",
       "prop": "a warm mug held in both hands",
-      "suggestedOutfit": "black-slip",
+      "suggestedOutfit": "cream-knit",
       "fromStories": [
         "story-saylor-spicy-storm-lockin"
       ],
-      "photo": null
+      "photo": "studio/picks/s-cabin.jpg"
     },
     {
       "id": "speakeasy",
@@ -94,25 +93,25 @@
       "seat": "the leather booth",
       "lean": "the bar top",
       "prop": "a cocktail glass",
-      "suggestedOutfit": "satin-corset",
+      "suggestedOutfit": "burgundy-halter",
       "fromStories": [
         "story-aiko-spicy-last-call"
       ],
-      "photo": null
+      "photo": "studio/picks/s-speakeasy.jpg"
     },
     {
       "id": "yacht",
       "label": "Yacht at Sunset",
-      "setting": "the teak deck of a charter yacht at sunset",
+      "setting": "a charter yacht at sunset, on the teak deck",
       "light": "low coral sun and warm deck lights",
       "seat": "the deck cushions",
       "lean": "the chrome deck rail",
       "prop": "a glass of sparkling water",
-      "suggestedOutfit": "red-one-shoulder",
+      "suggestedOutfit": "champagne-halter",
       "fromStories": [
         "story-leona-yacht-rivals"
       ],
-      "photo": null
+      "photo": "studio/picks/s-yacht.jpg"
     },
     {
       "id": "backstage",
@@ -122,11 +121,11 @@
       "seat": "a flight case with a folded blanket on it",
       "lean": "the stage scaffolding",
       "prop": "a backstage pass on a lanyard",
-      "suggestedOutfit": "silver-sequin",
+      "suggestedOutfit": "purple-satin",
       "fromStories": [
         "story-aiko-backstage"
       ],
-      "photo": null
+      "photo": "studio/picks/s-backstage.jpg"
     },
     {
       "id": "dance-studio",
@@ -165,7 +164,7 @@
         "story-marnie-gym-lockin",
         "story-marnie-leona-gym"
       ],
-      "photo": null
+      "photo": "studio/picks/s-gym.jpg"
     },
     {
       "id": "dress-shop",
@@ -188,8 +187,7 @@
       "fromStories": [
         "story-marnie-spicy-spa-day"
       ],
-      "photo": "stories/keyframes/spa-saylor-poolside.jpg",
-      "color": "#0F6B4A"
+      "photo": "studio/picks/o-emerald.jpg"
     },
     {
       "id": "black-slip",
@@ -198,8 +196,7 @@
       "fromStories": [
         "story-saylor-malibu-outage"
       ],
-      "photo": null,
-      "color": "#141414"
+      "photo": "studio/picks/o-black-slip.jpg"
     },
     {
       "id": "white-backless",
@@ -208,8 +205,7 @@
       "fromStories": [
         "story-marnie-leona-cabo"
       ],
-      "photo": null,
-      "color": "#FFFFFF"
+      "photo": null
     },
     {
       "id": "red-one-shoulder",
@@ -218,8 +214,7 @@
       "fromStories": [
         "story-leona-yacht-rivals"
       ],
-      "photo": null,
-      "color": "#C3202B"
+      "photo": null
     },
     {
       "id": "silver-sequin",
@@ -228,8 +223,7 @@
       "fromStories": [
         "story-aiko-backstage"
       ],
-      "photo": null,
-      "color": "#B9BDC4"
+      "photo": null
     },
     {
       "id": "satin-corset",
@@ -238,122 +232,135 @@
       "fromStories": [
         "story-aiko-spicy-last-call"
       ],
-      "photo": null,
-      "color": "#141414"
+      "photo": null
     },
     {
       "id": "coral-dance",
       "label": "Coral Dance Dress",
       "text": "a coral satin halter dance dress with a flared knee-length skirt",
       "fromStories": [],
-      "photo": null,
-      "color": "#F2705B"
+      "photo": null
     },
     {
       "id": "gold-gown",
       "label": "Gold Gown",
       "text": "a floor-length liquid-gold satin gown with thin straps and an open back",
       "fromStories": [],
-      "photo": null,
-      "color": "#C9A24B"
+      "photo": null
     },
     {
       "id": "black-sculpt",
       "label": "Black Gym Set",
-      "text": "a black sculpting sports bra and matching high-waisted leggings with sheer mesh panels",
+      "text": "a fitted black racerback gym tank and matching high-waisted leggings",
       "fromStories": [
         "story-marnie-gym-lockin"
       ],
-      "photo": null,
-      "color": "#141414"
+      "photo": "studio/picks/o-black-gym.jpg"
     },
     {
       "id": "green-lace",
       "label": "Green Lace Dress",
       "text": "an off-the-shoulder dark green lace mini dress with three-quarter lace sleeves",
       "fromStories": [],
-      "photo": null,
-      "color": "#0B4A34"
+      "photo": "studio/picks/o-green-lace.jpg"
     },
     {
       "id": "burgundy-halter",
       "label": "Burgundy Halter",
       "text": "a burgundy satin halter dress with a side slit",
       "fromStories": [],
-      "photo": null,
-      "color": "#6E1428"
+      "photo": "studio/picks/o-burgundy.jpg"
     },
     {
       "id": "purple-satin",
       "label": "Purple Satin",
-      "text": "a deep purple satin mini dress with thin straps and a draped neckline",
+      "text": "a deep purple satin dress with thin straps and a draped neckline",
       "fromStories": [],
-      "photo": null,
-      "color": "#5B2A86"
+      "photo": "studio/picks/o-purple.jpg"
     },
     {
       "id": "white-corset-skirt",
       "label": "Corset & Skirt",
       "text": "a white corset top with a black satin mini skirt",
       "fromStories": [],
-      "photo": null,
-      "color": "#FFFFFF"
+      "photo": null
     },
     {
       "id": "mesh-leather",
       "label": "Mesh & Leather",
       "text": "a fitted black bodysuit with sheer mesh sleeves and high-waisted leather pants",
       "fromStories": [],
-      "photo": null,
-      "color": "#141414"
+      "photo": null
     },
     {
       "id": "pink-gym",
       "label": "Pink Gym Set",
-      "text": "a dusty-pink ribbed sports bra and matching high-waisted leggings",
+      "text": "a pink sports bra and matching high-waisted bike shorts",
       "fromStories": [],
-      "photo": null,
-      "color": "#D98CA0"
+      "photo": "studio/picks/o-pink.jpg"
     },
     {
       "id": "red-swimsuit",
       "label": "Red Swimsuit",
       "text": "a red one-piece swimsuit with a deep neckline and high-cut legs",
       "fromStories": [],
-      "photo": null,
-      "color": "#C3202B"
+      "photo": null
     },
     {
       "id": "silk-robe",
       "label": "Silk Robe",
       "text": "a long champagne silk robe tied at the waist over a matching satin slip dress",
       "fromStories": [],
-      "photo": null,
-      "color": "#E3CDA8"
+      "photo": null
     },
     {
       "id": "fur-jacket",
       "label": "Faux Fur Jacket",
-      "text": "a cropped cream faux fur jacket over a black satin mini dress",
+      "text": "a cropped black faux fur jacket over a fitted white button-up blouse and a black pencil skirt with gold buttons",
       "fromStories": [],
-      "photo": null,
-      "color": "#EDE3D0"
+      "photo": "studio/picks/o-fur.jpg"
     },
     {
       "id": "denim-tee",
       "label": "Tee & Jeans",
       "text": "a fitted white t-shirt and high-waisted blue jeans",
       "fromStories": [],
-      "photo": null,
-      "color": "#4C6F9C"
+      "photo": null
     },
     {
       "id": "cream-knit",
       "label": "Cream Knit",
-      "text": "an off-the-shoulder cream knit sweater dress",
+      "text": "an oversized cream cable-knit sweater worn off one shoulder with black shorts",
       "fromStories": [],
-      "photo": null,
-      "color": "#EFE4CF"
+      "photo": "studio/picks/o-knit.jpg"
+    },
+    {
+      "id": "champagne-halter",
+      "label": "Champagne Halter",
+      "text": "a champagne satin halter gown with a high draped neck",
+      "fromStories": [],
+      "photo": "studio/picks/o-champagne.jpg"
+    },
+    {
+      "id": "orange-gym",
+      "label": "Orange Gym Set",
+      "text": "an orange high-neck gym bodysuit with cut-out panels and full-length legs",
+      "fromStories": [],
+      "photo": "studio/picks/o-orange.jpg"
+    },
+    {
+      "id": "black-catsuit",
+      "label": "Black Catsuit",
+      "text": "a fitted black sleeveless one-piece catsuit with thin straps",
+      "fromStories": [],
+      "photo": "studio/picks/o-catsuit.jpg"
+    },
+    {
+      "id": "black-long-sleeve",
+      "label": "Black Long Sleeve",
+      "text": "a fitted black long-sleeve top and black leggings",
+      "fromStories": [],
+      "photo": "studio/picks/o-long-sleeve.jpg"
     }
   ],
   "actions": [
@@ -362,49 +369,49 @@
       "label": "Walk & Glance Back",
       "text": "walking away, glancing back over her shoulder into the lens",
       "motion": "She walks four slow steps away, then glances back into the lens and half-smiles.",
-      "photo": "stories/keyframes/spa-saylor-corridor.jpg"
+      "photo": "studio/picks/a-walk.jpg"
     },
     {
       "id": "doorway-look",
       "label": "Caught Looking",
       "text": "one hand resting on {{lean}}, turning to look into the lens as if you just walked in",
       "motion": "She turns slowly to the lens, holds the look for a beat, then tilts her head.",
-      "photo": "stories/keyframes/spa-saylor-door.jpg"
+      "photo": "studio/picks/a-door.jpg"
     },
     {
       "id": "seated-close",
       "label": "Seated, Leaning In",
       "text": "sitting on {{seat}}, leaning slightly toward the lens with her elbows on her knees",
       "motion": "She leans in toward the lens and says nothing, holding eye contact.",
-      "photo": null
+      "photo": "studio/picks/a-seated.jpg"
     },
     {
       "id": "reach-out",
       "label": "Reaches for You",
       "text": "POV, one hand reaching toward the lens as if to take yours",
       "motion": "She reaches one hand toward the lens; a viewer's hand enters from the bottom edge and takes it.",
-      "photo": null
+      "photo": "studio/picks/a-reach.jpg"
     },
     {
       "id": "knee-lean",
       "label": "Knee on the Cushion",
       "text": "POV from low on {{seat}}, one knee beside the lens, leaning over it with a slow smile",
       "motion": "She rises, sets one knee beside the lens, leans over it and smiles slowly.",
-      "photo": "stories/keyframes/spa-saylor-knee.jpg"
+      "photo": "studio/picks/a-knee.jpg"
     },
     {
       "id": "offer-drink",
       "label": "Hands You Something",
       "text": "holding {{prop}} out toward the lens with a teasing look",
       "motion": "She lifts {{prop}}, pauses, then offers it to the lens.",
-      "photo": null
+      "photo": "studio/picks/a-drink.jpg"
     },
     {
       "id": "hair-turn",
       "label": "Hair Turn",
       "text": "turning toward the lens mid-movement, hair swinging",
       "motion": "She turns fast toward the lens, hair swinging across the frame, then settles into stillness.",
-      "photo": null
+      "photo": "studio/picks/a-hair.jpg"
     }
   ],
   "quality": [

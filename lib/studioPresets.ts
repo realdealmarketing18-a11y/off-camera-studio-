@@ -18,8 +18,6 @@ export interface Scene extends PickItem {
   suggestedOutfit: string;
 }
 export interface Outfit extends PickItem {
-  /** the dot on its button */
-  color: string;
   text: string;
 }
 export interface Action extends PickItem {
@@ -89,10 +87,8 @@ export function withMedium(s: Setup, medium: Medium): Setup {
 export const outfitText = (s: Setup) => s.ownOutfit?.trim().replace(/[.\s]+$/, "") || byId(STUDIO_OUTFITS, s.outfit).text;
 export const outfitLabel = (s: Setup) => s.ownOutfit?.trim() || byId(STUDIO_OUTFITS, s.outfit).label;
 
-/** The preset photos are all of one model, so nobody else's card shows her. */
-export function photoFor(item: PickItem, modelId: string): string | null {
-  return modelId === data.photoModel ? item.photo : null;
-}
+/** Every choice on screen has a photo. One without waits in the JSON until its photo is added. */
+export const withPhoto = <T extends PickItem>(list: T[]): T[] => list.filter((x) => x.photo);
 
 function look(m: Model): string {
   const style = (m.customHairStyle || `${m.hairColor} ${m.hairStyle} hair`).trim();
@@ -167,13 +163,13 @@ const pickOne = <T extends { id: string }>(list: T[]) => list[Math.floor(Math.ra
 
 /** A random scene and action, with the outfit that suits the scene. */
 export function surprise(s: Setup): Setup {
-  const scene = pickOne(STUDIO_SCENES.filter((x) => x.id !== s.scene));
+  const scene = pickOne(withPhoto(STUDIO_SCENES).filter((x) => x.id !== s.scene));
   return {
     ...s,
     scene,
     ownOutfit: undefined,
     outfit: byId(STUDIO_SCENES, scene).suggestedOutfit,
-    action: pickOne(STUDIO_ACTIONS.filter((x) => x.id !== s.action)),
+    action: pickOne(withPhoto(STUDIO_ACTIONS).filter((x) => x.id !== s.action)),
     camera: pickOne(CAMERA_MOVES),
   };
 }

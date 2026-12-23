@@ -29,7 +29,7 @@ function show(r,top=0){
   if(watching){draw(id);return}
   if(talking){enterRoom(id);return}
   only=false;
-  page.innerHTML=kind==="girl"&&GIRLS[id]?profile(id):kind==="girls"?girlsPage():kind==="chat"?chatPage():kind==="following"?followPage():homePage();
+  page.innerHTML=kind==="girl"&&GIRLS[id]?profile(id):kind==="girls"?girlsPage():kind==="chat"?chatPage():kind==="following"?followPage():kind==="list"?listPage(id):homePage();
   page.scrollTop=top;
   const tab=kind==="girl"?"girls":["girls","chat","following"].includes(kind)?kind:"";
   for(const b of tabs.querySelectorAll("button"))b.dataset.nav===tab?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
@@ -44,10 +44,26 @@ const foot=`<p class="foot">All characters are fictional adults made with AI. 18
 function cover(id){const c=COVERS[id],pic=c.pic||id;return `<button class="cover" data-open="${c.clips[0]}" aria-label="Watch ${c.title}"><img class="still" src="fan/covers/${pic}.jpg" alt=""><video muted loop playsinline preload="none" data-src="fan/covers/${pic}.mp4"></video><img class="ttl" src="fan/titles/${id}.png" alt=""></button>`}
 function under(id){const c=COVERS[id];return names(clip(c.clips[0]))+(c.clips.every(x=>seen.has(x))?" · Watched":c.clips.length>1?` · ${c.clips.length} parts`:"")}
 const faces=gs=>`<div class="faces">${gs.map(g=>`<button data-girl="${g}"><img src="fan/faces/${g}.jpg" alt="">${GIRLS[g].name}</button>`).join("")}</div>`;
-function homePage(){const h=COVERS[HERO];return `<p class="brand">AI Model Agency</p>
-  <div class="hero"><div style="position:relative;max-width:440px">${cover(HERO)}<button class="go" data-open="${h.clips[0]}">Watch part 1</button></div><p class="pitch">“${clip(h.clips[0]).ask}”</p></div>
-  <h2>Meet the girls</h2>${faces(Object.keys(GIRLS))}`+
-  ROWS.map(w=>`<h2>${w.name}</h2><div class="rail ${w.ranked?"ranked":""}">${w.covers.map((id,i)=>`<div class="item">${w.ranked?`<span class="num" aria-hidden="true">${i+1}</span>`:""}${cover(id)}<p>${under(id)}</p></div>`).join("")}</div>`).join("")+foot}
+const kindOf=id=>Object.values(KINDS).find(k=>k.covers.includes(id)).name;
+const parts=n=>n>1?`${n} episodes`:"1 episode";
+const item=(id,i,o={})=>`<div class="item">${o.ranked?`<span class="num" aria-hidden="true">${i+1}</span>`:""}<div class="pic">${cover(id)}${o.fresh?`<b class="new-tag">New</b>`:""}${o.bar?`<i class="bar-in" style="width:${o.bar(id)}%"></i>`:""}</div><p>${o.bar?`Episode ${COVERS[id].clips.filter(c=>seen.has(c)).length+1} of ${COVERS[id].clips.length}`:under(id)}</p></div>`;
+const row=(name,ids,o={})=>`<div class="head"><h2>${name}</h2>${o.all?`<button data-list="${o.all}">See all</button>`:""}</div><div class="rail ${o.ranked?"ranked":""}">${ids.map((id,i)=>item(id,i,o)).join("")}</div>`;
+function homePage(){
+  const going=Object.keys(COVERS).filter(id=>{const c=COVERS[id].clips,n=c.filter(x=>seen.has(x)).length;return n>0&&n<c.length});
+  return `<p class="brand">AI Model Agency</p>
+  <div class="slides">${BANNER.map(id=>{const c=COVERS[id],pic=c.pic||id;return `<section class="slide"><img src="fan/covers/${pic}.jpg" alt=""><video muted loop playsinline preload="none" data-src="fan/covers/${pic}.mp4"></video><div><small><b>${kindOf(id)}</b>${parts(c.clips.length)}</small><h1>${c.title}</h1><p>${c.line}</p><button class="go" data-open="${c.clips[0]}"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg>Watch now</button></div></section>`}).join("")}</div>
+  <div class="pips">${BANNER.map((id,i)=>`<button data-slide="${i}" aria-label="Show ${COVERS[id].title}"${i?"":' aria-current="true"'}></button>`).join("")}</div>
+  <div class="faces kinds">${Object.entries(KINDS).map(([k,x])=>`<button data-list="${k}"><img src="fan/kinds/${k}.jpg" alt="">${x.name}</button>`).join("")}</div>`+
+  (going.length?row("Keep watching",going,{bar:id=>100*COVERS[id].clips.filter(c=>seen.has(c)).length/COVERS[id].clips.length}):"")+
+  ROWS.map((w,n)=>(w.kind?row(KINDS[w.kind].name,KINDS[w.kind].covers,{all:w.kind}):row(w.name,w.covers,{...w,all:"all"}))+(n===0?`<div class="head"><h2>Meet the girls</h2><button data-nav-to="girls">See all</button></div>${faces(Object.keys(GIRLS))}`:"")).join("")+
+  (owner?`<div class="make"><div aria-hidden="true"><img src="fan/photos/leona-s.jpg" alt=""><img src="fan/photos/saylor-s.jpg" alt=""><img src="fan/photos/aiko-s.jpg" alt=""></div><section><h2>Create your own</h2><p>Design a new girl in your studio.</p><button class="go" data-studio>Create now +</button></section></div>`:"")+foot}
+function listPage(k){const x=KINDS[k]||{name:"All stories",covers:Object.keys(COVERS)};return `<div class="top"><button class="back" aria-label="Back">‹</button><h2>${x.name}</h2></div><div class="grid all">${x.covers.map((id,i)=>item(id,i)).join("")}</div>`+foot}
+// The banner moves on by itself until someone touches it.
+let held=false;
+const slideTo=n=>{const s=$(".slides",page);if(s)s.scrollTo({left:n*s.clientWidth,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
+page.addEventListener("scroll",e=>{const s=e.target;if(!s.classList?.contains("slides"))return;const n=Math.round(s.scrollLeft/s.clientWidth);page.querySelectorAll(".pips button").forEach((b,i)=>i===n?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current"))},true);
+for(const t of ["pointerdown","focusin"])page.addEventListener(t,e=>{if(e.target.closest(".slides,.pips"))held=true});
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{const s=$(".slides",page);if(s&&!held&&!page.hidden&&!document.hidden&&gate.hidden&&page.scrollTop<200)slideTo((Math.round(s.scrollLeft/s.clientWidth)+1)%BANNER.length)},6000);
 function girlsPage(){return `<h2>The girls</h2><p class="lead">Say something. She answers.</p><div class="grid">${Object.entries(GIRLS).map(([g,x])=>`<div class="tile"><button class="girl" data-girl="${g}"><img src="fan/photos/${g}-s.jpg" alt=""><span><b>${x.name} <i>${x.age}</i></b>${CARDS[g].city}</span></button><p>${x.line}</p><button class="go dark" data-chat="${g}">Chat</button></div>`).join("")}${owner?`<button class="tile new" data-studio><b>Create your own</b>Design a new girl in your studio.</button>`:""}</div>`+foot}
 const stories=Object.keys(COVERS);
 const freeClips=list=>`<div class="rail">${[...list].sort((a,b)=>stories.indexOf(storyOf(a.id)[0])-stories.indexOf(storyOf(b.id)[0])).map(s=>`<button class="free" data-open="${s.id}" aria-label="Watch ${storyOf(s.id)[1].title}${s.part?", "+s.part:""}"><img src="${thumb(s)}" alt="" loading="lazy">${storyOf(s.id)[1].title}${s.part?" "+s.part.slice(5):""}</button>`).join("")}</div>`;
@@ -76,6 +92,9 @@ page.addEventListener("click",e=>{
   const c=f("[data-chat]");
   if(f(".back"))back();
   else if(c)go("chat/"+c.dataset.chat);
+  else if(f("[data-list]"))go("list/"+f("[data-list]").dataset.list);
+  else if(f("[data-slide]"))slideTo(+f("[data-slide]").dataset.slide);
+  else if(f("[data-nav-to]"))go(f("[data-nav-to]").dataset.navTo);
   else if(f("[data-studio]"))go("studio");
   else if(o)go("watch/"+o.dataset.open);
   else if(g)go("girl/"+g.dataset.girl);
@@ -146,7 +165,7 @@ let talk=null, busy=null, sampler=null, owner=fan.dataset.owner==="1";
 const use=n=>{try{return Promise.resolve(window.claude?.use?.(n)??null).catch(()=>null)}catch{return Promise.resolve(null)}};
 const asking=use("sample").then(x=>sampler=x);
 const paintOwner=()=>{$("[data-nav=studio]",tabs).hidden=!owner;tabs.dataset.n=owner?6:5};
-use("user").then(async u=>{if(await u?.isOwner?.()){owner=true;paintOwner();if(location.hash==="#studio"||route==="girls")show(location.hash==="#studio"?"studio":route,page.scrollTop)}}).catch(()=>{});
+use("user").then(async u=>{if(await u?.isOwner?.()){owner=true;paintOwner();if(location.hash==="#studio"||route==="girls"||route==="")show(location.hash==="#studio"?"studio":route,page.scrollTop)}}).catch(()=>{});
 paintOwner();
 
 function fromClip(g,s,word,text){
