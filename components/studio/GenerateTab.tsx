@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   CAMERA_MOVES,
   FORMATS,
-  PRESET_MODELS,
   QUALITY,
   STUDIO_ACTIONS,
   STUDIO_OUTFITS,
@@ -17,6 +16,7 @@ import {
   lintPrompt,
   loadRecent,
   missingLocks,
+  outfitLabel,
   photoFor,
   surprise,
   withMedium,
@@ -24,11 +24,10 @@ import {
   type Setup,
 } from "@/lib/studioPresets";
 import type { Model } from "@/lib/types";
-import { Chip, GhostButton, TextArea, copyText } from "./ui";
+import { Chip, GhostButton, TextArea, TextInput, copyText } from "./ui";
 
-type Slot = "outfit" | "action" | "scene";
+type Slot = "action" | "scene";
 const SLOTS: { id: Slot; label: string; items: PickItem[] }[] = [
-  { id: "outfit", label: "Outfit", items: STUDIO_OUTFITS },
   { id: "action", label: "Action", items: STUDIO_ACTIONS },
   { id: "scene", label: "Scene", items: STUDIO_SCENES },
 ];
@@ -63,7 +62,8 @@ export function GenerateTab({
   toast: (m: string) => void;
 }) {
   const cast = useMemo(
-    () => PRESET_MODELS.map((p) => models.find((m) => m.id === p.id)).filter((m): m is Model => Boolean(m)),
+    // Every outfit and pose here is written for a woman.
+    () => models.filter((m) => m.gender !== "Male").sort((a, z) => Number(Boolean(z.portraitUrl)) - Number(Boolean(a.portraitUrl))),
     [models],
   );
   const [setup, setSetup] = useState<Setup>(() => defaultSetup(cast.find((m) => m.id === selectedId)?.id ?? cast[0]?.id ?? ""));
@@ -82,7 +82,7 @@ export function GenerateTab({
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (!model) return <p className="py-16 text-center text-sm text-muted">Saylor, Marnie, Leona and Aiko aren&apos;t in your roster.</p>;
+  if (!model) return <p className="py-16 text-center text-sm text-muted">Add a female model to your roster first.</p>;
 
   const set = (patch: Partial<Setup>) => setSetup((s) => ({ ...s, ...patch }));
   const issues = lintPrompt(text, setup, model);
@@ -119,7 +119,7 @@ export function GenerateTab({
 
       <section className="space-y-2">
         <Heading>Model</Heading>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0">
           {cast.map((m) => {
             const on = m.id === model.id;
             return (
@@ -129,10 +129,10 @@ export function GenerateTab({
                 aria-pressed={on}
                 onClick={() => {
                   const d = defaultSetup(m.id);
-                  set({ modelId: m.id, scene: d.scene, outfit: d.outfit });
+                  set({ modelId: m.id, scene: d.scene, outfit: d.outfit, ownOutfit: undefined });
                   onSelect(m.id);
                 }}
-                className={`overflow-hidden rounded-xl border-2 bg-card text-left ${on ? "border-ink" : "border-line"}`}
+                className={`w-[84px] shrink-0 overflow-hidden rounded-xl border-2 bg-card text-left ${on ? "border-ink" : "border-line"}`}
               >
                 <span className="block aspect-[3/4] w-full">
                   <Photo src={m.portraitUrl || null} />
@@ -147,8 +147,30 @@ export function GenerateTab({
       </section>
 
       <section className="space-y-2">
-        <Heading>{`${first}'s look and scene`}</Heading>
-        <div className="grid grid-cols-3 gap-2">
+        <Heading>{`${first}'s outfit`}</Heading>
+        <div className="flex flex-wrap gap-2" data-testid="outfits">
+          {STUDIO_OUTFITS.map((o) => (
+            <Chip
+              key={o.id}
+              label={o.label}
+              active={!setup.ownOutfit && setup.outfit === o.id}
+              onClick={() => set({ outfit: o.id, ownOutfit: undefined })}
+              icon={<span className="h-3.5 w-3.5 rounded-full border border-[#B8B3A8]" style={{ background: o.color }} />}
+            />
+          ))}
+        </div>
+        <TextInput
+          aria-label="Your own outfit"
+          placeholder="Or type your own outfit"
+          value={setup.ownOutfit ?? ""}
+          onChange={(e) => set({ ownOutfit: e.target.value || undefined })}
+          className="text-base"
+        />
+      </section>
+
+      <section className="space-y-2">
+        <Heading>Action and scene</Heading>
+        <div className="grid grid-cols-2 gap-2">
           {SLOTS.map((slot) => {
             const item = byId(slot.items, setup[slot.id]);
             return (
@@ -159,7 +181,7 @@ export function GenerateTab({
                 onClick={() => setOpen(slot.id)}
                 className="flex flex-col overflow-hidden rounded-xl border border-line bg-card text-left"
               >
-                <span className="block aspect-[4/5] w-full shrink-0">
+                <span className="block aspect-[4/3] w-full shrink-0">
                   <Photo src={photoFor(item, model.id)} />
                 </span>
                 <span className="block px-2.5 py-2">
@@ -296,15 +318,15 @@ export function GenerateTab({
         </p>
       </section>
 
-      {recent.length ? (
+      {recent.some((r) => cast.some((m) => m.id === r.modelId)) ? (
         <section className="space-y-2">
           <Heading>Recent setups</Heading>
-          {recent.map((r) => (
+          {recent.filter((r) => cast.some((m) => m.id === r.modelId)).map((r) => (
             <div key={JSON.stringify(r)} className="flex items-center justify-between gap-3 rounded-xl border border-line p-3">
               <p className="min-w-0 text-sm leading-5 text-ink">
                 {models.find((m) => m.id === r.modelId)?.name.split(" ")[0]} · {byId(STUDIO_SCENES, r.scene).label}
                 <span className="block text-xs text-muted">
-                  {byId(STUDIO_OUTFITS, r.outfit).label} · {byId(STUDIO_ACTIONS, r.action).label} · {r.medium === "video" ? "Video" : "Photo"}
+                  {outfitLabel(r)} · {byId(STUDIO_ACTIONS, r.action).label} · {r.medium === "video" ? "Video" : "Photo"}
                 </span>
               </p>
               <GhostButton

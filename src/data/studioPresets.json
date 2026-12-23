@@ -31,6 +31,11 @@
       "id": "nia-laurent",
       "defaultScene": "jazz-club",
       "defaultOutfit": "gold-gown"
+    },
+    {
+      "id": "tessa-quinn",
+      "defaultScene": "dress-shop",
+      "defaultOutfit": "green-lace"
     }
   ],
   "photoModel": "saylor-rowan",
@@ -161,6 +166,18 @@
         "story-marnie-leona-gym"
       ],
       "photo": null
+    },
+    {
+      "id": "dress-shop",
+      "label": "Dress Shop, Closed",
+      "setting": "a small vintage dress shop in New Orleans after closing, rails of dresses and a tall old mirror",
+      "light": "one warm lamp and street light through the window",
+      "seat": "the velvet fitting-room chair",
+      "lean": "the wooden counter",
+      "prop": "two dresses on hangers",
+      "suggestedOutfit": "green-lace",
+      "fromStories": [],
+      "photo": null
     }
   ],
   "outfits": [
@@ -171,7 +188,8 @@
       "fromStories": [
         "story-marnie-spicy-spa-day"
       ],
-      "photo": "stories/keyframes/spa-saylor-poolside.jpg"
+      "photo": "stories/keyframes/spa-saylor-poolside.jpg",
+      "color": "#0F6B4A"
     },
     {
       "id": "black-slip",
@@ -180,7 +198,8 @@
       "fromStories": [
         "story-saylor-malibu-outage"
       ],
-      "photo": null
+      "photo": null,
+      "color": "#141414"
     },
     {
       "id": "white-backless",
@@ -189,7 +208,8 @@
       "fromStories": [
         "story-marnie-leona-cabo"
       ],
-      "photo": null
+      "photo": null,
+      "color": "#FFFFFF"
     },
     {
       "id": "red-one-shoulder",
@@ -198,7 +218,8 @@
       "fromStories": [
         "story-leona-yacht-rivals"
       ],
-      "photo": null
+      "photo": null,
+      "color": "#C3202B"
     },
     {
       "id": "silver-sequin",
@@ -207,7 +228,8 @@
       "fromStories": [
         "story-aiko-backstage"
       ],
-      "photo": null
+      "photo": null,
+      "color": "#B9BDC4"
     },
     {
       "id": "satin-corset",
@@ -216,21 +238,24 @@
       "fromStories": [
         "story-aiko-spicy-last-call"
       ],
-      "photo": null
+      "photo": null,
+      "color": "#141414"
     },
     {
       "id": "coral-dance",
       "label": "Coral Dance Dress",
       "text": "a coral satin halter dance dress with a flared knee-length skirt",
       "fromStories": [],
-      "photo": null
+      "photo": null,
+      "color": "#F2705B"
     },
     {
       "id": "gold-gown",
       "label": "Gold Gown",
       "text": "a floor-length liquid-gold satin gown with thin straps and an open back",
       "fromStories": [],
-      "photo": null
+      "photo": null,
+      "color": "#C9A24B"
     },
     {
       "id": "black-sculpt",
@@ -239,7 +264,96 @@
       "fromStories": [
         "story-marnie-gym-lockin"
       ],
-      "photo": null
+      "photo": null,
+      "color": "#141414"
+    },
+    {
+      "id": "green-lace",
+      "label": "Green Lace Dress",
+      "text": "an off-the-shoulder dark green lace mini dress with three-quarter lace sleeves",
+      "fromStories": [],
+      "photo": null,
+      "color": "#0B4A34"
+    },
+    {
+      "id": "burgundy-halter",
+      "label": "Burgundy Halter",
+      "text": "a burgundy satin halter dress with a side slit",
+      "fromStories": [],
+      "photo": null,
+      "color": "#6E1428"
+    },
+    {
+      "id": "purple-satin",
+      "label": "Purple Satin",
+      "text": "a deep purple satin mini dress with thin straps and a draped neckline",
+      "fromStories": [],
+      "photo": null,
+      "color": "#5B2A86"
+    },
+    {
+      "id": "white-corset-skirt",
+      "label": "Corset & Skirt",
+      "text": "a white corset top with a black satin mini skirt",
+      "fromStories": [],
+      "photo": null,
+      "color": "#FFFFFF"
+    },
+    {
+      "id": "mesh-leather",
+      "label": "Mesh & Leather",
+      "text": "a fitted black bodysuit with sheer mesh sleeves and high-waisted leather pants",
+      "fromStories": [],
+      "photo": null,
+      "color": "#141414"
+    },
+    {
+      "id": "pink-gym",
+      "label": "Pink Gym Set",
+      "text": "a dusty-pink ribbed sports bra and matching high-waisted leggings",
+      "fromStories": [],
+      "photo": null,
+      "color": "#D98CA0"
+    },
+    {
+      "id": "red-swimsuit",
+      "label": "Red Swimsuit",
+      "text": "a red one-piece swimsuit with a deep neckline and high-cut legs",
+      "fromStories": [],
+      "photo": null,
+      "color": "#C3202B"
+    },
+    {
+      "id": "silk-robe",
+      "label": "Silk Robe",
+      "text": "a long champagne silk robe tied at the waist over a matching satin slip dress",
+      "fromStories": [],
+      "photo": null,
+      "color": "#E3CDA8"
+    },
+    {
+      "id": "fur-jacket",
+      "label": "Faux Fur Jacket",
+      "text": "a cropped cream faux fur jacket over a black satin mini dress",
+      "fromStories": [],
+      "photo": null,
+      "color": "#EDE3D0"
+    },
+    {
+      "id": "denim-tee",
+      "label": "Tee & Jeans",
+      "text": "a fitted white t-shirt and high-waisted blue jeans",
+      "fromStories": [],
+      "photo": null,
+      "color": "#4C6F9C"
+    },
+    {
+      "id": "cream-knit",
+      "label": "Cream Knit",
+      "text": "an off-the-shoulder cream knit sweater dress",
+      "fromStories": [],
+      "photo": null,
+      "color": "#EFE4CF"
     }
   ],
   "actions": [

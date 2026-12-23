@@ -18,6 +18,8 @@ export interface Scene extends PickItem {
   suggestedOutfit: string;
 }
 export interface Outfit extends PickItem {
+  /** the dot on its button */
+  color: string;
   text: string;
 }
 export interface Action extends PickItem {
@@ -48,6 +50,8 @@ export interface Setup {
   medium: Medium;
   scene: string;
   outfit: string;
+  /** her outfit in the user's own words; wins over the preset */
+  ownOutfit?: string;
   action: string;
   format: string;
   quality: string;
@@ -60,7 +64,7 @@ export const byId = <T extends { id: string }>(list: T[], id: string): T => list
 export function defaultSetup(modelId: string): Setup {
   const m = PRESET_MODELS.find((x) => x.id === modelId) ?? PRESET_MODELS[0];
   return {
-    modelId: m.id,
+    modelId,
     medium: "photo",
     scene: m.defaultScene,
     outfit: m.defaultOutfit,
@@ -81,6 +85,9 @@ export function withMedium(s: Setup, medium: Medium): Setup {
     quality: QUALITY.find((q) => q.kind === medium)!.id,
   };
 }
+
+export const outfitText = (s: Setup) => s.ownOutfit?.trim().replace(/[.\s]+$/, "") || byId(STUDIO_OUTFITS, s.outfit).text;
+export const outfitLabel = (s: Setup) => s.ownOutfit?.trim() || byId(STUDIO_OUTFITS, s.outfit).label;
 
 /** The preset photos are all of one model, so nobody else's card shows her. */
 export function photoFor(item: PickItem, modelId: string): string | null {
@@ -110,7 +117,7 @@ export function buildStudioPrompt(s: Setup, m: Model): string {
     seat: scene.seat,
     lean: scene.lean,
     prop: scene.prop,
-    outfit: byId(STUDIO_OUTFITS, s.outfit).text,
+    outfit: outfitText(s),
     action: action.text,
     motion: action.motion,
     camera: byId(CAMERA_MOVES, s.camera).text,
@@ -164,6 +171,7 @@ export function surprise(s: Setup): Setup {
   return {
     ...s,
     scene,
+    ownOutfit: undefined,
     outfit: byId(STUDIO_SCENES, scene).suggestedOutfit,
     action: pickOne(STUDIO_ACTIONS.filter((x) => x.id !== s.action)),
     camera: pickOne(CAMERA_MOVES),
@@ -174,7 +182,7 @@ const RECENT_KEY = "off-camera-generate-recent";
 export function loadRecent(): Setup[] {
   try {
     const list = JSON.parse(window.localStorage.getItem(RECENT_KEY) ?? "[]");
-    return Array.isArray(list) ? list.filter((x) => PRESET_MODELS.some((m) => m.id === x?.modelId)) : [];
+    return Array.isArray(list) ? list.filter((x) => typeof x?.modelId === "string") : [];
   } catch {
     return [];
   }
