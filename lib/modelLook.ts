@@ -42,6 +42,8 @@ export const HAIR_STYLE: Phrases = {
   Short: "a chic, softly textured short cut",
   Buns: "a sleek, polished top bun with soft face-framing tendrils",
   Wavy: "long, voluminous loose waves",
+  "Messy Bun": "a loose, high messy bun with long wispy face-framing strands",
+  Curly: "long, full, defined spiral curls",
 };
 
 const MALE_HAIR_STYLE: Phrases = {
@@ -63,6 +65,8 @@ export const HAIR_COLOR: Phrases = {
   "Copper Red": "vivid copper-red hair",
   "Split-Dye / Streaks": "split-dye hair with bold contrasting colour streaks",
   "Pastel Pink": "soft pastel-pink hair",
+  "Brown with Highlights": "dark brown hair with bold caramel-blonde face-framing highlights",
+  "Blonde, Dark Roots": "bright blonde hair with visible dark brown roots",
 };
 
 export const EYES: Phrases = {
@@ -80,6 +84,8 @@ export const BODY: Phrases = {
   "Bold Voluptuous": "a full, voluptuous figure",
   "Athletic Sculpted": "an athletic, toned figure with sculpted shoulders and core",
   "Slim-Thick": "a slim waist with fuller hips and thighs",
+  "Athletic Curvy": "a toned, strong figure with an hourglass shape",
+  "Plus-Size Curvy": "a plus-size, full-figured curvy body with a soft stomach",
 };
 
 export const BUST: Phrases = {

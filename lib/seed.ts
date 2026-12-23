@@ -159,6 +159,7 @@ export const SEED_MODELS: Model[] = [
     niche: "Festival & After-Hours",
     bio: "The set ended. Backstage, Aiko still had one encore the crowd never heard.",
     portraitUrl: "models/aiko.png",
+    sheetUrl: "models/sheets/aiko-sheet.jpg",
     tags: ["Split-dye", "DJ", "After-hours"],
     categories: ["Women", "Editorial", "Nightlife", "Luxury"],
     masterRefPath: "models/aiko.png",

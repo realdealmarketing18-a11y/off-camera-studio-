@@ -40,11 +40,12 @@ const ETHNICITY_PHOTOS: Record<string, string> = {
 /** One photo per look, all of the same example woman or man, in public/looks. */
 const LOOK_FILES: Record<string, string> = {
   "Jet Black": "jet-black", "Espresso Brown": "espresso", Chestnut: "chestnut", "Honey Blonde": "honey", "Platinum Blonde": "platinum", "Copper Red": "copper", "Split-Dye / Streaks": "split", "Pastel Pink": "pink",
-  Braided: "braided", Long: "long", Bangs: "bangs", Ponytail: "ponytail", Short: "short", Buns: "buns", Wavy: "wavy", "Buzz Cut": "buzz", "Textured Crop": "crop", "Slicked Back": "slick",
+  Braided: "braided", Long: "long", Bangs: "bangs", Ponytail: "ponytail", Short: "short", Buns: "buns", Wavy: "wavy", Curly: "curly", "Messy Bun": "messy", "Brown with Highlights": "highlights", "Blonde, Dark Roots": "roots", "Buzz Cut": "buzz", "Textured Crop": "crop", "Slicked Back": "slick",
+  "Curvy Hourglass": "hourglass", "Slim-Thick": "slim-thick", "Bold Voluptuous": "voluptuous", "Athletic Curvy": "athletic-curvy", "Athletic Sculpted": "sculpted", "Plus-Size Curvy": "plus", Athletic: "athletic", Muscular: "muscular", Lean: "lean",
   "Dark Brown": "dark-brown", "Warm Brown": "warm-brown", "Amber / Hazel": "hazel", Green: "green", Blue: "blue", Violet: "violet", Grey: "grey",
 };
 const FACE_FILES: Record<string, string> = { "Clean-Shaven": "shaven", "Light Stubble": "light", "Heavy Stubble": "heavy", "Short Beard": "short", "Full Beard": "full", Goatee: "goatee", Mustache: "mustache" };
-const lookPhoto = (kind: "style" | "color" | "eyes" | "face", male: boolean, item: string) => {
+const lookPhoto = (kind: "style" | "color" | "eyes" | "face" | "body", male: boolean, item: string) => {
   const file = (kind === "face" ? FACE_FILES : LOOK_FILES)[item];
   return file ? `looks/${male ? "m" : "w"}-${kind}-${file}.jpg` : null;
 };
@@ -87,7 +88,7 @@ function Card({ active, onClick, children, className = "" }: { active: boolean; 
 const LOOK_GRID = "grid grid-cols-3 gap-2 sm:grid-cols-5";
 
 /** A look shown on a face: tap the photo to pick it. "Custom" has a pencil in place of a photo. */
-function LookCard({ photo, label, active, onClick, wide }: { photo: string | null; label: string; active: boolean; onClick: () => void; wide?: boolean }) {
+function LookCard({ photo, label, active, onClick, wide, tall, hint }: { photo: string | null; label: string; active: boolean; onClick: () => void; wide?: boolean; tall?: boolean; hint?: string }) {
   return (
     <button
       type="button"
@@ -95,7 +96,7 @@ function LookCard({ photo, label, active, onClick, wide }: { photo: string | nul
       onClick={onClick}
       className={`flex flex-col overflow-hidden rounded-xl border-2 bg-page text-left ${active ? "border-ink" : "border-line"}`}
     >
-      <span className={`block w-full shrink-0 ${wide ? "aspect-[2/1]" : "aspect-[4/5]"}`}>
+      <span className={`block w-full shrink-0 ${wide ? "aspect-[2/1]" : tall ? "aspect-[5/8]" : "aspect-[4/5]"}`}>
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photo} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -106,7 +107,10 @@ function LookCard({ photo, label, active, onClick, wide }: { photo: string | nul
         )}
       </span>
       <span className={`flex min-h-9 w-full flex-1 items-center justify-between gap-1 px-2 py-1.5 text-xs leading-4 ${active ? "bg-ink font-bold text-page" : "text-ink"}`}>
-        {label === "Custom" ? "Describe your own" : label}
+        <span>
+          {label === "Custom" ? "Describe your own" : label}
+          {hint ? <span className={`block font-normal ${active ? "text-page/80" : "text-muted"}`}>{hint}</span> : null}
+        </span>
         {active ? <Check size={14} className="shrink-0" /> : null}
       </span>
     </button>
@@ -491,12 +495,17 @@ export function ModelStudio({
       {step === 4 ? (
         <div className="space-y-5">
           <StepTitle title="Body & Silhouette" hint={`Every model is a fictional adult ${male ? "man" : "woman"}, ${PRO_MIN_AGE}–${PRO_MAX_AGE}.`} />
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className={`grid gap-2 ${male ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-3"}`} data-looks="body">
             {(male ? MALE_BODY_CARDS : BODY_CARDS).map((item) => (
-              <Card key={item.id} active={draft.bodyType === item.id} onClick={() => patch({ bodyType: item.id })} className="p-4">
-                <span className="block text-base font-semibold">{"label" in item ? item.label : item.id}</span>
-                <span className="mt-1 block text-xs text-muted">{item.hint}</span>
-              </Card>
+              <LookCard
+                key={item.id}
+                tall
+                photo={lookPhoto("body", male, item.id)}
+                label={"label" in item ? item.label : item.id}
+                hint={item.hint}
+                active={draft.bodyType === item.id}
+                onClick={() => patch({ bodyType: item.id, ...("bustSize" in item ? { bustSize: item.bustSize, hipBuild: item.hipBuild } : {}) })}
+              />
             ))}
           </div>
           <SectionBlock title={`Age · ${PRO_MIN_AGE}–${PRO_MAX_AGE}`}>

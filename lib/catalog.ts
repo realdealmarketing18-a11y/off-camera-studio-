@@ -41,7 +41,9 @@ export const HAIR_STYLES = [
   "Ponytail",
   "Short",
   "Buns",
+  "Messy Bun",
   "Wavy",
+  "Curly",
   "Custom",
 ] as const;
 
@@ -54,6 +56,8 @@ export const HAIR_COLORS = [
   { label: "Copper Red", hex: "#B54A28" },
   { label: "Split-Dye / Streaks", hex: "#9E6BA8" },
   { label: "Pastel Pink", hex: "#E9A7BC" },
+  { label: "Brown with Highlights", hex: "#8A5A33" },
+  { label: "Blonde, Dark Roots", hex: "#D9BC82" },
   { label: "Custom", hex: "#C5A059" },
 ] as const;
 
@@ -74,6 +78,7 @@ export const BODY_TYPES = [
   "Athletic Sculpted",
   "Athletic Curvy",
   "Slim-Thick",
+  "Plus-Size Curvy",
   "Custom",
 ] as const;
 

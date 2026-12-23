@@ -163,6 +163,8 @@ export const HAIR_STYLE_HINTS: Record<string, string> = {
   Short: "Bob / lob",
   Buns: "Top bun",
   Wavy: "Beach waves",
+  "Messy Bun": "Messy bun",
+  Curly: "Curly",
   Custom: "Your own",
 };
 
@@ -177,9 +179,12 @@ export const MALE_HAIR_STYLE_HINTS: Record<string, string> = {
 };
 
 export const BODY_CARDS = [
-  { id: "Curvy Hourglass", hint: "Full bust, cinched waist, rounded hips." },
-  { id: "Athletic Curvy", hint: "Toned and strong, with an hourglass shape." },
-  { id: "Bold Voluptuous", label: "Voluptuous", hint: "Fuller curves throughout, hourglass waist." },
+  { id: "Curvy Hourglass", hint: "Full bust, cinched waist, rounded hips.", bustSize: "Full", hipBuild: "Curvy" },
+  { id: "Slim-Thick", hint: "Small waist, wide hips, thick thighs.", bustSize: "Natural Medium", hipBuild: "Bold Hourglass" },
+  { id: "Bold Voluptuous", label: "Voluptuous", hint: "Fuller curves throughout, hourglass waist.", bustSize: "Very Full", hipBuild: "Bold Hourglass" },
+  { id: "Athletic Curvy", hint: "Toned and strong, with an hourglass shape.", bustSize: "Full", hipBuild: "Curvy" },
+  { id: "Athletic Sculpted", hint: "Lean and toned, slim hips.", bustSize: "Natural Medium", hipBuild: "Athletic" },
+  { id: "Plus-Size Curvy", label: "Plus-size", hint: "Full figure, soft and curvy all over.", bustSize: "Very Full", hipBuild: "Bold Hourglass" },
 ] as const;
 
 export const OUTFIT_VIBES = [
